@@ -1,0 +1,538 @@
+<?xml version='1.0' encoding='utf-8'?>
+<roblox version="4">
+  <Item class="Folder" referent="ROOT">
+    <Properties>
+      <string name="Name">OceanBallTemplates</string>
+    </Properties>
+    <Item class="Model" referent="Pebble">
+      <Properties>
+        <string name="Name">Pebble</string>
+        <BinaryString name="AttributesSerialize">AwAAABAAAABPY2VhbkRpc3BsYXlOYW1lAgkAAABCdW95IEJhbGwHAAAARml0U2l6ZQYAAACAYfb2Pw4AAABWaXN1YWxSZXZpc2lvbgIYAAAAQXBwcm92ZWQ6MTAyNTExOTgwNzMwNzY2</BinaryString>
+      </Properties>
+      <Item class="MeshPart" referent="OceanBall01Body">
+        <Properties>
+          <string name="Name">Body</string>
+          <Vector3 name="Size">
+            <X>1.419071078300476</X>
+            <Y>1.4351515769958496</Y>
+            <Z>1.419071078300476</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>-0.0</X>
+            <Y>0.0</Y>
+            <Z>0.0</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://113827677976379</url>
+          </Content>
+          <Content name="TextureID">
+            <url>rbxassetid://115008573738279</url>
+          </Content>
+          <float name="Transparency">0</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="Smooth">
+      <Properties>
+        <string name="Name">Smooth</string>
+        <BinaryString name="AttributesSerialize">AwAAABAAAABPY2VhbkRpc3BsYXlOYW1lAgsAAABQdWZmZXIgQmFsbAcAAABGaXRTaXplBvowrDh1bfY/DgAAAFZpc3VhbFJldmlzaW9uAhgAAABBcHByb3ZlZDoxMDI1MTE5ODA3MzA3NjY=</BinaryString>
+      </Properties>
+      <Item class="MeshPart" referent="OceanBall02Body">
+        <Properties>
+          <string name="Name">Body</string>
+          <Vector3 name="Size">
+            <X>1.3708784580230713</X>
+            <Y>1.3643214702606201</Y>
+            <Z>1.4017226696014404</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>0.005039304494857788</X>
+            <Y>-0.0017607808113098145</Y>
+            <Z>-0.01758110523223877</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://91999612188415</url>
+          </Content>
+          <Content name="TextureID">
+            <url>rbxassetid://115008573738279</url>
+          </Content>
+          <float name="Transparency">0</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="Golden">
+      <Properties>
+        <string name="Name">Golden</string>
+        <BinaryString name="AttributesSerialize">AwAAABAAAABPY2VhbkRpc3BsYXlOYW1lAgkAAABTaGFyayBHdW0HAAAARml0U2l6ZQZafm9cTBr3Pw4AAABWaXN1YWxSZXZpc2lvbgIYAAAAQXBwcm92ZWQ6MTAyNTExOTgwNzMwNzY2</BinaryString>
+      </Properties>
+      <Item class="MeshPart" referent="OceanBall03Body">
+        <Properties>
+          <string name="Name">Body</string>
+          <Vector3 name="Size">
+            <X>1.413856029510498</X>
+            <Y>1.4300105571746826</Y>
+            <Z>1.4439200162887573</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>0.0004082322120666504</X>
+            <Y>0.0</Y>
+            <Z>0.0</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://97156917486597</url>
+          </Content>
+          <Content name="TextureID">
+            <url>rbxassetid://115008573738279</url>
+          </Content>
+          <float name="Transparency">0</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="Ruby">
+      <Properties>
+        <string name="Name">Ruby</string>
+        <BinaryString name="AttributesSerialize">AwAAABAAAABPY2VhbkRpc3BsYXlOYW1lAgkAAABDcmFiIEJhbGwHAAAARml0U2l6ZQaAKz90KKj1Pw4AAABWaXN1YWxSZXZpc2lvbgIYAAAAQXBwcm92ZWQ6MTAyNTExOTgwNzMwNzY2</BinaryString>
+      </Properties>
+      <Item class="MeshPart" referent="OceanBall04Body">
+        <Properties>
+          <string name="Name">Body</string>
+          <Vector3 name="Size">
+            <X>1.3201065063476562</X>
+            <Y>1.3439663648605347</Y>
+            <Z>1.3535537719726562</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>-0.0</X>
+            <Y>0.0</Y>
+            <Z>-0.021831750869750977</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://130152931967314</url>
+          </Content>
+          <Content name="TextureID">
+            <url>rbxassetid://115008573738279</url>
+          </Content>
+          <float name="Transparency">0</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="Emerald">
+      <Properties>
+        <string name="Name">Emerald</string>
+        <BinaryString name="AttributesSerialize">AwAAABAAAABPY2VhbkRpc3BsYXlOYW1lAgwAAABTaGVsbCBTcGlyYWwHAAAARml0U2l6ZQYAAABgcw/3Pw4AAABWaXN1YWxSZXZpc2lvbgIYAAAAQXBwcm92ZWQ6MTAyNTExOTgwNzMwNzY2</BinaryString>
+      </Properties>
+      <Item class="MeshPart" referent="OceanBall05Body">
+        <Properties>
+          <string name="Name">Body</string>
+          <Vector3 name="Size">
+            <X>1.4363670349121094</X>
+            <Y>1.4412721395492554</Y>
+            <Z>1.431922435760498</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>8.946657180786133e-05</X>
+            <Y>0.0</Y>
+            <Z>-0.0012696385383605957</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://110985129407647</url>
+          </Content>
+          <Content name="TextureID">
+            <url>rbxassetid://115008573738279</url>
+          </Content>
+          <float name="Transparency">0</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="Galaxy">
+      <Properties>
+        <string name="Name">Galaxy</string>
+        <BinaryString name="AttributesSerialize">AwAAABAAAABPY2VhbkRpc3BsYXlOYW1lAgoAAABCYXRoeXNjb3BlBwAAAEZpdFNpemUGjgWZfY4T9z8OAAAAVmlzdWFsUmV2aXNpb24CGAAAAEFwcHJvdmVkOjEwMjUxMTk4MDczMDc2Ng==</BinaryString>
+      </Properties>
+      <Item class="MeshPart" referent="OceanBall06Body">
+        <Properties>
+          <string name="Name">Body</string>
+          <Vector3 name="Size">
+            <X>1.4422740936279297</X>
+            <Y>1.4422739744186401</Y>
+            <Z>1.4293615818023682</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>-0.0</X>
+            <Y>0.0</Y>
+            <Z>0.0</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://95674421944351</url>
+          </Content>
+          <Content name="TextureID">
+            <url>rbxassetid://115008573738279</url>
+          </Content>
+          <float name="Transparency">0</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="Rainbow">
+      <Properties>
+        <string name="Name">Rainbow</string>
+        <BinaryString name="AttributesSerialize">AwAAABAAAABPY2VhbkRpc3BsYXlOYW1lAgoAAABSZWVmIERpc2NvBwAAAEZpdFNpemUGKWBWfioI9z8OAAAAVmlzdWFsUmV2aXNpb24CGAAAAEFwcHJvdmVkOjEwMjUxMTk4MDczMDc2Ng==</BinaryString>
+      </Properties>
+      <Item class="MeshPart" referent="OceanBall07Body">
+        <Properties>
+          <string name="Name">Body</string>
+          <Vector3 name="Size">
+            <X>1.439493179321289</X>
+            <Y>1.430511236190796</Y>
+            <Z>1.439493179321289</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>-0.0</X>
+            <Y>-0.00023761391639709473</Y>
+            <Z>0.0</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://112922223823862</url>
+          </Content>
+          <Content name="TextureID">
+            <url>rbxassetid://115008573738279</url>
+          </Content>
+          <float name="Transparency">0</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="DragonSun">
+      <Properties>
+        <string name="Name">DragonSun</string>
+        <BinaryString name="AttributesSerialize">AwAAABAAAABPY2VhbkRpc3BsYXlOYW1lAgoAAABKZWxseSBDb3JlBwAAAEZpdFNpemUGAAAAAAFO9z8OAAAAVmlzdWFsUmV2aXNpb24CGAAAAEFwcHJvdmVkOjEwMjUxMTk4MDczMDc2Ng==</BinaryString>
+      </Properties>
+      <Item class="MeshPart" referent="OceanBall08Body">
+        <Properties>
+          <string name="Name">Body</string>
+          <Vector3 name="Size">
+            <X>1.1065864562988281</X>
+            <Y>1.4565439224243164</Y>
+            <Z>1.106586217880249</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>-0.0</X>
+            <Y>0.0</Y>
+            <Z>0.0</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://92233468127081</url>
+          </Content>
+          <Content name="TextureID">
+            <url>rbxassetid://115008573738279</url>
+          </Content>
+          <float name="Transparency">0</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="OceanBall08Glass">
+        <Properties>
+          <string name="Name">Glass</string>
+          <Vector3 name="Size">
+            <X>1.4275016784667969</X>
+            <Y>1.4275025129318237</Y>
+            <Z>1.4275025129318237</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>0.5882352941176471</R>
+            <G>0.5294117647058824</G>
+            <B>0.7843137254901961</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>-0.0</X>
+            <Y>0.0</Y>
+            <Z>0.0</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://136360345730306</url>
+          </Content>
+          <float name="Transparency">0.76</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="BlackHole">
+      <Properties>
+        <string name="Name">BlackHole</string>
+        <BinaryString name="AttributesSerialize">AwAAABAAAABPY2VhbkRpc3BsYXlOYW1lAgsAAABLcmFrZW4gR3JpcAcAAABGaXRTaXplBgAAAMAmXPY/DgAAAFZpc3VhbFJldmlzaW9uAhgAAABBcHByb3ZlZDoxMDI1MTE5ODA3MzA3NjY=</BinaryString>
+      </Properties>
+      <Item class="MeshPart" referent="OceanBall09Body">
+        <Properties>
+          <string name="Name">Body</string>
+          <Vector3 name="Size">
+            <X>1.3726882934570312</X>
+            <Y>1.3974978923797607</Y>
+            <Z>1.3623079061508179</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>-0.0</X>
+            <Y>0.0</Y>
+            <Z>0.0</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://134956563538776</url>
+          </Content>
+          <Content name="TextureID">
+            <url>rbxassetid://115008573738279</url>
+          </Content>
+          <float name="Transparency">0</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="WorldCreator">
+      <Properties>
+        <string name="Name">WorldCreator</string>
+        <BinaryString name="AttributesSerialize">AwAAABAAAABPY2VhbkRpc3BsYXlOYW1lAgoAAABUaWRlIENyb3duBwAAAEZpdFNpemUGwL2UXzVC9z8OAAAAVmlzdWFsUmV2aXNpb24CGAAAAEFwcHJvdmVkOjEwMjUxMTk4MDczMDc2Ng==</BinaryString>
+      </Properties>
+      <Item class="MeshPart" referent="OceanBall10Body">
+        <Properties>
+          <string name="Name">Body</string>
+          <Vector3 name="Size">
+            <X>1.4536628723144531</X>
+            <Y>1.3884027004241943</Y>
+            <Z>1.45366370677948</Z>
+          </Vector3>
+          <Color3 name="Color">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <CoordinateFrame name="CFrame">
+            <X>-0.0</X>
+            <Y>-0.0003509521484375</Y>
+            <Z>0.0</Z>
+            <R00>-1.0000000431420264</R00>
+            <R01>0.0</R01>
+            <R02>2.838088165590946e-07</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>0</R12>
+            <R20>-2.838088165590946e-07</R20>
+            <R21>0.0</R21>
+            <R22>-1.0000000431420264</R22>
+          </CoordinateFrame>
+          <Content name="MeshId">
+            <url>rbxassetid://121233022297674</url>
+          </Content>
+          <Content name="TextureID">
+            <url>rbxassetid://115008573738279</url>
+          </Content>
+          <float name="Transparency">0</float>
+          <token name="Material">272</token>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanTouch">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="DoubleSided">false</bool>
+          <bool name="CastShadow">false</bool>
+          <bool name="Anchored">true</bool>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

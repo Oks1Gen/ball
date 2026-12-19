@@ -8,18 +8,20 @@ local function check(value, message)
 	assert(value, message)
 	assertions += 1
 end
-local expected =
-	{ Red = "HotCinder", White = "WindStreak", Blue = "IceImpactShard", Purple = "ImpactRune", Rainbow = "RainbowStar" }
+-- Current trail recipes use particle layers. Only ice and rainbow also
+-- spawn individually countable accents.
+local expected = { Blue = "FrostSpike", Rainbow = "RainbowStar" }
 local host = Instance.new("Folder")
 host.Name = "ImpactVerification"
 host.Parent = workspace
 local ok, result = pcall(function()
 	for _, id in { "Red", "White", "Blue", "Purple", "Rainbow" } do
+		local weakSize = 0
 		for _, strength in { 0.25, 1.2 } do
 			local batch = Instance.new("Folder")
 			batch.Parent = host
 			Impact.bounce(batch, origin, Vector3.new(0.2, 1, 0).Unit, id, strength)
-			local count, stars = 0, 0
+			local count, stars, peak, layers = 0, 0, 0, 0
 			local colors = {}
 			for _, item in batch:GetDescendants() do
 				if item:IsA("BasePart") then
@@ -36,11 +38,28 @@ local ok, result = pcall(function()
 					colors[tostring(item.TextColor3)] = true
 					stars += 1
 				end
+				if item:IsA("ParticleEmitter") then
+					layers += 1
+					for _, key in item.Size.Keypoints do
+						peak = math.max(peak, key.Value)
+					end
+				end
 				if item:IsA("ParticleEmitter") and string.find(item.Texture, "fire_main", 1, true) then
 					check(id == "Red", "Fire only Red")
 				end
 			end
-			check(count == (strength < 0.5 and 4 or 8), "Weaker impacts use fewer accents")
+			check(layers >= 4 and peak > 0, "Missing particle layers: " .. id)
+			if strength < 0.5 then
+				weakSize = peak
+			else
+				check(peak > weakSize * 4, "Strong impacts scale up: " .. id)
+			end
+			if expected[id] then
+				check(
+					count == (if strength < 0.5 then 4 elseif id == "Blue" then 7 else 8),
+					"Weaker impacts use fewer accents: " .. id
+				)
+			end
 			if id == "Rainbow" then
 				local colorCount = 0
 				for _ in colors do

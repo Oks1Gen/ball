@@ -29,10 +29,11 @@ function ShotZones.crossings(arena: any, info: any): { any }
 				local contact = plane:PointToObjectSpace(position)
 				local width = if wall then wall.Size.X else field.Size.X
 				if math.abs(contact.X) <= width / 2 and (not wall or math.abs(contact.Y) <= wall.Size.Y / 2) then
+					local name = if arena.Name ~= "World1" and zone then zone:GetAttribute("BiomeName") else nil
 					table.insert(result, {
 						alpha = alpha,
 						zone = index + 1,
-						name = if wall then Config.Biomes[index + 1].name else zone:GetAttribute("BiomeName"),
+						name = if typeof(name) == "string" then name else Config.Biomes[index + 1].name,
 						multiplier = Zones.multiplier(index + 1),
 					})
 				end

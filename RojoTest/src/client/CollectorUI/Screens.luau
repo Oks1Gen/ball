@@ -1,17 +1,21 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local React = require(game.ReplicatedStorage.Packages.React)
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local U = require(script.Parent.Components)
 local T = require(script.Parent.Theme)
 local Spacing = require(game.ReplicatedStorage.Shared.UiSpacing)
 local MotionConfig = require(game.ReplicatedStorage.Shared.UiMotionConfig)
+local EggPetCard = require(script.Parent.EggPetCard)
 local EggCardLayout = require(script.Parent.EggCardLayout)
 local Presentation = require(script.Parent.Parent.Modules.UiPresentation)
 local TextService = game:GetService("TextService")
 local e = React.createElement
 local S = {}
 local OceanCatalog = require(game.ReplicatedStorage.Shared.OceanEggCatalog)
+local OrbitalEggCatalog = require(game.ReplicatedStorage.Shared.OrbitalEggCatalog)
 type InventoryPet = { uid: string, id: string, name: string, rarity: string, boost: number }
+type ShopOffer = { key: string, title: string, detail: string?, icon: string, color: Color3, pets: { string }? }
 -- The delete confirmation covers the whole screen content and opens a dialog
 -- on top of it. The overlay has to stay above the content it dims and the
 -- dialog has to stay above the overlay, otherwise its buttons are dead.
@@ -191,7 +195,7 @@ function S.Pets(p)
 				inset + math.floor((i - 1) / cols) * (cardH + gap)
 			),
 			Size = UDim2.fromOffset(cardW, cardH),
-			Color = item and (isEquipped and Color3.fromRGB(42, 160, 49) or T.plate(rarity(item.rarity))) or T.Slot,
+			Color = item and (isEquipped and P.Leaf or T.plate(rarity(item.rarity))) or T.Slot,
 			Quiet = item == nil,
 			Studs = false,
 			Selected = chosen,
@@ -387,19 +391,27 @@ function S.Eggs(p)
 	local world = p.Data.world
 	local eggs = Config.eggsForWorld(world)
 	local egg = Config.find(eggs, p.EggId) or eggs[1]
-	local pool = Config.eggPets(egg.id)
+	local pool = Config.eggPets(egg.id, world)
 	if p.PaidRandomRestricted then
 		pool = { pool[1] }
 	end
 	local cost = Config.eggCost(egg, world)
+	local distance = Config.eggRequiredDistance(egg.id)
+	local unlocked = Config.Balance.shopUnlocked(p.Data, distance)
+	local requirement = Config.format(distance) .. " m kick"
 	local ocean = OceanCatalog.find(egg.id, world)
 	local tabs = {}
 	local tabW, tabGap = Spacing.row(w - 32, #eggs, 44)
 	for i, item in eggs do
 		local itemOcean = OceanCatalog.find(item.id, world)
+		local orbital = if world == 3 and eggs ~= Config.Eggs then OrbitalEggCatalog.find(item.id) else nil
 		tabs[item.id] = button(
 			"EggTab" .. item.id,
-			if itemOcean then itemOcean.rarity elseif item.id == "SolarCrown" then "Solar Crown" else item.id,
+			if itemOcean
+				then itemOcean.rarity
+				elseif orbital then orbital.short
+				elseif item.id == "SolarCrown" then "Solar Crown"
+				else item.id,
 			16 + (i - 1) * (tabW + tabGap),
 			0,
 			tabW,
@@ -425,6 +437,9 @@ function S.Eggs(p)
 		p.Phone and "CompactSplit" or p.EggCardVariant
 	)
 	local cols, itemW, itemH = layout.Columns, layout.CardWidth, layout.CardHeight
+	local split = p.Phone or p.EggCardVariant == "Split"
+	local side = if split then math.min(layout.Pet[3], layout.Pet[4]) else math.min(itemW - 6, itemH - 66)
+	local top = math.floor((itemH - side - (if split then 0 else 61)) / 2)
 	local function cardLabel(text: string, rect: { number }, size: number, color: Color3?)
 		return e(U.Label, {
 			Text = text,
@@ -444,41 +459,30 @@ function S.Eggs(p)
 	end
 	for i, item in pool do
 		local boost = Config.eggPetBoost(egg, item.boost, world)
-		cards[item.id] = e(U.Surface, {
+		cards[item.id] = e("Frame", {
 			Name = "EggPet" .. item.id,
-			Color = T.plate(rarity(item.rarity)),
-			Quiet = p.UnifiedInventory,
-			NoShadow = p.UnifiedInventory,
-			BorderColor = p.UnifiedInventory and rarity(item.rarity):Lerp(Color3.new(1, 1, 1), 0.5) or nil,
+			BackgroundTransparency = 1,
 			Position = UDim2.fromOffset(
 				(i - 1) % cols * (itemW + 12) + 4,
 				math.floor((i - 1) / cols) * (itemH + 12) + 4
 			),
 			Size = UDim2.fromOffset(itemW, itemH),
-			Children = {
-				Pet = e(U.PetPortrait, {
-					Def = item,
-					Key = item.id,
-					Position = UDim2.fromOffset(layout.Pet[1], layout.Pet[2]),
-					Size = UDim2.fromOffset(layout.Pet[3], layout.Pet[4]),
-					FitToView = true,
-				}),
-				Chance = cardLabel(
-					string.format("%g%%", item.weight / total * 100),
-					layout.Chance,
-					p.Phone and 16 or 19,
-					T.Gold
-				),
-				Name = cardLabel(item.name, layout.Name, 16),
-				Boost = cardLabel("×" .. Config.formatBoost(boost), layout.Boost, p.Phone and 15 or 17, T.Gold),
-			},
+		}, {
+			Pet = e(EggPetCard, {
+				Item = item,
+				Side = side,
+				Position = UDim2.fromOffset(if split then 6 else math.floor((itemW - side) / 2), top),
+				Chance = string.format("%g%%", item.weight / total * 100),
+				Reduced = p.Reduced or (p.Data.settings and p.Data.settings.effects == false),
+			}),
+			Name = cardLabel(item.name, layout.Name, 16),
+			Boost = cardLabel("×" .. Config.formatBoost(boost), layout.Boost, p.Phone and 15 or 17, T.Gold),
 		})
 	end
 	local hatchWidth, hatchGap = Spacing.row(w - 32, 2, 46)
 	local result = {
 		Tabs = childrenFrame(tabs, 0, 0, w, 44),
-		Name = not p.Phone and label(if ocean then ocean.theme .. " Egg" else egg.name, 8, 52, w - 16, 30, 25, T.Gold)
-			or nil,
+		Name = not p.Phone and label(if ocean then ocean.name else egg.name, 8, 52, w - 16, 30, 25, T.Gold) or nil,
 		-- The pool stays a scroll in every window size: it clips the cards, so
 		-- they can never cover the hatch buttons, and scrolls the rows that
 		-- do not fit.
@@ -491,7 +495,9 @@ function S.Eggs(p)
 		}),
 		Hatch = button(
 			"Hatch",
-			(Presentation.keyboard() and "E • " or "") .. "Hatch / " .. Config.format(cost) .. " Wins",
+			if unlocked
+				then (Presentation.keyboard() and "E • " or "") .. "Hatch / " .. Config.format(cost) .. " Wins"
+				else requirement .. " / " .. Config.format(cost) .. " Wins",
 			16,
 			h - (p.Phone and 48 or 82),
 			hatchWidth,
@@ -500,7 +506,7 @@ function S.Eggs(p)
 				request("Hatch", egg.id, 1)
 			end,
 			nil,
-			p.Busy or not p.PurchasePolicyReady or #p.Inventory.pets >= 60,
+			p.Busy or not p.PurchasePolicyReady or not unlocked or #p.Inventory.pets >= 60,
 			compact and 16 or 21
 		),
 		Triple = button(
@@ -514,7 +520,7 @@ function S.Eggs(p)
 				request("Hatch", egg.id, 3)
 			end,
 			T.Colors.Eggs,
-			p.Busy or not p.PurchasePolicyReady or #p.Inventory.pets > 57,
+			p.Busy or not p.PurchasePolicyReady or not unlocked or #p.Inventory.pets > 57,
 			compact and 16 or 21
 		),
 		Hint = not p.Phone and label(
@@ -545,7 +551,7 @@ function S.Eggs(p)
 					Position = UDim2.fromOffset(poolInset, poolInset),
 					Size = UDim2.fromOffset(rightW - poolInset * 2, poolHeight - poolInset * 2),
 					Height = layout.CanvasHeight,
-					BarColor = Color3.fromRGB(125, 223, 255),
+					BarColor = P.Ice,
 					Children = cards,
 				}),
 			},
@@ -583,7 +589,7 @@ function S.Trails(p)
 	for i = 2, #Config.Trails do
 		local item = Config.Trails[i]
 		local owned, equipped = p.Data.trails[item.id], p.Data.trail == item.id
-		local ink = item.id == "White" and Color3.fromRGB(208, 213, 222) or item.color
+		local ink = item.id == "White" and P.Pearl or item.color
 		local boostText = "×" .. item.boost .. " Wins Boost"
 		local boostWidth = math.ceil(
 			TextService:GetTextSize(boostText, boostSize, Enum.Font.GothamBlack, Vector2.new(1000, 100)).X
@@ -656,12 +662,18 @@ end
 function S.Shop(p)
 	local MarketplaceCatalog = require(script.Parent.Parent.Modules.MarketplaceCatalog)
 	local PassRewards = require(game.ReplicatedStorage.Shared.Core.PassRewards)
-	local request: (string, string?, number?) -> () = p.Request
+	local PremiumOffers = require(game.ReplicatedStorage.Shared.Core.PremiumOffers)
+	local request: (string, string?, any?) -> () = p.Request
 	local w: number, h: number = p.Width, p.Height
 	local children = {}
 	local function purchase(key)
 		return function()
-			request("Product", key)
+			local quote = MarketplaceCatalog.get(key)
+			if quote and quote.error then
+				task.spawn(MarketplaceCatalog.load, key)
+				return
+			end
+			request("Product", key, "Shop")
 		end
 	end
 	local function buyButton(key, x, y, width, height)
@@ -694,8 +706,62 @@ function S.Shop(p)
 			},
 		})
 	end
+	local function offerArt(info: ShopOffer, x: number, y: number, width: number, height: number)
+		if not info.pets then
+			return e(
+				U.Icon,
+				{ Kind = info.icon, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(width, height) }
+			)
+		end
+		local views = {}
+		for i, id in info.pets do
+			views[id] = e(U.PetView, {
+				Def = Config.PremiumPets[id],
+				Position = UDim2.fromScale((i - 1) / #info.pets, 0),
+				Size = UDim2.fromScale(1 / #info.pets, 1),
+				FitToView = true,
+				ReducedMotion = true,
+			})
+		end
+		return e("Frame", {
+			BackgroundTransparency = 1,
+			Position = UDim2.fromOffset(x, y),
+			Size = UDim2.fromOffset(width, height),
+		}, views)
+	end
+	local premiumOffers: { ShopOffer } = {}
+	local lane = PremiumOffers.Lanes[p.Data.world]
+	if lane then
+		table.insert(premiumOffers, {
+			key = lane.key,
+			title = lane.name,
+			detail = if lane.fixedMultiplier
+				then string.format("Permanent lane • %gx Skill", lane.fixedMultiplier)
+				else "Permanent lane • +25% Skill",
+			icon = "Skill",
+			color = T.Colors.Purple,
+		})
+	end
+	for key, egg in PremiumOffers.Eggs do
+		if egg.world == p.Data.world then
+			table.insert(premiumOffers, {
+				key = key,
+				title = egg.name,
+				detail = "All " .. #egg.pets .. " guaranteed\n" .. table.concat(
+					PremiumOffers.rewardNames(egg),
+					" • "
+				),
+				icon = "Egg",
+				color = if egg.world == 2
+					then T.Colors.Blue
+					elseif egg.world == 3 then T.Colors.Purple
+					else T.Colors.Gold,
+				pets = egg.pets,
+			})
+		end
+	end
 	if p.Phone then
-		local offers = {
+		local offers: { ShopOffer } = {
 			{
 				key = "StarterPack",
 				title = "Starter Pack",
@@ -705,8 +771,8 @@ function S.Shop(p)
 			},
 			{
 				key = "AdminEgg",
-				title = "Admin Egg",
-				detail = Config.AdminPet.name .. " • ×25 Skill",
+				title = "Premium Egg",
+				detail = "Glitched Dragon + Royal Medusa",
 				icon = "Egg",
 				color = T.Colors.Green,
 			},
@@ -731,15 +797,27 @@ function S.Shop(p)
 				icon = "Ball",
 				color = T.Colors.Blue,
 			},
-			{ key = "Skill10M", title = "+10M Skill", detail = "Instant Skill", icon = "Skill", color = T.Colors.Gold },
+			{
+				key = "Skill10M",
+				title = Config.Products.Skill10M.name,
+				detail = "Instant Skill",
+				icon = "Skill",
+				color = T.Colors.Gold,
+			},
 			{
 				key = "Skill100M",
-				title = "+100M Skill",
+				title = Config.Products.Skill100M.name,
 				detail = "Instant Skill",
 				icon = "Skill",
 				color = T.Colors.Red,
 			},
-			{ key = "Skill1B", title = "+1B Skill", detail = "Instant Skill", icon = "Skill", color = T.Colors.Purple },
+			{
+				key = "Skill1B",
+				title = Config.Products.Skill1B.name,
+				detail = "Instant Skill",
+				icon = "Skill",
+				color = T.Colors.Purple,
+			},
 			{
 				key = "SkipRebirth",
 				title = "Skip Rebirth",
@@ -769,6 +847,9 @@ function S.Shop(p)
 				color = T.Colors.Purple,
 			},
 		}
+		for _, offer in premiumOffers do
+			table.insert(offers, offer)
+		end
 		for i, info in offers do
 			children[info.key] = e(U.Surface, {
 				Name = "Offer" .. info.key,
@@ -776,16 +857,13 @@ function S.Shop(p)
 				Size = UDim2.fromOffset(w - 30, 104),
 				Color = info.color,
 				Children = {
-					Icon = e(
-						U.Icon,
-						{ Kind = info.icon, Position = UDim2.fromOffset(8, 16), Size = UDim2.fromOffset(72, 72) }
-					),
+					Icon = offerArt(info, 8, 16, 72, 72),
 					Title = label(info.title, 92, 8, w - 260, 30, 23),
 					Details = e(U.Label, {
 						Text = info.detail,
 						Position = UDim2.fromOffset(92, 42),
 						Size = UDim2.fromOffset(w - 260, 52),
-						TextSize = 17,
+						TextSize = if info.pets then 12 else 17,
 						Wrap = true,
 					}),
 					Buy = buyButton(info.key, w - 154, 44, 108, 48),
@@ -822,7 +900,7 @@ function S.Shop(p)
 		Radius = 2,
 		Outline = 4,
 		Children = {
-			Title = label("Starter Pack", 222, 8, w - 254, 52, 43, Color3.fromRGB(255, 245, 166)),
+			Title = label("Starter Pack", 222, 8, w - 254, 52, 43, P.Honey),
 			Trophy = e(
 				U.Icon,
 				{ Kind = "Wins", Position = UDim2.fromOffset(14, 52), Size = UDim2.fromOffset(130, 142) }
@@ -864,43 +942,54 @@ function S.Shop(p)
 			Buy = buyButton("StarterPack", w - 187, 146, 151, 52),
 		},
 	})
-	children.LimitedHeading = label("~ Guaranteed Pet ~", 0, 296, w, 40, 30)
+	children.LimitedHeading = label("~ Guaranteed Pets ~", 0, 296, w, 40, 30)
 	children.AdminEgg = e(U.Surface, {
 		Name = "AdminEggOffer",
 		Position = UDim2.fromOffset(6, 350),
 		Size = UDim2.fromOffset(w - 18, 202),
-		Color = Color3.fromRGB(126, 243, 38),
+		Color = P.Lime,
 		Radius = 2,
 		Outline = 4,
 		Children = {
-			Title = label("Admin Egg", 18, 8, w - 66, 40, 34),
-			Egg = e(U.Icon, { Kind = "Egg", Position = UDim2.fromOffset(24, 56), Size = UDim2.fromOffset(115, 130) }),
+			Title = label("Premium Egg", 18, 8, w - 66, 40, 34),
 			Pet = e(U.PetView, {
 				Def = Config.AdminPet,
 				Key = "ShopAdmin",
-				Position = UDim2.fromOffset(158, 52),
-				Size = UDim2.fromOffset(143, 135),
+				Position = UDim2.fromOffset(18, 56),
+				Size = UDim2.fromOffset(125, 123),
+				FitToView = true,
+				Animated = true,
+				ReducedMotion = p.Reduced,
+			}),
+			Bonus = e(U.PetView, {
+				Def = Config.PremiumOceanPet,
+				Key = "ShopBonus",
+				Position = UDim2.fromOffset(148, 56),
+				Size = UDim2.fromOffset(125, 123),
 				FitToView = true,
 				ReducedMotion = true,
 			}),
-			Name = label(Config.AdminPet.name, 312, 56, w - 356, 32, 25),
-			Boost = label("×" .. Config.AdminPet.boost .. " SKILL", 312, 92, w - 356, 29, 24, T.Gold),
+			Name = label("Glitched Dragon  ×25", 282, 57, w - 310, 31, 23),
+			Boost = label("Royal Medusa  ×8", 282, 91, w - 310, 28, 22, T.Gold),
 			Buy = buyButton("AdminEgg", w - 219, 137, 183, 48),
 		},
 	})
 	children.UpgradesHeading = label("~ Upgrades ~", 0, 574, w, 40, 30)
-	local offers = {
+	local offers: { ShopOffer } = {
 		{ key = "DoubleSkill", title = "2× Skill", icon = "Skill", color = T.Colors.Green },
 		{ key = "DoubleWins", title = "2× Wins", icon = "Wins", color = T.Colors.Gold },
 		{ key = "AutoThrow", title = "Auto Kick", icon = "Ball", color = T.Colors.Blue },
-		{ key = "Skill10M", title = "+10M Skill", icon = "Skill", color = T.Colors.Gold },
-		{ key = "Skill100M", title = "+100M Skill", icon = "Skill", color = T.Colors.Red },
-		{ key = "Skill1B", title = "+1B Skill", icon = "Skill", color = T.Colors.Purple },
+		{ key = "Skill10M", title = Config.Products.Skill10M.name, icon = "Skill", color = T.Colors.Gold },
+		{ key = "Skill100M", title = Config.Products.Skill100M.name, icon = "Skill", color = T.Colors.Red },
+		{ key = "Skill1B", title = Config.Products.Skill1B.name, icon = "Skill", color = T.Colors.Purple },
 		{ key = "SkipRebirth", title = "Skip Rebirth", icon = "Rebirth", color = T.Colors.Purple },
 		{ key = "TrainingBoost67", title = "67× Training Kick", icon = "Skill", color = T.Colors.Green },
 		{ key = "TrainingBoost69", title = "69× Training Kick", icon = "Skill", color = T.Colors.Blue },
 		{ key = "TrainingBoost144", title = "144× Training Kick", icon = "Skill", color = T.Colors.Purple },
 	}
+	for _, offer in premiumOffers do
+		table.insert(offers, offer)
+	end
 	local cw = math.floor((w - 34) / 3)
 	for i, info in offers do
 		children[info.key] = e(U.Surface, {
@@ -912,22 +1001,30 @@ function S.Shop(p)
 			Outline = 3,
 			Children = {
 				Title = label(info.title, 4, 6, cw - 8, 29, info.key:find("TrainingBoost", 1, true) and 18 or 22),
-				Icon = e(
-					U.Icon,
-					{ Kind = info.icon, Position = UDim2.fromOffset(32, 34), Size = UDim2.fromOffset(cw - 64, 84) }
-				),
-				Duration = label(
-					if Config.Products[info.key].kind == "GamePass"
-						then "Permanent"
-						elseif info.key:find("TrainingBoost", 1, true) then "One training kick"
-						elseif info.key == "SkipRebirth" then "One rebirth"
-						else "Instant Skill",
-					4,
-					121,
-					cw - 8,
-					18,
-					13
-				),
+				Icon = if info.pets then offerArt(info, 6, 32, cw - 12, 57) else offerArt(info, 32, 34, cw - 64, 84),
+				Duration = if info.pets
+					then e(U.Label, {
+						Text = info.detail,
+						Position = UDim2.fromOffset(4, 90),
+						Size = UDim2.fromOffset(cw - 8, 49),
+						TextSize = 11,
+						Scaled = #info.pets == 5,
+						MinTextSize = 9,
+						Wrap = true,
+					})
+					else label(
+						if info.detail
+							then info.detail
+							elseif Config.Products[info.key].kind == "GamePass" then "Permanent"
+							elseif info.key:find("TrainingBoost", 1, true) then "One training kick"
+							elseif info.key == "SkipRebirth" then "One rebirth"
+							else "Instant Skill",
+						4,
+						121,
+						cw - 8,
+						18,
+						13
+					),
 				Buy = buyButton(info.key, 10, 143, cw - 20, 42),
 			},
 		})

@@ -1,12 +1,12 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local React = require(game.ReplicatedStorage.Packages.React)
 local U = require(script.Parent.Components)
 local e = React.createElement
-local C = Color3.fromRGB
 local Controls = {}
 Controls.FeedbackContext = React.createContext(nil)
-Controls.Cyan = C(0, 189, 245)
-Controls.Ink = C(0, 42, 54)
+Controls.Cyan = P.Lagoon
+Controls.Ink = P.Ink
 
 -- These are plates, not baked screenshots: labels, state and icons stay live.
 function Controls.Button(p: any): any

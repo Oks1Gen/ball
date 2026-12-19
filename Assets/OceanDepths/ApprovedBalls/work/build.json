@@ -1,0 +1,62 @@
+[
+  {
+    "slot": 1,
+    "name": "Buoy Ball",
+    "triangles": 1776,
+    "mesh_parts": 13
+  },
+  {
+    "slot": 2,
+    "name": "Puffer Ball",
+    "triangles": 4256,
+    "mesh_parts": 36
+  },
+  {
+    "slot": 3,
+    "name": "Shark Gum",
+    "triangles": 5264,
+    "mesh_parts": 47
+  },
+  {
+    "slot": 4,
+    "name": "Crab Ball",
+    "triangles": 2144,
+    "mesh_parts": 17
+  },
+  {
+    "slot": 5,
+    "name": "Shell Spiral",
+    "triangles": 8528,
+    "mesh_parts": 35
+  },
+  {
+    "slot": 6,
+    "name": "Bathyscope",
+    "triangles": 2792,
+    "mesh_parts": 18
+  },
+  {
+    "slot": 7,
+    "name": "Reef Disco",
+    "triangles": 2816,
+    "mesh_parts": 79
+  },
+  {
+    "slot": 8,
+    "name": "Jelly Core",
+    "triangles": 5952,
+    "mesh_parts": 18
+  },
+  {
+    "slot": 9,
+    "name": "Kraken Grip",
+    "triangles": 6444,
+    "mesh_parts": 38
+  },
+  {
+    "slot": 10,
+    "name": "Tide Crown",
+    "triangles": 6468,
+    "mesh_parts": 15
+  }
+]

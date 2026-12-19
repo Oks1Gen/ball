@@ -1,16 +1,17 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- One local celebration per confirmed increase, including multi-level rewards.
 local RunService = game:GetService("RunService")
 local LevelSound = require(game.ReplicatedStorage.Shared.LevelUpSound)
 
 local LevelUp = {}
 local COLORS = {
-	Color3.fromRGB(255, 225, 66),
-	Color3.fromRGB(255, 90, 137),
-	Color3.fromRGB(78, 214, 255),
-	Color3.fromRGB(154, 115, 255),
-	Color3.fromRGB(114, 244, 136),
-	Color3.fromRGB(255, 158, 65),
+	P.Gold,
+	P.Pink,
+	P.Cyan,
+	P.Lilac,
+	P.Mint,
+	P.Orange,
 }
 local FOV_DURATION = 0.75
 local FOV_RISE = 0.14

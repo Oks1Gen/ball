@@ -1,18 +1,23 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 local Aura = require(script.Parent:WaitForChild("EggAura"))
+local PearlEggAura = require(script.Parent.PearlEggAura)
 local Display = {}
 local TAG = "FloatingDisplayEgg"
-local C = Color3.fromRGB
+local PEARL_TAG = "FloatingPearlEgg"
+local DISPLAY_DISTANCE = 120
+local EFFECT_DISTANCE = 90
+local EFFECT_RATE = 30
 
 -- Particle textures also used by TrailThemes. Each egg emits from a slow orbit.
 local THEMES = {
 	Meadow = {
 		name = "Fireflies",
 		texture = 9997556038,
-		bright = C(222, 255, 128),
-		faded = C(117, 231, 69),
+		bright = P.Citron,
+		faded = P.Lime,
 		rate = 4,
 		size = 0.45,
 		rise = 0.8,
@@ -22,8 +27,8 @@ local THEMES = {
 	Glacier = {
 		name = "IceFlakes",
 		texture = 10439119562,
-		bright = C(235, 255, 255),
-		faded = C(73, 218, 255),
+		bright = P.White,
+		faded = P.Cyan,
 		rate = 4,
 		size = 0.52,
 		rise = -0.8,
@@ -33,19 +38,19 @@ local THEMES = {
 	Celestial = {
 		name = "SolarStars",
 		texture = 4963436775,
-		bright = C(255, 250, 198),
-		faded = C(255, 186, 54),
-		rate = 12,
+		bright = P.Cream,
+		faded = P.Gold,
+		rate = 8,
 		size = 0.86,
 		rise = 0.65,
 		phase = 2.4,
-		accent = { name = "CrownStarOrbit", texture = 4963436775, rate = 16, size = 1.15, rise = 0.25, height = 6 },
+		accent = { name = "CrownStarOrbit", texture = 4963436775, rate = 10, size = 1.15, rise = 0.25, height = 6 },
 	},
 	Magma = {
 		name = "Embers",
 		texture = 9997556038,
-		bright = C(255, 214, 98),
-		faded = C(255, 74, 24),
+		bright = P.Honey,
+		faded = P.Coral,
 		rate = 5,
 		size = 0.44,
 		rise = 1.45,
@@ -55,8 +60,8 @@ local THEMES = {
 	Void = {
 		name = "VoidSparks",
 		texture = 10598374841,
-		bright = C(223, 161, 255),
-		faded = C(129, 66, 255),
+		bright = P.Plasma,
+		faded = P.Violet,
 		rate = 5,
 		size = 0.56,
 		rise = 0.25,
@@ -68,8 +73,8 @@ local THEMES = {
 THEMES.Kelp = {
 	name = "GoldenPlankton",
 	texture = 9997556038,
-	bright = C(255, 220, 110),
-	faded = C(60, 199, 155),
+	bright = P.Honey,
+	faded = P.Mint,
 	rate = 4,
 	size = 0.4,
 	rise = 0.6,
@@ -79,8 +84,8 @@ THEMES.Kelp = {
 THEMES.Leviathan = {
 	name = "ScaleGlints",
 	texture = 4963436775,
-	bright = C(255, 215, 84),
-	faded = C(35, 217, 230),
+	bright = P.Gold,
+	faded = P.Lagoon,
 	rate = 5,
 	size = 0.5,
 	rise = 0.4,
@@ -90,8 +95,8 @@ THEMES.Leviathan = {
 THEMES.Treasure = {
 	name = "GoldDust",
 	texture = 9997556038,
-	bright = C(255, 224, 128),
-	faded = C(224, 168, 46),
+	bright = P.Honey,
+	faded = P.Gold,
 	rate = 5,
 	size = 0.4,
 	rise = 0.6,
@@ -101,8 +106,8 @@ THEMES.Treasure = {
 THEMES.Abyss = {
 	name = "DeepSeaMotes",
 	texture = 10598374841,
-	bright = C(35, 217, 246),
-	faded = C(88, 72, 155),
+	bright = P.Cyan,
+	faded = P.Galaxy,
 	rate = 4,
 	size = 0.5,
 	rise = 0.3,
@@ -112,8 +117,8 @@ THEMES.Abyss = {
 THEMES.Jelly = {
 	name = "JellyGlow",
 	texture = 9997556038,
-	bright = C(85, 235, 255),
-	faded = C(194, 130, 255),
+	bright = P.Ice,
+	faded = P.Lilac,
 	rate = 6,
 	size = 0.5,
 	rise = 0.8,
@@ -134,16 +139,45 @@ type Entry = {
 	phase: number,
 	scale: number,
 	source: Part,
+	orbit: Attachment,
+	moveSource: boolean,
 	emitters: { ParticleEmitter },
 	accent: Attachment,
 	accentHeight: number,
 	shell: Highlight,
 	caption: BillboardGui?,
+	nextCaptionSearch: number,
+	effectFrame: number,
 	aura: { plane: Part, update: (boolean, number, number) -> () },
 }
 
-function Display.mount(folder: Folder, effectsEnabled: () -> boolean)
+type PearlEntry = {
+	base: CFrame,
+	aura: PearlEggAura.Aura?,
+}
+
+function Display.mount(folder: Folder, effectsEnabled: () -> boolean, hatchOpen: () -> boolean)
 	local entries: { [Model]: Entry } = {}
+	local pearls: { [Model]: PearlEntry } = {}
+	local function addPearl(instance: Instance)
+		if instance:IsA("Model") and not pearls[instance] and instance:IsDescendantOf(workspace) then
+			pearls[instance] = { base = instance:GetPivot() }
+		end
+	end
+	CollectionService:GetInstanceAddedSignal(PEARL_TAG):Connect(addPearl)
+	CollectionService:GetInstanceRemovedSignal(PEARL_TAG):Connect(function(instance)
+		if instance:IsA("Model") then
+			local pearl = pearls[instance]
+			if pearl and pearl.aura then
+				pearl.aura.anchor:Destroy()
+			end
+			pearls[instance] = nil
+		end
+	end)
+	for _, instance in CollectionService:GetTagged(PEARL_TAG) do
+		addPearl(instance)
+	end
+
 	local function add(instance: Instance)
 		if not instance:IsA("Model") or entries[instance] or not instance:IsDescendantOf(workspace) then
 			return
@@ -164,6 +198,9 @@ function Display.mount(folder: Folder, effectsEnabled: () -> boolean)
 		source.CastShadow = false
 		source.CFrame = instance:GetPivot()
 		source.Parent = folder
+		local orbit = Instance.new("Attachment")
+		orbit.Name = "EggParticleOrbit"
+		orbit.Parent = source
 		local forge = game.ReplicatedStorage:FindFirstChild("OceanEggVFX")
 		local recipe = forge and forge:FindFirstChild(theme :: string)
 		local forgeEmitters: { ParticleEmitter } = {}
@@ -171,6 +208,10 @@ function Display.mount(folder: Folder, effectsEnabled: () -> boolean)
 			for _, node in recipe:GetChildren() do
 				local copy = node:Clone()
 				copy.Parent = source
+				if copy:IsA("ParticleEmitter") then
+					copy.Enabled = false
+					table.insert(forgeEmitters, copy)
+				end
 				for _, child in copy:GetDescendants() do
 					if child:IsA("ParticleEmitter") then
 						child.Enabled = false
@@ -201,7 +242,7 @@ function Display.mount(folder: Folder, effectsEnabled: () -> boolean)
 			NumberSequenceKeypoint.new(0.65, 0.34),
 			NumberSequenceKeypoint.new(1, 1),
 		})
-		emitter.Parent = source
+		emitter.Parent = orbit
 		local accentSpec = spec.accent
 		local accent = Instance.new("Attachment")
 		accent.Name = accentSpec.name
@@ -231,10 +272,14 @@ function Display.mount(folder: Folder, effectsEnabled: () -> boolean)
 			phase = spec.phase,
 			scale = scale,
 			source = source,
+			orbit = orbit,
+			moveSource = #forgeEmitters > 0,
 			emitters = { emitter, accentEmitter, table.unpack(forgeEmitters) },
 			accent = accent,
 			accentHeight = accentSpec.height,
 			shell = shell,
+			nextCaptionSearch = 0,
+			effectFrame = -1,
 			aura = Aura.create(folder, theme :: string, base.Position, scale),
 		}
 	end
@@ -264,25 +309,69 @@ function Display.mount(folder: Folder, effectsEnabled: () -> boolean)
 		end
 		local time = os.clock()
 		local enabled = effectsEnabled()
+		local covered = hatchOpen()
+		local eye = camera.CFrame.Position
+		local pearlPhase = time * math.pi / 2
+		for visual, pearl in pearls do
+			local distance = (eye - pearl.base.Position).Magnitude
+			local mesh = visual:FindFirstChild("PearlEgg")
+			local pose: CFrame? = nil
+			if not covered and distance < DISPLAY_DISTANCE and mesh and mesh:IsA("BasePart") then
+				local lift = 0.047 * mesh.Size.Y * math.sin(pearlPhase)
+				local floating = (pearl.base + Vector3.yAxis * lift)
+					* CFrame.Angles(0, math.rad(10) * math.sin(pearlPhase), math.rad(3.8) * math.sin(pearlPhase - 0.35))
+				visual:PivotTo(floating)
+				if enabled and distance < EFFECT_DISTANCE then
+					pose = floating
+					if not pearl.aura then
+						pearl.aura = PearlEggAura.create(folder, floating.Position, mesh.Size)
+					end
+				end
+			end
+			if pearl.aura then
+				pearl.aura.update(pose, time)
+			end
+		end
+		local screen = camera.ViewportSize
+		local focalLength = screen.Y / (2 * math.tan(math.rad(camera.FieldOfView * 0.5)))
 		for visual, entry in entries do
-			local near = (camera.CFrame.Position - entry.base.Position).Magnitude < 120
-			local active = near and enabled
+			local distance = (eye - entry.base.Position).Magnitude
+			local visible = not covered and distance < DISPLAY_DISTANCE
+			if visible then
+				-- Include the shell, label and effects when crossing a viewport edge.
+				local radius = math.max(10, 12 * entry.scale)
+				local screenPoint = camera:WorldToViewportPoint(entry.base.Position + Vector3.yAxis * radius * 0.5)
+				local padding = focalLength * radius / math.max(radius, screenPoint.Z - radius)
+				visible = screenPoint.Z > -radius
+					and screenPoint.X >= -padding
+					and screenPoint.X <= screen.X + padding
+					and screenPoint.Y >= -padding
+					and screenPoint.Y <= screen.Y + padding
+			end
+			local active = visible and distance < EFFECT_DISTANCE and enabled
 			local phase = time * 1.4 + entry.phase
-			entry.aura.update(active, time, phase)
 			if entry.shell.Enabled ~= active then
 				entry.shell.Enabled = active
+				entry.effectFrame = -1
 				for _, emitter in entry.emitters do
 					emitter.Enabled = active
 					if not active then
 						emitter:Clear()
 					end
 				end
+				if not active then
+					entry.aura.update(false, time, phase)
+				end
 			end
-			if near then
+			if visible then
 				local lift = (1.12 + 0.57 * math.sin(phase)) * entry.scale
 				local pose = entry.base + Vector3.new(0, lift, 0)
 				visual:PivotTo(pose * CFrame.Angles(0, 0.13 * math.sin(phase * 0.75), 0))
-				if not entry.caption or not entry.caption:IsDescendantOf(workspace) then
+				if entry.caption and not entry.caption:IsDescendantOf(workspace) then
+					entry.caption = nil
+				end
+				if not entry.caption and time >= entry.nextCaptionSearch then
+					entry.nextCaptionSearch = time + 0.25
 					local stand = visual.Parent
 					local anchor = stand and stand:FindFirstChild("EggSignAnchor", true)
 					local caption = anchor and anchor:FindFirstChild("EggSign")
@@ -291,10 +380,18 @@ function Display.mount(folder: Folder, effectsEnabled: () -> boolean)
 				if entry.caption then
 					entry.caption.StudsOffsetWorldSpace = Vector3.new(0, lift, 0)
 				end
-				if active then
+				local effectFrame = math.floor(time * EFFECT_RATE + entry.phase / (2 * math.pi))
+				if active and effectFrame ~= entry.effectFrame then
+					entry.effectFrame = effectFrame
+					entry.aura.update(true, time, phase)
 					local orbit = time * 1.25 + entry.phase
 					local offset = Vector3.new(5.25 * math.cos(orbit), 3.2 + math.sin(phase), 5.25 * math.sin(orbit))
-					entry.source.Position = pose.Position + offset * entry.scale
+					local orbitPosition = pose.Position + offset * entry.scale
+					if entry.moveSource then
+						entry.source.Position = orbitPosition
+					else
+						entry.orbit.WorldPosition = orbitPosition
+					end
 					local counter = -time * 1.75 + entry.phase + math.pi
 					local accentOffset = Vector3.new(
 						4.7 * math.cos(counter),

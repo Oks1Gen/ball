@@ -344,8 +344,9 @@ const RELATIVE_REQUIRE = /require\(\s*script((?:\.Parent)+(?:\.[A-Za-z0-9_]+)+)\
 const RELATIVE_PATH = /^script((?:\.Parent)+(?:\.[A-Za-z0-9_]+)+)$/;
 
 function moduleFile(folder, name) {
-  const file = path.join(project, 'src', folder, ...name.split('.')) + '.luau';
-  return fs.existsSync(file) ? file : null;
+  const base = path.join(project, 'src', folder, ...name.split('.'));
+  // Rojo also maps directories containing init.luau to ModuleScripts.
+  return [base + '.luau', path.join(base, 'init.luau')].find((file) => fs.existsSync(file)) ?? null;
 }
 
 // The module of the tree a relative require points at, or null when the path
@@ -364,9 +365,10 @@ function relativeModule(file, chain) {
   const base = parts.slice(0, Math.max(0, parts.length - (parents - 1)));
   const rest = steps.slice(parents);
   if (base.length === 0 || rest.length === 0) return null;
-  const target = path.join(project, 'src', ...base, ...rest) + '.luau';
-  if (!fs.existsSync(target)) return null;
-  return { folder: base[0], name: base.slice(1).concat(rest).join('.'), file: target };
+  const moduleName = base.slice(1).concat(rest).join('.');
+  const target = moduleFile(base[0], moduleName);
+  if (!target) return null;
+  return { folder: base[0], name: moduleName, file: target };
 }
 
 // The module of the game an expression points at, or null. A relative

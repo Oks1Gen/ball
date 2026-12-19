@@ -1,9 +1,60 @@
 --!strict
 local Timing = require("../src/shared/Core/KickTiming")
+local Sequence = require("../src/shared/Core/KickSequence")
 local function near(a: number, b: number)
 	assert(math.abs(a - b) < 1e-8, string.format("%f ~= %f", a, b))
 end
 return {
+	["only double perfect compresses flight time"] = function()
+		for _, duration in { 2, 6.75, 14 } do
+			near(Sequence.flightDuration(duration, 0), duration)
+			near(Sequence.flightDuration(duration, 1), duration)
+			near(Sequence.flightDuration(duration, 2) * 1.65, duration)
+		end
+	end,
+	["return preserves approach speed and gives the catch time to read"] = function()
+		for _, studs in { 0, 900, 10000 } do
+			local duration = Sequence.returnDuration(studs)
+			local approachTime = math.clamp(1.04 + math.sqrt(studs / 180) * 0.20, 1.18, 2.05) - 0.28
+			local arrival = duration - 0.41
+			near(arrival, approachTime)
+			local approach, reach, absorb, release = Sequence.catchPose(arrival - 0.10, duration)
+			assert(approach < 1 and reach > 0 and reach < 1)
+			near(absorb, 0)
+			near(release, 0)
+			approach, reach, absorb, release = Sequence.catchPose(arrival, duration)
+			near(approach, 1)
+			near(reach, 1)
+			near(absorb, 0)
+			near(release, 0)
+			_, reach, absorb, release = Sequence.catchPose(arrival + 0.105, duration)
+			near(reach, 1)
+			assert(absorb > 0 and absorb < 0.55)
+			near(release, 0)
+			_, reach, absorb, release = Sequence.catchPose(arrival + 0.235, duration)
+			near(reach, 1)
+			near(absorb, 1)
+			near(release, 0)
+			_, reach, absorb, release = Sequence.catchPose(duration, duration)
+			near(reach, 0)
+			near(absorb, 1)
+			near(release, 1)
+		end
+	end,
+	["manual kick keeps the contact pose through the hold on the shared clock"] = function()
+		for perfect = 0, 2 do
+			local windup = Sequence.windup(perfect)
+			local contact = windup - Sequence.ContactHold
+			local posed = Sequence.accuracyPose(0.78, Sequence.powerPose(1))
+			near(Sequence.strikePose(0, windup, posed), posed)
+			near(Sequence.strikePose(contact, windup, posed), 0.42)
+			near(Sequence.strikePose(windup, windup, posed), 0.42)
+			assert(Sequence.strikePose(windup + 0.06, windup, posed) > 0.42)
+		end
+		near(Sequence.ease(0), 0)
+		near(Sequence.ease(1), 1)
+		assert(Sequence.returnDuration(180) < Sequence.returnDuration(1800))
+	end,
 	["accuracy ring contracts and expands with a reachable perfect window"] = function()
 		near(Timing.accuracyHeight(-1), 0)
 		near(Timing.accuracyHeight(0), 0)

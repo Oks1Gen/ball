@@ -1,6 +1,7 @@
 --!strict
+local Pets = require("./PetProgress")
 -- Economy tuning only. All amounts are per second, Wins, or additive bonuses.
--- Rebirth requirements, bonuses and lane gates deliberately remain unchanged.
+local PremiumOffers = require("./PremiumOffers")
 local Balance = {}
 Balance.Version = 3
 Balance.TrainingSkillPerSecond = 10
@@ -18,26 +19,91 @@ Balance.Timing = {
 	AccuracyMaximum = 3,
 }
 Balance.FreeBubble = { Minimum = 5, Maximum = 15, Step = 0.1 }
-Balance.Balls = {
-	{ bonus = 1, cost = 0 },
-	{ bonus = 2, cost = 80 },
-	{ bonus = 3, cost = 750 },
-	{ bonus = 5, cost = 4000 },
-	{ bonus = 9, cost = 16000 },
-	{ bonus = 15, cost = 75000 },
-	{ bonus = 25, cost = 350000 },
-	{ bonus = 40, cost = 2000000 },
-	{ bonus = 65, cost = 8000000 },
-	{ bonus = 100, cost = 25000000 },
-}
+Balance.BallTrainingBonuses = { 1, 2, 3, 5, 9, 15, 25, 40, 65, 100 }
 Balance.PetBoosts = { 1.15, 1.3, 1.6, 2.2 }
 Balance.PetWeights = { 5500, 3000, 1400, 100 }
 -- Five-pet pools reserve part of the standard Rare weight for Epic.
 Balance.EpicPetWeight = 400
 Balance.SolarEpicBoost = 1.9
-Balance.EggTiers = { Common = 1, Uncommon = 1.8, Rare = 3, Rainbow = 4.5, SolarCrown = 7 }
+Balance.EggTiers = { Common = 1, Uncommon = 1.8, Rare = 3, Rainbow = 4.5, SolarCrown = 7, Pearl = 7 }
 Balance.OceanPetBonus = 3
-Balance.OceanEggCost = 10
+Balance.BallPrices = {
+	[1] = { 0, 120, 600, 1700, 3750, 7500, 14500, 26500, 48000, 97500 },
+	[2] = { 0, 560, 3000, 8000, 17500, 36000, 69000, 125000, 230000, 455000 },
+	[3] = { 0, 1750, 8750, 23000, 52500, 105000, 200000, 370000, 685000, 1365000 },
+}
+Balance.EggPrices = {
+	[1] = { 80, 750, 4000, 16000, 55000 },
+	[2] = { 350, 3500, 17500, 70000, 235000 },
+	[3] = { 1050, 10500, 50000, 200000, 700000 },
+}
+Balance.ShopDistances = { 0, 1000, 3500, 8000, 15000 }
+Balance.LaneRebirths = {
+	[2] = { 0, 20, 25, 30, 35, 40, 45 },
+}
+Balance.LanePrices = {
+	[3] = { 0, 2500, 10000, 26000, 65000, 160000, 370000 },
+}
+
+function Balance.manualBest(data: any): number
+	return data.worldBest and data.worldBest[tostring(data.world)] or 0
+end
+
+function Balance.nextShopDistance(best: number): number?
+	for _, distance in Balance.ShopDistances do
+		if distance > best then
+			return distance
+		end
+	end
+	return nil
+end
+
+function Balance.shopUnlocked(data: any, requiredDistance: number): boolean
+	return Balance.manualBest(data) >= requiredDistance
+end
+
+function Balance.laneRebirthRequirement(world: number, index: number, defaultRebirths: number): number
+	local requirements = Balance.LaneRebirths[world]
+	return (requirements and requirements[index]) or defaultRebirths
+end
+
+function Balance.laneUnlocked(data: any, index: number, requiredRebirths: number): boolean
+	if Balance.LanePrices[data.world] then
+		return index <= (data.worldLanes and data.worldLanes[tostring(data.world)] or 1)
+	end
+	return data.rebirths >= Balance.laneRebirthRequirement(data.world, index, requiredRebirths)
+end
+
+function Balance.trainingLaneUnlocked(data: any, index: number, requiredRebirths: number): boolean
+	local premium = PremiumOffers.lane(data.world, index)
+	if premium then
+		return data.perks ~= nil and data.perks[premium.key] == true
+	end
+	return Balance.laneUnlocked(data, index, requiredRebirths)
+end
+
+function Balance.trainingLaneMultiplier(data: any, lanes: any, index: number): number
+	local premium = PremiumOffers.lane(data.world, index)
+	if premium and premium.fixedMultiplier then
+		return premium.fixedMultiplier
+	end
+	if not premium and index ~= PremiumOffers.LaneIndex - 1 then
+		return lanes[index].multiplier
+	end
+	local formerLast = lanes[PremiumOffers.LaneIndex]
+	local best = 1
+	if Balance.laneUnlocked(data, PremiumOffers.LaneIndex, formerLast.rebirths) then
+		best = formerLast.multiplier
+	else
+		for i = PremiumOffers.LaneIndex - 1, 1, -1 do
+			if Balance.laneUnlocked(data, i, lanes[i].rebirths) then
+				best = lanes[i].multiplier
+				break
+			end
+		end
+	end
+	return if premium then best * PremiumOffers.Bonus else math.max(best, lanes[index].multiplier)
+end
 -- x10 in Football City's Rainbow Egg before forms/mutations.
 Balance.Secret = { Weight = 5, BaseBoost = 3 }
 Balance.Crafting = {
@@ -123,16 +189,10 @@ function Balance.petBoost(base: number, egg: string, world: number): number
 end
 
 function Balance.trainingMultiplier(data: any, ballBonus: number, friends: number?, worldReward: number?): number
-	local additive = 1 + ballBonus
-	for _, uid in data.equipped do
-		for _, pet in data.pets do
-			if pet.uid == uid then
-				additive += math.max(0, pet.boost - 1)
-				break
-			end
-		end
-	end
+	local bonus, active = Pets.team(data)
+	local additive = 1 + ballBonus + bonus
 	return additive
+		* (if active then Pets.Synergies[active].skill or 1 else 1)
 		* (1 + data.rebirths)
 		* (if data.perks.DoubleSkill then Balance.SkillPassMultiplier else 1)
 		* (1 + (friends or 0) * Balance.FriendBonus)

@@ -5,13 +5,14 @@ return {
 	TiltDegrees = 5,
 	TiltPeriod = 3.6,
 	FadeTime = 0.3,
+	-- Mirrors Shared.Palette before ReplicatedStorage is available.
 	Colors = {
-		Top = Color3.fromRGB(126, 199, 30),
-		Bottom = Color3.fromRGB(23, 91, 27),
-		Placeholder = Color3.fromRGB(171, 226, 77),
-		Track = Color3.fromRGB(31, 75, 20),
-		Fill = Color3.fromRGB(178, 242, 65),
-		Ink = Color3.fromRGB(8, 10, 14),
+		Top = Color3.fromHex("3DF314"),
+		Bottom = Color3.fromHex("03564A"),
+		Placeholder = Color3.fromHex("76FE24"),
+		Track = Color3.fromHex("110F1B"),
+		Fill = Color3.fromHex("25EEC5"),
+		Ink = Color3.fromHex("040008"),
 		Text = Color3.new(1, 1, 1),
 	},
 }

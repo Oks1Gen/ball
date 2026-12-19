@@ -27,12 +27,17 @@ function Service:Init(context: any)
 		Config.RarePets,
 		Config.RainbowPets,
 		Config.SolarPets,
+		Config.OceanPets,
 		{ Config.AdminPet },
 	}
 	for _, list in catalogs do
 		for _, item in list do
 			self.catalog.pets[item.id] = item
 		end
+	end
+	self.catalog.pets[Config.PremiumSunPet.id] = Config.PremiumSunPet
+	for id, pet in Config.PremiumPets do
+		self.catalog.pets[id] = pet
 	end
 	self.environment = Storage.select(RunService:IsStudio())
 	self.store = context.ProfileStore.New(self.environment.storeName, { version = 0, progress = Data.fresh() })

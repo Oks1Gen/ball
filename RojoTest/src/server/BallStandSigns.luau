@@ -27,34 +27,66 @@ local function label(gui: BillboardGui, name: string, y: number, height: number,
 	return text
 end
 
-function Signs.render(gui: BillboardGui, item: any)
+function Signs.render(gui: BillboardGui, item: any, worldIndex: number?)
 	for _, node in gui:GetChildren() do
-		if node:IsA("TextLabel") and node.Name ~= "Status" and node.Name ~= "Power" and node.Name ~= "Price" then
+		if
+			node:IsA("TextLabel")
+			and node.Name ~= "Status"
+			and node.Name ~= "Power"
+			and node.Name ~= "Price"
+			and node.Name ~= "ItemName"
+		then
 			node.Visible = false
 		end
 	end
 	gui.AlwaysOnTop = false
 	gui.LightInfluence = 0
 	gui.Active = false
-	gui.Enabled = true
-	-- Identical cards and clearance on both tiers; no hidden per-row offset.
-	gui.Size = UDim2.fromScale(4.8, 2.5)
+	gui.Enabled = false
+	gui.MaxDistance = 36
+	gui.Size = UDim2.fromScale(7.6, 3.8)
 	gui.StudsOffsetWorldSpace = Vector3.zero
+	local name = if worldIndex == 2 then BallVisuals.displayName(item.id, worldIndex) else item.name
+	local title = label(gui, "ItemName", 0, 0.30, Color3.fromRGB(255, 255, 255))
+	title.Text = name
+	local power = label(gui, "Power", 0.30, 0.23, Color3.fromRGB(255, 239, 215))
+	power.Text = "+" .. tostring(item.trainingBonus) .. " Training"
+	local price = label(gui, "Price", 0.53, 0.23, Color3.fromRGB(255, 225, 20))
+	price.Text = Config.format(item.cost) .. " Wins"
 	local status = label(
 		gui,
 		"Status",
-		0,
-		0.23,
+		0.76,
+		0.24,
 		if item.cost == 0 then Color3.fromRGB(55, 255, 35) else Color3.fromRGB(255, 44, 44)
 	)
-	status.Text = if item.cost == 0 then "UNLOCKED" else "LOCKED"
-	local power = label(gui, "Power", 0.29, 0.32, Color3.fromRGB(255, 239, 215))
-	power.Text = "+" .. tostring(item.trainingBonus) .. " Training"
-	local price = label(gui, "Price", 0.67, 0.30, Color3.fromRGB(255, 225, 20))
-	price.Text = Config.format(item.cost) .. " Wins"
+	status.Text = if item.cost == 0 then "OWNED" else "LOCKED"
 	gui:SetAttribute("BallId", item.id)
-	gui:SetAttribute("BallName", item.name)
+	gui:SetAttribute("BallWorld", worldIndex or 1)
+	gui:SetAttribute("BallName", name)
+	gui:SetAttribute("RequiredDistance", item.requiredDistance)
+	gui:SetAttribute("Cost", item.cost)
 	gui:AddTag("BallStandSign")
+end
+
+local function renderHeader(shop: Instance, worldIndex: number)
+	local structure = shop:FindFirstChild("Structure")
+	local upper = structure and structure:FindFirstChild("UpperTier")
+	if not upper or not upper:IsA("BasePart") then
+		return
+	end
+	local existing = upper:FindFirstChild("BallShopHeader")
+	local header = if existing and existing:IsA("BillboardGui") then existing else Instance.new("BillboardGui")
+	header.Name = "BallShopHeader"
+	header.Size = UDim2.fromScale(12, 2.7)
+	header.StudsOffsetWorldSpace = Vector3.new(0, upper.Size.Y / 2 + 8.3, 0)
+	header.MaxDistance = 75
+	header.LightInfluence = 0
+	header:SetAttribute("BallWorld", worldIndex)
+	local title = label(header, "Title", 0, 1, Color3.fromRGB(255, 219, 65))
+	title.Text = "BALL SHOP"
+	header.Parent = upper
+	header:AddTag("BallShopHeader")
 end
 
 -- Refresh linked captions without rebuilding models, pedestals or purchase points.
@@ -65,6 +97,7 @@ function Signs.apply(map: Instance): number
 	end
 	local count = 0
 	local active: { [Instance]: boolean } = {}
+	local worldIndex = tonumber(map.Name:match("^World(%d+)$")) or 1
 	for _, model in game:GetService("CollectionService"):GetTagged("BallStandPreview") do
 		if not model:IsDescendantOf(workspace) then
 			continue
@@ -72,14 +105,17 @@ function Signs.apply(map: Instance): number
 		local link = model:FindFirstChild("DisplayLabel")
 		local anchor = if link and link:IsA("ObjectValue") then link.Value else nil
 		local gui = anchor and anchor:FindFirstChildOfClass("BillboardGui")
-		local item = Config.find(Config.Stones, model:GetAttribute("BallId"))
+		local item = Config.find(Config.stonesForWorld(worldIndex), model:GetAttribute("BallId"))
 		if anchor and anchor:IsDescendantOf(map) and gui and item then
-			Signs.render(gui, item)
+			Signs.render(gui, item, worldIndex)
 			active[anchor] = true
 			count += 1
 		end
 	end
 	local shop = Refs.balls(map)
+	if shop then
+		renderHeader(shop, worldIndex)
+	end
 	local displays = shop and shop:FindFirstChild("Displays")
 	if displays then
 		for _, display in displays:GetChildren() do

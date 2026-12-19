@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local Packages = game.ReplicatedStorage.Packages
 local React = require(Packages.React)
 local Ripple = require(Packages.Ripple)
@@ -9,6 +10,7 @@ local Art = require(script.Parent.Art)
 local PetCardArt = require(script.Parent.Parent.Modules.PetCardArt)
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local Visuals = require(game.ReplicatedStorage.Shared.PetVisuals)
+local Skins = require(game.ReplicatedStorage.Shared.PetVariantMeshes)
 local PetViewCamera = require(script.Parent.PetViewCamera)
 local Hooks = require(script.Parent.createHooks)(React, Ripple)
 local e, C = React.createElement, Color3.fromRGB
@@ -51,6 +53,7 @@ function U.Label(p)
 		Size = p.Size or UDim2.fromScale(1, 1),
 		AnchorPoint = p.AnchorPoint,
 		Text = p.Text or "",
+		RichText = p.RichText == true,
 		Font = Enum.Font.GothamBlack,
 		TextSize = size,
 		TextScaled = p.Scaled == true,
@@ -119,11 +122,11 @@ function U.Surface(p)
 		decoration.Gradient = e("UIGradient", {
 			Rotation = 90,
 			Color = p.Rainbow and ColorSequence.new({
-				ColorSequenceKeypoint.new(0, C(255, 92, 111)),
-				ColorSequenceKeypoint.new(0.25, C(188, 109, 255)),
-				ColorSequenceKeypoint.new(0.5, C(70, 213, 255)),
-				ColorSequenceKeypoint.new(0.75, C(216, 250, 90)),
-				ColorSequenceKeypoint.new(1, C(255, 193, 81)),
+				ColorSequenceKeypoint.new(0, P.Red),
+				ColorSequenceKeypoint.new(0.25, P.Lilac),
+				ColorSequenceKeypoint.new(0.5, P.Cyan),
+				ColorSequenceKeypoint.new(0.75, P.Lime),
+				ColorSequenceKeypoint.new(1, P.Gold),
 			}) or ColorSequence.new(p.TopColor or color:Lerp(WHITE, 0.22), p.BottomColor or color),
 		})
 	end
@@ -217,7 +220,8 @@ function U.Surface(p)
 			Name = "Body",
 			Size = UDim2.fromScale(1, 1),
 
-			BackgroundColor3 = color,
+			-- UIGradient multiplies the background. Use the actual swatches only once.
+			BackgroundColor3 = if p.Quiet then color else WHITE,
 			BackgroundTransparency = p.Transparency or 0,
 			BorderSizePixel = 0,
 			ZIndex = z + 1,
@@ -452,11 +456,11 @@ local function fallbackPet(def)
 		p.Parent = m
 		return p
 	end
-	local fur = def.color or C(255, 203, 71)
+	local fur = def.color or P.Gold
 	part("Body", Vector3.new(2.4, 2.1, 2), Vector3.zero, fur)
 	for _, side in { -1, 1 } do
 		part("Ear", Vector3.new(0.65, def.id == "Bunny" and 1.8 or 0.8, 0.7), Vector3.new(side * 0.8, 1.2, 0), fur)
-		part("Eye", Vector3.new(0.45, 0.6, 0.1), Vector3.new(side * 0.52, 0.2, -1.04), C(18, 23, 38))
+		part("Eye", Vector3.new(0.45, 0.6, 0.1), Vector3.new(side * 0.52, 0.2, -1.04), P.Midnight)
 		part("Highlight", Vector3.new(0.13, 0.18, 0.04), Vector3.new(side * 0.52 - 0.08, 0.35, -1.1), C(255, 255, 255))
 		part("Foot", Vector3.new(0.65, 0.35, 0.7), Vector3.new(side * 0.65, -1.15, -0.4), fur)
 		if def.id == "Dragon" then
@@ -464,73 +468,156 @@ local function fallbackPet(def)
 			wing.CFrame *= CFrame.Angles(0, 0, side * 0.5)
 		end
 	end
-	part("Nose", Vector3.new(0.3, 0.2, 0.1), Vector3.new(0, -0.35, -1.08), C(110, 70, 59))
+	part("Nose", Vector3.new(0.3, 0.2, 0.1), Vector3.new(0, -0.35, -1.08), P.Earth)
 	m.WorldPivot = CFrame.identity
 	return m
 end
 function U.PetView(p)
 	local ref = React.useRef(nil :: ViewportFrame?)
+	local id = p.Def.visual or p.Def.id
+	local template = Visuals.template(id)
+	local meshReady, setMeshReady = React.useState(template ~= nil and template:GetAttribute("MeshReady") == true)
 	React.useEffect(function()
-		local viewport = assert(ref.current, "Pet viewport must be mounted")
-		local model = Visuals.create(p.Def.visual or p.Def.id, 2.8) or fallbackPet(p.Def)
-		Visuals.applyVariant(model, p.Pet)
-		local world = Instance.new("WorldModel")
-		world.Parent = viewport
-		model.Parent = world
-		local cf, size = model:GetBoundingBox()
-		model.WorldPivot = cf
-		model:PivotTo(CFrame.identity)
-		local camera = Instance.new("Camera")
-		camera.FieldOfView = 34
-		local radius = math.max(size.X, size.Y, size.Z) * 0.54
-		camera.CFrame =
-			CFrame.lookAt(Vector3.new(0.7, 0.4, -1).Unit * radius / math.tan(math.rad(17)) * 1.3, Vector3.zero)
-		camera.Parent = viewport
-		viewport.CurrentCamera = camera
-		local framingConnection
-		if p.FitToView then
-			local function fit()
-				PetViewCamera.fit(camera, size, viewport.AbsoluteSize)
+		if not template then
+			local templates = game.ReplicatedStorage.Shared:FindFirstChild("PetTemplates")
+			if not templates then
+				return
 			end
-			fit()
-			framingConnection = viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-		end
-		local connection
-		if p.Animated and not p.ReducedMotion then
-			local start = os.clock()
-			connection = Run.RenderStepped:Connect(function()
-				local t = os.clock() - start
-				model:PivotTo(
-					CFrame.new(0, math.sin(t * 1.7) * 0.07, 0) * CFrame.Angles(0, math.sin(t * 0.65) * 0.16, 0)
-				)
+			local function refresh()
+				local current = Visuals.template(id)
+				setMeshReady(current ~= nil and current:GetAttribute("MeshReady") == true)
+			end
+			local connection = templates.ChildAdded:Connect(function(child)
+				if child.Name == id then
+					refresh()
+				end
 			end)
-		end
-		return function()
-			if framingConnection then
-				framingConnection:Disconnect()
-			end
-			if connection then
+			refresh()
+			return function()
 				connection:Disconnect()
 			end
-			world:Destroy()
-			camera:Destroy()
 		end
-	end, {
-		p.Def.id,
-		p.Def.visual or "",
-		p.Key or "",
-		p.Pet and p.Pet.form or "Normal",
-		p.Pet and p.Pet.mutation or "",
-		p.Animated == true,
-		p.ReducedMotion == true,
-		p.FitToView == true,
-	})
+		local function refresh()
+			setMeshReady(template:GetAttribute("MeshReady") == true)
+		end
+		local connection = template:GetAttributeChangedSignal("MeshReady"):Connect(refresh)
+		refresh()
+		return function()
+			connection:Disconnect()
+		end
+	end, { template or false, id } :: { any })
+	React.useEffect(
+		function()
+			local viewport = assert(ref.current, "Pet viewport must be mounted")
+			local model = Visuals.create(p.Def.visual or p.Def.id, 2.8) or fallbackPet(p.Def)
+			Visuals.applyVariant(model, p.Pet, true)
+			local sheen = if p.Pet and not p.Pet.mutation then Skins.portrait(viewport, p.Pet.form) else nil
+			local world = Instance.new("WorldModel")
+			world.Parent = viewport
+			model.Parent = world
+			local cf, size = model:GetBoundingBox()
+			model.WorldPivot = CFrame.new(cf.Position)
+			model:PivotTo(CFrame.identity)
+			local camera = Instance.new("Camera")
+			camera.FieldOfView = 34
+			local radius = math.max(size.X, size.Y, size.Z) * 0.54
+			camera.CFrame =
+				CFrame.lookAt(Vector3.new(0.7, 0.4, -1).Unit * radius / math.tan(math.rad(17)) * 1.3, Vector3.zero)
+			camera.Parent = viewport
+			viewport.CurrentCamera = camera
+			local framingConnection
+			local matchBody = p.MatchHatchBody == true or model:FindFirstChild("PremiumAura") ~= nil
+			local bodyCenter = if matchBody then model:FindFirstChild("HatchBodyCenter", true) else nil
+			if p.FitToView == true or bodyCenter ~= nil then
+				local function fit()
+					if bodyCenter and bodyCenter:IsA("Attachment") then
+						PetViewCamera.fitHatchBody(
+							camera,
+							bodyCenter.WorldPosition,
+							1.8 * model:GetScale(),
+							viewport.AbsoluteSize
+						)
+					else
+						PetViewCamera.fit(camera, size, viewport.AbsoluteSize)
+					end
+				end
+				fit()
+				framingConnection = viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+			end
+			local connection
+			if p.Animated and not p.ReducedMotion then
+				local signal = if id == "AdminDragon"
+					then require(game.ReplicatedStorage.Shared.DragonSignal).bind(model)
+					else nil
+				local start = os.clock()
+				connection = Run.RenderStepped:Connect(function()
+					local t = os.clock() - start
+					if sheen then
+						sheen.Offset = Vector2.new(0.19 * math.sin(t * 1.7), 0)
+					end
+					model:PivotTo(
+						CFrame.new(0, math.sin(t * 1.7) * 0.07, 0) * CFrame.Angles(0, math.sin(t * 0.65) * 0.16, 0)
+					)
+					if signal then
+						signal(model:GetPivot(), t, true)
+					end
+				end)
+			end
+			return function()
+				if framingConnection then
+					framingConnection:Disconnect()
+				end
+				if connection then
+					connection:Disconnect()
+				end
+				if sheen then
+					sheen:Destroy()
+				end
+				world:Destroy()
+				camera:Destroy()
+			end
+		end,
+		{
+			p.Def.id,
+			p.Def.visual or "",
+			p.Key or "",
+			p.Pet and p.Pet.uid or "",
+			p.Pet and p.Pet.form or "Normal",
+			p.Pet and p.Pet.mutation or "",
+			p.Animated == true,
+			p.ReducedMotion == true,
+			p.FitToView == true,
+			p.MatchHatchBody == true,
+			meshReady,
+		} :: { any }
+	)
+	local form = p.Pet and p.Pet.form
+	local tint = form and Skins.color(form)
+	local glints = {}
+	local imageColor: Color3? = p.ImageColor3
+	if tint and (not imageColor or imageColor == Color3.new(1, 1, 1)) then
+		for i, point in { Vector2.new(0.21, 0.3), Vector2.new(0.78, 0.72) } do
+			local scale = if i == 1 then 0.17 else 0.13
+			glints["Glint" .. i] = e("TextLabel", {
+				Position = UDim2.fromScale(point.X, point.Y),
+				Size = UDim2.fromScale(scale, scale),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundTransparency = 1,
+				Text = if form == "Diamond" then "◆" else "★",
+				Font = Enum.Font.GothamBlack,
+				TextScaled = true,
+				TextColor3 = Color3.new(1, 1, 1),
+				ZIndex = (p.ZIndex or 15) + 1,
+			}, { Rim = e("UIStroke", { Color = tint, Thickness = 1.6 }) })
+		end
+	end
 	return e("ViewportFrame", {
 		ref = ref,
 		Name = "PetPreview",
 		BackgroundTransparency = 1,
 		Size = p.Size or UDim2.fromScale(1, 1),
 		Position = p.Position,
+		Rotation = p.Rotation,
 		AnchorPoint = p.AnchorPoint,
 		Visible = p.Visible,
 		-- Black turns the pet into a silhouette (hatch roulette).
@@ -540,7 +627,7 @@ function U.PetView(p)
 		LightColor = C(255, 245, 225),
 		LightDirection = Vector3.new(-1, -1, -1),
 		Active = false,
-	})
+	}, glints)
 end
 
 function U.PetPortrait(p)
@@ -555,6 +642,7 @@ function U.PetPortrait(p)
 		BackgroundTransparency = 1,
 		Size = p.Size or UDim2.fromScale(1, 1),
 		Position = p.Position,
+		Rotation = p.Rotation,
 		AnchorPoint = p.AnchorPoint,
 		Visible = p.Visible,
 		ImageColor3 = p.ImageColor3,
@@ -565,11 +653,11 @@ function U.PetPortrait(p)
 end
 -- Legacy lightweight glyphs. The inventory uses visible-row PetView portraits;
 -- these remain available to small badge consumers.
-local EYE = C(26, 30, 44)
-local GOLD = C(255, 214, 92)
-local BEAK = C(255, 196, 70)
-local BLOSSOM = C(255, 96, 128)
-local GLITCH = C(111, 255, 20)
+local EYE = P.Panel
+local GOLD = P.Honey
+local BEAK = P.Gold
+local BLOSSOM = P.Rose
+local GLITCH = P.Lime
 
 local function join(first: { Part }, second: { Part }): { Part }
 	local all: { Part } = {}
@@ -858,18 +946,18 @@ function U.TrailPreview(p)
 			piece.Parent = world
 			return piece
 		end
-		part(Vector3.new(1, 1, 1), CFrame.new(1.8, 1.7, 0), C(255, 210, 71))
-		part(Vector3.new(1.4, 1.4, 0.75), CFrame.new(1.8, 0.5, 0) * CFrame.Angles(0, 0, -0.15), C(39, 148, 244))
+		part(Vector3.new(1, 1, 1), CFrame.new(1.8, 1.7, 0), P.Gold)
+		part(Vector3.new(1.4, 1.4, 0.75), CFrame.new(1.8, 0.5, 0) * CFrame.Angles(0, 0, -0.15), P.Blue)
 		for _, side in { -1, 1 } do
 			part(
 				Vector3.new(0.5, 1.2, 0.5),
 				CFrame.new(1.8 + side * 0.47, -0.65, 0) * CFrame.Angles(0, 0, side * 0.45),
-				C(44, 78, 123)
+				P.Track
 			)
 			part(
 				Vector3.new(0.5, 1.2, 0.5),
 				CFrame.new(1.8 + side * 0.93, 0.5, 0) * CFrame.Angles(0, 0, -side * 0.7),
-				C(255, 210, 71)
+				P.Gold
 			)
 		end
 		for strand = 1, 3 do

@@ -4,11 +4,16 @@
 -- Update.throwReady: server cooldown readiness; canThrow also checks the orange apron.
 -- The client uses throwReady with the shared apron boundary for immediate button visibility.
 -- Effect: server -> owner/all, effect name:string and server-authored payload.
+-- Hatch: granted pets and an optional boolean for an already discovered egg's presentation.
 -- Throw.zoneCrossings: ordered {alpha, zone, name, multiplier}; cosmetic timing only.
--- Throw begins manual timing. KickRelease(token, serverClockPressTime) locks each stage.
+-- Throw.superKickSlope: optional server-selected launch curve, independent of both timing meters.
+-- Throw.reefGoal: confirmed plane/center, hover and entry times, and visual flight distance for an unlocked manual shot.
+-- ReefGoalArrival: owner-only result keyed to the shot clock, with the arriving root position on success.
+-- Throw(requestId, byEntry?) begins manual timing. KickRelease(token, serverClockPressTime) locks each stage.
 -- KickReady starts power; KickAccuracyReady carries a fresh token/clock and locked power.
--- The second release consumes the token and normalizes both stages into shot power. KickCancel has no payload.
+-- KickCancel(requestId) closes the matching preparation. The second release consumes the token and computes shot power.
 -- Result.zone/zoneMultiplier: server-selected furthest zone and Wins factor; no client reward inputs.
+-- Result.superKickStartedAt: rare-shot timing key, used by the owner to present the result after the catch.
 -- TrainingBoost(seed, offer): claim a scheduled UI bubble; server owns its value/window.
 -- RecyclePet(uid): server-owned shard yield and protection checks.
 -- FusePets(expectedPrimaryRevision, {primaryUid, materialUid...}): 1-5 unique matching pets.
@@ -16,11 +21,14 @@
 -- PetCraftResult: committed result for cosmetic roulette. Revision makes retries idempotent.
 -- ClaimChallenge(id): one lifetime claim per world; progress from server-confirmed kicks only.
 -- ProgressionReward(message, success): confirmed result, sound and toast feedback.
--- Product(key): request native checkout for a configured offer; never grants anything.
--- PurchasePrompt(key): server -> owner via Effect; client opens GamePass/Product checkout.
+-- ShopOpened(), Product(key, "Shop"?): visit and request. Other entry points omit the source.
+-- PurchasePrompt({ key, token }): server -> owner via Effect for native checkout.
+-- CheckoutPrompt(token, opened): local prompt call or cancellation. Never a grant.
 -- paidRandomRestricted/purchasePolicyReady: server policy results for random Wins eggs.
 -- TravelWorld(worldIndex): only from the player's current portal zone.
 -- Admin: client -> server RemoteFunction, command:string/value?; authorized and rate-limited server-side.
+-- Admin.NextSuperKick(sceneId | false): arm or clear a one-shot manual preview for the caller.
+-- Throw.superKickPreview is a server-selected scene id for that preview only.
 -- Admin.Flight(boolean): session-only flight. Teleport("World1"|"World2"): preview travel, no saved-world change.
 local Net = {}
 Net.Folder = "SkippingRemotes"
@@ -32,8 +40,6 @@ Net.Classes = classes
 Net.AdminName = "Admin"
 local simple = {
 	Snapshot = true,
-	Throw = true,
-	KickCancel = true,
 	Auto = true,
 	StopTraining = true,
 	Rebirth = true,
@@ -43,14 +49,15 @@ local simple = {
 	OfflineClaim = true,
 	UnlockAuto = true,
 	TutorialRestart = true,
+	ShopOpened = true,
 }
 local identifiers = {
 	Stone = true,
 	Trail = true,
 	Pet = true,
 	DeletePet = true,
-	Product = true,
 	RecyclePet = true,
+	ClaimPetIndex = true,
 
 	ClaimChallenge = true,
 }
@@ -61,6 +68,21 @@ function Net.validAction(command: any, value: any, extra: any): boolean
 	end
 	if simple[command] then
 		return value == nil and extra == nil
+	end
+	if command == "Product" then
+		return typeof(value) == "string" and #value > 0 and #value <= 100 and (extra == nil or extra == "Shop")
+	elseif command == "CheckoutPrompt" then
+		return typeof(value) == "string" and #value == 36 and typeof(extra) == "boolean"
+	end
+	if command == "PetLock" or command == "ReplacePet" then
+		return typeof(value) == "string"
+			and #value > 0
+			and #value <= 100
+			and (
+				if command == "PetLock"
+					then typeof(extra) == "boolean"
+					else typeof(extra) == "string" and #extra > 0 and #extra <= 100
+			)
 	end
 	if identifiers[command] then
 		return typeof(value) == "string" and #value <= 100 and extra == nil
@@ -105,7 +127,14 @@ function Net.validAction(command: any, value: any, extra: any): boolean
 		return count >= 1 and count == #extra
 	end
 	if command == "TravelWorld" then
-		return (value == 1 or value == 2) and extra == nil
+		return (value == 1 or value == 2 or value == 3) and extra == nil
+	end
+	if command == "Throw" or command == "KickCancel" then
+		local id = typeof(value) == "number" and value >= 1 and value <= 1e9 and value % 1 == 0
+		if extra ~= nil then
+			return command == "Throw" and extra == true and id
+		end
+		return value == nil or id
 	end
 	if command == "KickRelease" then
 		return typeof(value) == "string"

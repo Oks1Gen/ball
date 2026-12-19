@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- The reveal after a ball is bought at the stand or after a rebirth: the world
 -- dims, a sunburst turns behind the ball spinning in 3D (or the rebirth icon),
 -- and the name sits under the title. A click, tap or E closes it. The stand
@@ -21,7 +22,7 @@ local UnlockReveal = {}
 local DESIGN = Vector2.new(1280, 720)
 local CENTER_Y = 400
 local INPUT_GUARD = 0.5
-local DARK = Color3.fromRGB(24, 26, 36)
+local DARK = P.Panel
 local CLOSE_KEYS = {
 	[Enum.KeyCode.E] = true,
 	[Enum.KeyCode.Return] = true,
@@ -31,6 +32,7 @@ local CLOSE_KEYS = {
 
 export type Context = {
 	player: Player,
+	world: () -> number,
 	reduced: () -> boolean,
 	playSound: (string, number?, number?) -> (),
 }
@@ -148,7 +150,7 @@ function UnlockReveal.mount(context: Context)
 
 	local title = label(reveal, "Title", "", 92, 110, 96)
 	local gradient = Instance.new("UIGradient")
-	gradient.Color = ColorSequence.new(Color3.fromRGB(255, 240, 110), Color3.fromRGB(255, 170, 30))
+	gradient.Color = ColorSequence.new(P.Honey, P.Amber)
 	gradient.Rotation = 90
 	gradient.Parent = title
 	local name = label(reveal, "BallName", "", 180, 76, 66)
@@ -280,7 +282,7 @@ function UnlockReveal.mount(context: Context)
 			ball = nil
 		end
 		if spec.ballId then
-			local model = BallVisuals.create(spec.ballId, 2.4)
+			local model = BallVisuals.create(spec.ballId, 2.4, context.world())
 			model.Parent = world
 			ball = model
 		end
@@ -314,7 +316,12 @@ function UnlockReveal.mount(context: Context)
 	local function show(id: string)
 		local item = Config.find(Config.Stones, id)
 		if item then
-			present({ title = "UNLOCKED!", name = string.upper(item.name), color = item.color, ballId = id })
+			present({
+				title = "UNLOCKED!",
+				name = string.upper(BallVisuals.displayName(id, context.world())),
+				color = item.color,
+				ballId = id,
+			})
 		end
 	end
 
@@ -323,7 +330,7 @@ function UnlockReveal.mount(context: Context)
 		present({
 			title = "REBIRTH!",
 			name = "REBIRTH " .. Config.format(count),
-			color = Color3.fromRGB(226, 150, 255),
+			color = P.Plasma,
 			image = Assets.Images.Rebirth,
 			footer = "×" .. Config.format(count + 1) .. " SKILL FOREVER!",
 		})

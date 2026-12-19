@@ -4,7 +4,9 @@ local Construction = require(script.Parent.ConstructionTypes)
 local Diagnostics = require(script.Parent.AdminDiagnostics)
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local ProfileData = require(game.ReplicatedStorage.Shared.Core.ProfileData)
+local Course = require(game.ReplicatedStorage.Shared.Core.CourseProgress)
 local Economy = require(game.ReplicatedStorage.Shared.Core.Economy)
+local SuperKick = require(game.ReplicatedStorage.Shared.Core.SuperKick)
 local Net = require(game.ReplicatedStorage.Shared.Net)
 local Flight = require(script.Parent.AdminFlight)
 local Refs = require(game.ReplicatedStorage.Shared.WorldRefs)
@@ -28,6 +30,7 @@ export type Context = {
 }
 type Row = { ok: boolean, title: string, detail: string }
 type Status = {
+	nextSuperKick: string?,
 	wins: number,
 	skill: number,
 	rebirths: number,
@@ -141,6 +144,7 @@ function Service.status(self: Admin, player: Player): Status?
 		end
 	end
 	return {
+		nextSuperKick = s.nextSuperKick,
 		wins = d.wins,
 		skill = d.skill,
 		rebirths = d.rebirths,
@@ -149,7 +153,7 @@ function Service.status(self: Admin, player: Player): Status?
 		flight = player:GetAttribute("AdminFlight") == true,
 		pets = #d.pets,
 		equipped = #d.equipped,
-		shot = Config.shotDistance(d.skill, 1, d.world, self.context.arenaFor(player)),
+		shot = Config.shotDistance(Course.power(d), 1, d.world, self.context.arenaFor(player)),
 		studio = game:GetService("RunService"):IsStudio(),
 		errors = errors,
 	}
@@ -178,6 +182,15 @@ function Service.dispatch(self: Admin, player: Player, command: string, value: a
 	assert(s, "Данные игрока ещё загружаются")
 	if command == "Status" then
 		return "Панель готова.", nil
+	elseif command == "NextSuperKick" then
+		if value == false then
+			s.nextSuperKick = nil
+			return "Выбор снят. Снова действует обычный шанс.", nil
+		end
+		local scene = SuperKick.scene(value)
+		assert(scene, "Неизвестный суперудар")
+		s.nextSuperKick = scene.id
+		return scene.title .. " · Закрой панель и сделай ручной удар в KICK ZONE.", nil
 	elseif command == "Diagnostics" then
 		return "Проверки завершены.", Diagnostics.run(c.map :: Construction.World)
 	elseif command == "Logs" then
@@ -257,6 +270,10 @@ function Service.dispatch(self: Admin, player: Player, command: string, value: a
 		end
 		c.stopTraining(player)
 		d[value.key] = math.floor(n)
+		local route = Course.Worlds[d.world]
+		if value.key == "skill" and route then
+			d.courseTime[route.key] = Course.timeFromPower(d.world, d.skill)
+		end
 	elseif command == "Unlock" then
 		for _, b in Config.Stones do
 			d.stones[b.id] = true
@@ -271,13 +288,13 @@ function Service.dispatch(self: Admin, player: Player, command: string, value: a
 	elseif command == "GivePet" or command == "GiveEggPets" or command == "GreenPets" then
 		local pets, egg
 		if command == "GiveEggPets" or command == "GreenPets" then
-			egg = Config.find(Config.Eggs, command == "GreenPets" and "Uncommon" or value)
+			egg = Config.find(Config.eggsForWorld(d.world), command == "GreenPets" and "Uncommon" or value)
 			assert(egg, "Неизвестное яйцо")
-			pets = Config.eggPets(egg.id)
+			pets = Config.eggPets(egg.id, d.world)
 		elseif type(value) == "table" then
-			egg = Config.find(Config.Eggs, value.egg)
+			egg = Config.find(Config.eggsForWorld(d.world), value.egg)
 			assert(egg, "Неизвестное яйцо")
-			pets = { Config.find(Config.eggPets(egg.id), value.pet) }
+			pets = { Config.find(Config.eggPets(egg.id, d.world), value.pet) }
 		else
 			pets = { Config.pet(value) }
 		end
@@ -326,37 +343,34 @@ function Service.dispatch(self: Admin, player: Player, command: string, value: a
 	elseif command == "Teleport" then
 		local root, hum = c.rootFor(player)
 		assert(root and hum, "Нет персонажа")
-		if value == "World1" or value == "World2" then
+		if value == "World1" or value == "World2" or value == "World3" then
 			local target = c.map
-			if value == "World2" then
+			local index = if value == "World3" then 3 elseif value == "World2" then 2 else 1
+			if index > 1 then
 				assert(
 					game:GetService("RunService"):IsStudio(),
-					"Ocean Depths пока доступен для просмотра в Studio"
+					"Свободный просмотр доступен в Studio"
 				)
-				local worlds = c.map.Parent
-				local preview = worlds and worlds:FindFirstChild("World2")
-				assert(
-					preview and preview:GetAttribute("OceanDepthsPreview") == true,
-					"Ocean Depths не загружен"
-				)
+				local preview = Refs.world(index)
+				local guard = if index == 3 then "OrbitalStation" else "OceanDepthsPreview"
+				assert(preview and preview:GetAttribute(guard) == true, "Мир ещё не загружен")
 				target = preview
 			end
 			assert(Refs.kickZoneFloor(target), "Нет точки прибытия")
 			self:move(player, Config.kickZoneCharacterPose(target, root, hum, Config.KickZoneStandFromFront))
-			local index = if value == "World2" then 2 else 1
 			player:SetAttribute("DevPreviewWorld", if index ~= d.world then index else nil)
-			return if value == "World2"
-				then "Ocean Depths — свободный просмотр карты."
+			return if index == 3
+				then "Orbital Station — свободный просмотр карты."
+				elseif index == 2 then "Ocean Depths — свободный просмотр карты."
 				else "Возвращение в Football City.",
 				nil
 		end
-		d.world = 1
+		ProfileData.changeWorld(d, 1)
 		player:SetAttribute("DevPreviewWorld", nil)
 		local map = c.arenaFor(player)
 		if value == "Lobby" then
 			self:move(player, Config.kickZoneCharacterPose(map, root, hum, Config.KickZoneStandFromFront))
 		elseif value == "Sakura" then
-			d.world = 1
 			map = c.map
 			local bank
 			local refs = require(game.ReplicatedStorage.Shared.WorldRefs)
@@ -400,7 +414,7 @@ function Service.dispatch(self: Admin, player: Player, command: string, value: a
 		assert(n and n % 1 == 0 and n >= 1 and n <= 7, "Неизвестная площадка")
 		local root, hum = c.rootFor(player)
 		assert(root and hum, "Нет персонажа")
-		d.world = 1
+		ProfileData.changeWorld(d, 1)
 		player:SetAttribute("DevPreviewWorld", nil)
 		local arena = c.arenaFor(player)
 		local pad = require(game.ReplicatedStorage.Shared.WorldRefs).training(arena)["TrainingLane" .. n].StartingPad

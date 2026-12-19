@@ -23,9 +23,10 @@ function Readiness.start()
 		while character.Parent and player.Character == character do
 			local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 			local index = character:GetAttribute(Protocol.World)
-			local world = WorldRefs.world(if index == 2 then 2 else 1)
+			local world = WorldRefs.world(if typeof(index) == "number" then index else 1)
 			local floor = WorldRefs.kickZoneFloor(world)
-			if root and floor and character:GetAttribute(Protocol.Positioned) == true then
+			local firstField = WorldRefs.field(world, 1)
+			if root and floor and firstField and character:GetAttribute(Protocol.Positioned) == true then
 				params.FilterDescendantsInstances = { floor }
 				local hit = workspace:Raycast(root.Position, Vector3.new(0, -12, 0), params)
 				if hit and hit.Normal.Y > 0.5 then

@@ -1,6 +1,7 @@
 --!strict
 -- Presentation of confirmed progression only. Never buys or awards anything.
 local Economy = require("./Economy")
+local Balance = require("./Balance")
 local Notices = {}
 Notices.Duration = 9
 Notices.Gap = 0.65
@@ -27,6 +28,7 @@ local function upgrade(data: any, catalog: { any }, owned: any, field: string): 
 	for _, item in catalog do
 		if
 			not owned[item.id]
+			and Balance.shopUnlocked(data, item.requiredDistance or 0)
 			and item[field] > power
 			and data.wins >= item.cost
 			and (not best or item[field] > best[field])
@@ -45,17 +47,16 @@ function Notices.available(info: any, config: any): { Notice }
 	end
 	local laneIndex = 1
 	for index, lane in config.Lanes do
-		if data.rebirths >= lane.rebirths then
+		if Balance.trainingLaneUnlocked(data, index, lane.rebirths) then
 			laneIndex = index
 		end
 	end
 	if laneIndex > 1 and info.training ~= laneIndex then
-		local lane = config.Lanes[laneIndex]
 		table.insert(result, {
 			id = "training:" .. laneIndex,
 			kind = "Training",
 			rank = laneIndex,
-			title = "×" .. lane.multiplier .. " Training",
+			title = "×" .. Balance.trainingLaneMultiplier(data, config.Lanes, laneIndex) .. " Training",
 			detail = "A stronger training field is now unlocked.",
 			lane = laneIndex,
 			action = "SHOW PATH",
@@ -71,7 +72,8 @@ function Notices.available(info: any, config: any): { Notice }
 			action = "VIEW REBIRTH",
 		})
 	end
-	local ball = upgrade(data, config.Stones, data.stones, "trainingBonus")
+	local balls = if config.stonesForWorld then config.stonesForWorld(data.world) else config.Stones
+	local ball = upgrade(data, balls, data.stones, "trainingBonus")
 	if ball then
 		table.insert(result, {
 			id = "ball:" .. ball.id,

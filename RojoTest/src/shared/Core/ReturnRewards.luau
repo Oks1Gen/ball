@@ -22,8 +22,8 @@ Rewards.Days = {
 -- Best unlocked lane, permanent multipliers only; friends are online-only.
 function Rewards.offlineRate(data: any, lanes: any, ballPower: number): number
 	local gain = 1
-	for _, lane in lanes do
-		if data.rebirths >= lane.rebirths then
+	for index, lane in lanes do
+		if Balance.laneUnlocked(data, index, lane.rebirths) then
 			gain = math.max(gain, lane.multiplier)
 		end
 	end

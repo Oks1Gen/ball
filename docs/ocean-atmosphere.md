@@ -45,10 +45,25 @@ The controller retains the measured course origin (or derives it from another lo
 field). It continues updating in deep zones and fades out after travel even when
 Streaming unloads Field1. The first field is not a permanent client dependency.
 
-The underwater enclosure follows the camera at 700 studs, beyond the ocean fog range.
-It keeps the default cloudy sky out of view even if Streaming has unloaded a far wall.
+The underwater enclosure follows the camera at 450 studs. The closer walls keep the
+default cloudy sky out of view even at oblique angles and when Streaming omits a water segment.
 The six old gradient walls and four static depth curtains have been removed. Builders no
 longer create them, and the controller has no legacy GUI background toggling. Water-surface ripples move and restore their offsets.
+
+## Deep-water bioluminescence
+
+After shoreline construction, `OceanGlowSites` marks four existing landmarks on each
+bank from Jellyfish Canyon through Pearl Grotto. The attachments stream with the
+props. `OceanBioluminescence` adds local light and motion to those sites. The canyon
+has lilac and blue colonies, the vents have amber mineral seams and rising sparks,
+the trench has blue-violet crystal accents, and the grotto has mint faces with
+falling sparks. The particles spawn in the water beside the facets.
+
+Glow stays visible as the camera approaches. Local lights and particles sleep past
+175 and 185 studs respectively. In Reduced Motion, the light holds a steady level
+and stops emitting new particles. The anglerfish effect follows the transformed Body
+bone at the original lure position and has a separate 3.65-second pulse. The light
+geometry is cosmetic and the authored meshes and stud materials retain their surfaces.
 
 ## Audio
 

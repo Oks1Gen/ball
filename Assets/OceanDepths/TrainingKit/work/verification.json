@@ -1,0 +1,424 @@
+{
+  "balls": [
+    {
+      "name": "01 Buoy Ball",
+      "mesh_count": 13,
+      "triangles": 9136,
+      "largest_mesh": 1520,
+      "model_diameter": 1.458,
+      "xyz_bounds": [
+        1.4256,
+        1.4256,
+        1.4404
+      ],
+      "bottom": 0.003
+    },
+    {
+      "name": "02 Puffer Ball",
+      "mesh_count": 37,
+      "triangles": 12836,
+      "largest_mesh": 2880,
+      "model_diameter": 1.458,
+      "xyz_bounds": [
+        1.3987,
+        1.4507,
+        1.4038
+      ],
+      "bottom": 0.003
+    },
+    {
+      "name": "03 Bowling Ball",
+      "mesh_count": 5,
+      "triangles": 6912,
+      "largest_mesh": 4672,
+      "model_diameter": 1.458,
+      "xyz_bounds": [
+        1.4463,
+        1.4558,
+        1.4463
+      ],
+      "bottom": 0.003
+    },
+    {
+      "name": "04 Reef Stone",
+      "mesh_count": 35,
+      "triangles": 10796,
+      "largest_mesh": 1020,
+      "model_diameter": 1.458,
+      "xyz_bounds": [
+        1.4077,
+        1.4047,
+        1.3948
+      ],
+      "bottom": 0.003
+    },
+    {
+      "name": "05 Shell Spiral",
+      "mesh_count": 45,
+      "triangles": 27684,
+      "largest_mesh": 2592,
+      "model_diameter": 1.458,
+      "xyz_bounds": [
+        1.4501,
+        1.4377,
+        1.455
+      ],
+      "bottom": 0.003
+    },
+    {
+      "name": "06 Octopus Capsule",
+      "mesh_count": 41,
+      "triangles": 14052,
+      "largest_mesh": 2916,
+      "model_diameter": 1.458,
+      "xyz_bounds": [
+        1.3997,
+        1.4473,
+        1.409
+      ],
+      "bottom": 0.003
+    },
+    {
+      "name": "07 Arcade Pinball",
+      "mesh_count": 37,
+      "triangles": 22892,
+      "largest_mesh": 2400,
+      "model_diameter": 1.458,
+      "xyz_bounds": [
+        1.4047,
+        1.4436,
+        1.4048
+      ],
+      "bottom": 0.003
+    },
+    {
+      "name": "08 Jelly Core",
+      "mesh_count": 19,
+      "triangles": 23964,
+      "largest_mesh": 5472,
+      "model_diameter": 1.458,
+      "xyz_bounds": [
+        1.436,
+        1.436,
+        1.458
+      ],
+      "bottom": 0.003
+    },
+    {
+      "name": "09 Trench Relic",
+      "mesh_count": 37,
+      "triangles": 6920,
+      "largest_mesh": 2400,
+      "model_diameter": 1.458,
+      "xyz_bounds": [
+        1.3958,
+        1.3951,
+        1.4308
+      ],
+      "bottom": 0.003
+    },
+    {
+      "name": "10 Crown Pearl",
+      "mesh_count": 31,
+      "triangles": 21616,
+      "largest_mesh": 2784,
+      "model_diameter": 1.458,
+      "xyz_bounds": [
+        1.4286,
+        1.3452,
+        1.4048
+      ],
+      "bottom": 0.003
+    }
+  ],
+  "lanes": [
+    {
+      "name": "01 Coral Reef",
+      "length": 20.4,
+      "width": 7.8,
+      "stud_rows": 22,
+      "texture_strips": 8,
+      "decor_max_half_width": 4.481,
+      "anchors": []
+    },
+    {
+      "name": "02 Kelp Forest",
+      "length": 22.8,
+      "width": 7.8,
+      "stud_rows": 25,
+      "texture_strips": 9,
+      "decor_max_half_width": 4.828,
+      "anchors": []
+    },
+    {
+      "name": "03 Sunken Fleet",
+      "length": 25.2,
+      "width": 7.8,
+      "stud_rows": 28,
+      "texture_strips": 10,
+      "decor_max_half_width": 4.359,
+      "anchors": []
+    },
+    {
+      "name": "04 Lost City",
+      "length": 27.6,
+      "width": 7.8,
+      "stud_rows": 30,
+      "texture_strips": 10,
+      "decor_max_half_width": 4.27,
+      "anchors": []
+    },
+    {
+      "name": "05 Jellyfish Canyon",
+      "length": 30.0,
+      "width": 7.8,
+      "stud_rows": 33,
+      "texture_strips": 11,
+      "decor_max_half_width": 4.425,
+      "anchors": []
+    },
+    {
+      "name": "06 Abyssal Vents",
+      "length": 32.4,
+      "width": 7.8,
+      "stud_rows": 36,
+      "texture_strips": 12,
+      "decor_max_half_width": 4.445,
+      "anchors": [
+        {
+          "name": "VFX_Vent_Smoke_01",
+          "xyz_local": [
+            -3.16,
+            16.3225,
+            3.415
+          ]
+        },
+        {
+          "name": "VFX_Vent_Smoke_02",
+          "xyz_local": [
+            0.0,
+            16.4025,
+            5.035
+          ]
+        },
+        {
+          "name": "VFX_Vent_Smoke_03",
+          "xyz_local": [
+            3.13,
+            16.3725,
+            3.845
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 Pearl Grotto",
+      "length": 34.8,
+      "width": 7.8,
+      "stud_rows": 38,
+      "texture_strips": 13,
+      "decor_max_half_width": 4.315,
+      "anchors": []
+    }
+  ],
+  "images": [
+    {
+      "name": "01 Coral Reef Turf A · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 74518,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "01 Coral Reef Turf B · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 73080,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "01 Coral Reef Turf Start · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 78173,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "02 Kelp Forest Turf A · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 69655,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "02 Kelp Forest Turf B · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 59360,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "02 Kelp Forest Turf Start · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 77393,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "03 Sunken Fleet Turf A · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 74080,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "03 Sunken Fleet Turf B · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 68913,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "03 Sunken Fleet Turf Start · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 75448,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "04 Lost City Turf A · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 71679,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "04 Lost City Turf B · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 70194,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "04 Lost City Turf Start · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 78257,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "05 Jellyfish Canyon Turf A · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 77098,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "05 Jellyfish Canyon Turf B · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 74897,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "05 Jellyfish Canyon Turf Start · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 77532,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "06 Abyssal Vents Turf A · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 59553,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "06 Abyssal Vents Turf B · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 54449,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "06 Abyssal Vents Turf Start · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 60638,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "07 Pearl Grotto Turf A · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 76120,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "07 Pearl Grotto Turf B · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 71814,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "07 Pearl Grotto Turf Start · Color",
+      "size": [
+        384,
+        384
+      ],
+      "bytes_embedded": 75545,
+      "colorspace": "sRGB"
+    },
+    {
+      "name": "Normal.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes_embedded": 131468,
+      "colorspace": "Non-Color"
+    }
+  ]
+}

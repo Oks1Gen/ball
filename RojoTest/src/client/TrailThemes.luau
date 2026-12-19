@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- Recipes for the themed trails: flight ribbons and particles, the kick burst
 -- and the bounce impact. Ids stay stable for saved profiles; names live in
 -- GameConfig. Red keeps its hand-built flame flight in BallEffects.
@@ -72,12 +73,12 @@ local GRAVITY = Vector3.new(0, -32, 0)
 local TWO_PI = math.pi * 2
 
 local RAINBOW = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, C(255, 82, 119)),
-	ColorSequenceKeypoint.new(0.2, C(255, 208, 61)),
-	ColorSequenceKeypoint.new(0.4, C(99, 255, 128)),
-	ColorSequenceKeypoint.new(0.6, C(67, 217, 255)),
-	ColorSequenceKeypoint.new(0.8, C(145, 98, 255)),
-	ColorSequenceKeypoint.new(1, C(255, 106, 230)),
+	ColorSequenceKeypoint.new(0, P.Red),
+	ColorSequenceKeypoint.new(0.2, P.Gold),
+	ColorSequenceKeypoint.new(0.4, P.Mint),
+	ColorSequenceKeypoint.new(0.6, P.Cyan),
+	ColorSequenceKeypoint.new(0.8, P.Lilac),
+	ColorSequenceKeypoint.new(1, P.Plasma),
 })
 
 export type Ribbon = {
@@ -397,7 +398,7 @@ Themes.White = {
 }
 
 -- Tidal: a rolling water ribbon with spray; a splash crown and droplets.
-local TIDE, AQUA, FOAM, DEEP = C(40, 150, 255), C(110, 232, 255), C(235, 252, 255), C(24, 104, 228)
+local TIDE, AQUA, FOAM, DEEP = P.Blue, P.Cyan, C(235, 252, 255), P.Azure
 Themes.Tidal = {
 	color = AQUA,
 	ribbons = {
@@ -555,7 +556,7 @@ Themes.Tidal = {
 
 -- Volcanic (Red): the flame flight is in BallEffects; here a lava crack,
 -- scorch mark, fire fountain, embers and ash.
-local FIRE, CINDER = C(255, 91, 20), C(70, 52, 46)
+local FIRE, CINDER = P.Tangerine, C(70, 52, 46)
 -- Typed apart: an optional field gives the literal no expected type to check.
 local RED_CARRY: { Kit.Layer } = {
 	{
@@ -563,7 +564,7 @@ local RED_CARRY: { Kit.Layer } = {
 			Texture = TEX.Fire,
 			FlipbookLayout = GRID4,
 			FlipbookMode = ONESHOT,
-			Color = colors(C(255, 214, 96), FIRE),
+			Color = colors(P.Honey, FIRE),
 			EmissionDirection = TOP,
 			Speed = range(2, 5),
 			SpreadAngle = Vector2.new(60, 60),
@@ -610,7 +611,7 @@ Themes.Red = {
 			{
 				props = flat({
 					Texture = TEX.LavaCrack,
-					Color = colors(C(255, 126, 36)),
+					Color = colors(P.Orange),
 					Brightness = 3,
 					Size = seq(0, 4.5, 1, 6),
 					Transparency = seq(0, 1, 0.12, 0, 0.6, 0.1, 1, 1),
@@ -624,7 +625,7 @@ Themes.Red = {
 					Texture = TEX.Fire,
 					FlipbookLayout = GRID4,
 					FlipbookMode = ONESHOT,
-					Color = colors(C(255, 214, 96), FIRE),
+					Color = colors(P.Honey, FIRE),
 					EmissionDirection = TOP,
 					Speed = range(3, 8),
 					SpreadAngle = Vector2.new(35, 35),
@@ -673,7 +674,7 @@ Themes.Red = {
 }
 
 -- Electric: a jagged yellow bolt with arcs and sparks; a lightning strike on landing.
-local VOLT, VOLT_CORE, VOLT_BLUE = C(255, 226, 64), C(255, 252, 214), C(130, 222, 255)
+local VOLT, VOLT_CORE, VOLT_BLUE = P.Honey, P.Cream, P.Ice
 Themes.Electric = {
 	color = VOLT,
 	ribbons = {
@@ -912,7 +913,7 @@ Themes.Electric = {
 
 -- Frost (Blue): icy wisps, snowflakes and orbiting crystals; spikes of ice
 -- burst out of the ground and shatter.
-local ICE, ICE_WHITE, ICE_DEEP = C(150, 230, 255), C(235, 252, 255), C(60, 160, 255)
+local ICE, ICE_WHITE, ICE_DEEP = P.Ice, C(235, 252, 255), P.Blue
 Themes.Blue = {
 	color = ICE,
 	ribbons = {
@@ -1083,7 +1084,7 @@ Themes.Blue = {
 
 -- Earthquake: a dusty trail with orbiting rocks and falling pebbles; the
 -- ground cracks with glowing fissures, rocks fly and a dust ring rolls out.
-local SAND, DIRT, MAGMA = C(214, 170, 110), C(90, 62, 40), C(255, 130, 40)
+local SAND, DIRT, MAGMA = P.Peach, P.EarthShade, P.Orange
 Themes.Earthquake = {
 	color = SAND,
 	ribbons = {
@@ -1264,7 +1265,7 @@ Themes.Earthquake = {
 
 -- Void (Purple): a dark core edged with violet glow, a spinning vortex and
 -- runes; a magic circle and an imploding vortex on landing.
-local VOID, VOID_DARK, VOID_PINK, VOID_DEEP = C(181, 92, 255), C(36, 10, 64), C(255, 123, 240), C(90, 18, 200)
+local VOID, VOID_DARK, VOID_PINK, VOID_DEEP = P.Lilac, P.Void, P.Plasma, P.Indigo
 Themes.Purple = {
 	color = VOID,
 	ribbons = {
@@ -1447,8 +1448,7 @@ Themes.Purple = {
 
 -- Cosmic: a nebula ribbon with twin helices, twinkling stars and
 -- constellations; a star burst with rings on landing.
-local NEBULA, MAGENTA, TEAL, INDIGO, STAR =
-	C(160, 110, 255), C(255, 95, 216), C(111, 243, 255), C(48, 32, 140), C(255, 255, 255)
+local NEBULA, MAGENTA, TEAL, INDIGO, STAR = P.Lilac, P.Pink, P.Cyan, P.Galaxy, C(255, 255, 255)
 Themes.Cosmic = {
 	color = NEBULA,
 	ribbons = {
@@ -1808,7 +1808,7 @@ Themes.Rainbow = {
 
 -- Divine: a golden ribbon with a soft halo, sparkles and drifting feathers;
 -- a pillar of light, golden rays and a flash sphere on landing.
-local HOLY, HOLY_WHITE, HOLY_ORANGE = C(255, 213, 74), C(255, 248, 220), C(255, 162, 43)
+local HOLY, HOLY_WHITE, HOLY_ORANGE = P.Gold, P.Cream, P.Orange
 Themes.Divine = {
 	color = HOLY,
 	ribbons = {

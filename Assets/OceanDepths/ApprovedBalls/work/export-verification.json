@@ -1,0 +1,23 @@
+{
+  "files": {
+    "glb": "Ocean-Depths-Approved-Low-Poly-v2.glb",
+    "fbx": "Ocean-Depths-Approved-Low-Poly-v2.fbx"
+  },
+  "jelly_glass": {
+    "blend": {
+      "alpha": 0.24,
+      "render_method": "BLENDED",
+      "backface_culling": true
+    },
+    "glb": {
+      "alpha": 0.24,
+      "render_method": "BLENDED",
+      "backface_culling": true
+    },
+    "fbx": {
+      "alpha": 0.24,
+      "render_method": "DITHERED",
+      "backface_culling": false
+    }
+  }
+}

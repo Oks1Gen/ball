@@ -1,0 +1,5181 @@
+{
+  "ClassName": "Model",
+  "Children": [
+    {
+      "ClassName": "Part",
+      "Properties": {
+        "Name": "Foundation",
+        "Anchored": true,
+        "CanCollide": true,
+        "CanTouch": false,
+        "CanQuery": true,
+        "CastShadow": true,
+        "Size": [
+          16,
+          0.7,
+          12
+        ],
+        "Color": [
+          0.10196078431372549,
+          0.1411764705882353,
+          0.23921568627450981
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CFrame": [
+          0,
+          0.35,
+          0,
+          1.0,
+          -0.0,
+          0,
+          0.0,
+          1.0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "ClassName": "Part",
+      "Properties": {
+        "Name": "FoundationTrim",
+        "Anchored": true,
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": true,
+        "Size": [
+          15.6,
+          0.2,
+          11.6
+        ],
+        "Color": [
+          0.47843137254901963,
+          0.6,
+          0.7333333333333333
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CFrame": [
+          0,
+          0.8,
+          0,
+          1.0,
+          -0.0,
+          0,
+          0.0,
+          1.0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "ClassName": "Part",
+      "Properties": {
+        "Name": "CenterSpine",
+        "Anchored": true,
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Size": [
+          0.45,
+          6.6,
+          4.7
+        ],
+        "Color": [
+          0.10196078431372549,
+          0.1411764705882353,
+          0.23921568627450981
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CFrame": [
+          0,
+          4.25,
+          -2,
+          1.0,
+          -0.0,
+          0,
+          0.0,
+          1.0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Transparency": 1
+      }
+    },
+    {
+      "ClassName": "Part",
+      "Properties": {
+        "Name": "FormsStripe",
+        "Anchored": true,
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": true,
+        "Size": [
+          3.7,
+          0.028,
+          0.14
+        ],
+        "Color": [
+          1.0,
+          0.8666666666666667,
+          0.43137254901960786
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CFrame": [
+          -3.65,
+          0.918,
+          5.5,
+          1.0,
+          -0.0,
+          0,
+          0.0,
+          1.0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "ClassName": "Part",
+      "Properties": {
+        "Name": "MutationsStripe",
+        "Anchored": true,
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": true,
+        "Size": [
+          3.7,
+          0.028,
+          0.14
+        ],
+        "Color": [
+          0.7803921568627451,
+          0.6392156862745098,
+          1.0
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CFrame": [
+          3.65,
+          0.918,
+          5.5,
+          1.0,
+          -0.0,
+          0,
+          0.0,
+          1.0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "ClassName": "Model",
+      "Name": "FormChamber",
+      "Children": [
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "CabinetCollision",
+            "Anchored": true,
+            "CanCollide": true,
+            "CanTouch": false,
+            "CanQuery": true,
+            "CastShadow": false,
+            "Size": [
+              6.3,
+              7.2,
+              4.5
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.5,
+              -2,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "Transparency": 1
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Pedestal",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              6.24,
+              1.34,
+              4.48
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              1.57,
+              -1.93,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PedestalTrim",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              5.94,
+              0.18,
+              4.38
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              2.24,
+              -1.9,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "FootPlate",
+            "Anchored": true,
+            "CanCollide": true,
+            "CanTouch": false,
+            "CanQuery": true,
+            "CastShadow": true,
+            "Size": [
+              0.3,
+              5.2,
+              4.2
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              1.05,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PadRim",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.12,
+              4.72,
+              3.86
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              1.23,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "StepLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.05,
+              4.34,
+              3.5
+            ],
+            "Color": [
+              1.0,
+              0.8666666666666667,
+              0.43137254901960786
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              1.31,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Nameplate",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              4.21,
+              0.64,
+              0.54
+            ],
+            "Color": [
+              0.0784313725490196,
+              0.09411764705882353,
+              0.19215686274509805
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              1.83,
+              0.67,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearBracket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.39,
+              2.71,
+              0.35
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -4.53,
+              3.5,
+              -3.98,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearBracket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.39,
+              2.71,
+              0.35
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.77,
+              3.5,
+              -3.98,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearAccessPanel",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.68,
+              2.17,
+              0.24
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.65,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearExhaust",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.24,
+              1.56,
+              0.12
+            ],
+            "Color": [
+              0.0784313725490196,
+              0.09411764705882353,
+              0.19215686274509805
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.7,
+              -4.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.23,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.5200000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.8100000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              5.1000000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearStatus",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.76,
+              0.12,
+              0.1
+            ],
+            "Color": [
+              1.0,
+              0.8666666666666667,
+              0.43137254901960786
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              5.57,
+              -4.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Indicator",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.18,
+              0.24,
+              0.12
+            ],
+            "Color": [
+              1.0,
+              0.8666666666666667,
+              0.43137254901960786
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -6.140000000000001,
+              1.83,
+              0.64,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.109999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.359999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.609999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Indicator",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.18,
+              0.24,
+              0.12
+            ],
+            "Color": [
+              1.0,
+              0.8666666666666667,
+              0.43137254901960786
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.1599999999999997,
+              1.83,
+              0.64,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.19,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.94,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.69,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "DockColumn",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.94,
+              5.2,
+              0.79
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.9,
+              -3.5,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "DockColumnInset",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.21,
+              4.57,
+              0.15
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.9,
+              -3.06,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ArmAxle",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.8,
+              0.62,
+              0.92
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.2,
+              6.56,
+              -2.95,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "DockArm",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.77,
+              3.43,
+              3.55
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.83,
+              5.82,
+              -2.07,
+              0.91354546,
+              0.40673664,
+              0,
+              -0.40673664,
+              0.91354546,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "DockJaw",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.43,
+              0.57,
+              1.34
+            ],
+            "Color": [
+              0.8862745098039215,
+              0.9215686274509803,
+              0.9568627450980393
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.32,
+              6.9,
+              -0.61,
+              0.91354546,
+              0.40673664,
+              0,
+              -0.40673664,
+              0.91354546,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "DockJawLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.84,
+              0.115,
+              0.1
+            ],
+            "Color": [
+              1.0,
+              0.8666666666666667,
+              0.43137254901960786
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.279999999999999,
+              6.67,
+              0.1,
+              0.91354546,
+              0.40673664,
+              0,
+              -0.40673664,
+              0.91354546,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "SolarWing",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.2,
+              1.72,
+              0.46
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -6.26,
+              4.67,
+              -2.54,
+              0.96592583,
+              0.25881905,
+              0,
+              -0.25881905,
+              0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "SolarCell",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.86,
+              0.1,
+              0.09
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -6.26,
+              4.17,
+              -2.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "SolarCell",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.86,
+              0.1,
+              0.09
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -6.26,
+              4.47,
+              -2.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "SolarCell",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.86,
+              0.1,
+              0.09
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -6.26,
+              4.77,
+              -2.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "SolarCell",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.86,
+              0.1,
+              0.09
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -6.26,
+              5.07,
+              -2.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "LandingBumper",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.43,
+              0.62,
+              1.38
+            ],
+            "Color": [
+              0.9725490196078431,
+              0.6627450980392157,
+              0.19607843137254902
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.37,
+              2.8,
+              -0.34,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ArmAxle",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.8,
+              0.62,
+              0.92
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.0999999999999996,
+              6.56,
+              -2.95,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "DockArm",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.77,
+              3.43,
+              3.55
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.4699999999999998,
+              5.82,
+              -2.07,
+              0.91354546,
+              -0.40673664,
+              0,
+              0.40673664,
+              0.91354546,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "DockJaw",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.43,
+              0.57,
+              1.34
+            ],
+            "Color": [
+              0.8862745098039215,
+              0.9215686274509803,
+              0.9568627450980393
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.98,
+              6.9,
+              -0.61,
+              0.91354546,
+              -0.40673664,
+              0,
+              0.40673664,
+              0.91354546,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "DockJawLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.84,
+              0.115,
+              0.1
+            ],
+            "Color": [
+              1.0,
+              0.8666666666666667,
+              0.43137254901960786
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.02,
+              6.67,
+              0.1,
+              0.91354546,
+              -0.40673664,
+              0,
+              0.40673664,
+              0.91354546,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "SolarWing",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.2,
+              1.72,
+              0.46
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.04,
+              4.67,
+              -2.54,
+              0.96592583,
+              -0.25881905,
+              0,
+              0.25881905,
+              0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "SolarCell",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.86,
+              0.1,
+              0.09
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.04,
+              4.17,
+              -2.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "SolarCell",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.86,
+              0.1,
+              0.09
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.04,
+              4.47,
+              -2.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "SolarCell",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.86,
+              0.1,
+              0.09
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.04,
+              4.77,
+              -2.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "SolarCell",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.86,
+              0.1,
+              0.09
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.04,
+              5.07,
+              -2.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "LandingBumper",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.43,
+              0.62,
+              1.38
+            ],
+            "Color": [
+              0.9725490196078431,
+              0.6627450980392157,
+              0.19607843137254902
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.93,
+              2.8,
+              -0.34,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "DockEmitter",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.66,
+              3.69,
+              3.45
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              3.2,
+              -0.67,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "DockEmitterLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.1,
+              2.74,
+              2.47
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              3.54,
+              -0.67,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ScanLens",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              3.08,
+              0.39,
+              2.26
+            ],
+            "Color": [
+              0.8862745098039215,
+              0.9215686274509803,
+              0.9568627450980393
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              7.63,
+              -1.6,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ScanStripe",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              2.44,
+              0.12,
+              0.17
+            ],
+            "Color": [
+              1.0,
+              0.8666666666666667,
+              0.43137254901960786
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              7.33,
+              -0.62,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Model",
+          "Name": "Showpiece",
+          "Children": [
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "CatBody",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  1.66,
+                  1.35,
+                  1.3
+                ],
+                "Color": [
+                  1.0,
+                  0.7647058823529411,
+                  0.20784313725490197
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.65,
+                  5.05,
+                  -0.43,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "FaceInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  1.11,
+                  0.62,
+                  0.08
+                ],
+                "Color": [
+                  1.0,
+                  0.9450980392156862,
+                  0.7176470588235294
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.65,
+                  4.88,
+                  0.24000000000000005,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Ear",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.5,
+                  0.65,
+                  0.49
+                ],
+                "Color": [
+                  1.0,
+                  0.7647058823529411,
+                  0.20784313725490197
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -4.24,
+                  5.84,
+                  -0.45,
+                  0.95105652,
+                  -0.30901699,
+                  0,
+                  0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EarInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.19,
+                  0.29,
+                  0.05
+                ],
+                "Color": [
+                  0.9725490196078431,
+                  0.6627450980392157,
+                  0.19607843137254902
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -4.25,
+                  5.91,
+                  -0.19,
+                  0.95105652,
+                  -0.30901699,
+                  0,
+                  0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Eye",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.22,
+                  0.29,
+                  0.07
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -4.04,
+                  5.17,
+                  0.25500000000000006,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EyeGlint",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.063,
+                  0.065,
+                  0.015
+                ],
+                "Color": [
+                  0.9686274509803922,
+                  0.9372549019607843,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -4.08,
+                  5.22,
+                  0.294,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Ear",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.5,
+                  0.65,
+                  0.49
+                ],
+                "Color": [
+                  1.0,
+                  0.7647058823529411,
+                  0.20784313725490197
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.06,
+                  5.84,
+                  -0.45,
+                  0.95105652,
+                  0.30901699,
+                  0,
+                  -0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EarInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.19,
+                  0.29,
+                  0.05
+                ],
+                "Color": [
+                  0.9725490196078431,
+                  0.6627450980392157,
+                  0.19607843137254902
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.05,
+                  5.91,
+                  -0.19,
+                  0.95105652,
+                  0.30901699,
+                  0,
+                  -0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Eye",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.22,
+                  0.29,
+                  0.07
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.26,
+                  5.17,
+                  0.25500000000000006,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EyeGlint",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.063,
+                  0.065,
+                  0.015
+                ],
+                "Color": [
+                  0.9686274509803922,
+                  0.9372549019607843,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.3,
+                  5.22,
+                  0.294,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Nose",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.14,
+                  0.1,
+                  0.045
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.65,
+                  4.91,
+                  0.299,
+                  0.70710678,
+                  -0.70710678,
+                  0,
+                  0.70710678,
+                  0.70710678,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ClassName": "Model",
+      "Name": "MutationChamber",
+      "Children": [
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "CabinetCollision",
+            "Anchored": true,
+            "CanCollide": true,
+            "CanTouch": false,
+            "CanQuery": true,
+            "CastShadow": false,
+            "Size": [
+              6.3,
+              7.2,
+              4.5
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.5,
+              -2,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "Transparency": 1
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Pedestal",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              6.24,
+              1.34,
+              4.48
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              1.57,
+              -1.93,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PedestalTrim",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              5.94,
+              0.18,
+              4.38
+            ],
+            "Color": [
+              0.25882352941176473,
+              0.17647058823529413,
+              0.4470588235294118
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              2.24,
+              -1.9,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "FootPlate",
+            "Anchored": true,
+            "CanCollide": true,
+            "CanTouch": false,
+            "CanQuery": true,
+            "CastShadow": true,
+            "Size": [
+              0.3,
+              5.2,
+              4.2
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              1.05,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PadRim",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.12,
+              4.72,
+              3.86
+            ],
+            "Color": [
+              0.25882352941176473,
+              0.17647058823529413,
+              0.4470588235294118
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              1.23,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "StepLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.05,
+              4.34,
+              3.5
+            ],
+            "Color": [
+              0.7803921568627451,
+              0.6392156862745098,
+              1.0
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              1.31,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Nameplate",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              4.21,
+              0.64,
+              0.54
+            ],
+            "Color": [
+              0.0784313725490196,
+              0.09411764705882353,
+              0.19215686274509805
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              1.83,
+              0.67,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearBracket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.39,
+              2.71,
+              0.35
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              2.77,
+              3.5,
+              -3.98,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearBracket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.39,
+              2.71,
+              0.35
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              4.53,
+              3.5,
+              -3.98,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearAccessPanel",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.68,
+              2.17,
+              0.24
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.65,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearExhaust",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.24,
+              1.56,
+              0.12
+            ],
+            "Color": [
+              0.0784313725490196,
+              0.09411764705882353,
+              0.19215686274509805
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.7,
+              -4.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.23,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.5200000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.8100000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              5.1000000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearStatus",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.76,
+              0.12,
+              0.1
+            ],
+            "Color": [
+              0.7803921568627451,
+              0.6392156862745098,
+              1.0
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              5.57,
+              -4.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Indicator",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.18,
+              0.24,
+              0.12
+            ],
+            "Color": [
+              0.7803921568627451,
+              0.6392156862745098,
+              1.0
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.1599999999999997,
+              1.83,
+              0.64,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              2.19,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.94,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.69,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Indicator",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.18,
+              0.24,
+              0.12
+            ],
+            "Color": [
+              0.7803921568627451,
+              0.6392156862745098,
+              1.0
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              6.140000000000001,
+              1.83,
+              0.64,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.109999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.359999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.609999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "MagnetBase",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.66,
+              3.99,
+              3.88
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              3.1,
+              -0.91,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "LowerCoil",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.16,
+              2.92,
+              2.78
+            ],
+            "Color": [
+              0.49019607843137253,
+              0.3568627450980392,
+              0.8823529411764706
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              3.46,
+              -0.91,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "OverheadCoil",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.45,
+              3.3,
+              2.95
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              7.49,
+              -1.04,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "UpperCoilLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.15,
+              2.49,
+              2.19
+            ],
+            "Color": [
+              0.7803921568627451,
+              0.6392156862745098,
+              1.0
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              7.21,
+              -1.04,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "CoilYoke",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.42,
+              4.93,
+              0.93
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              5.16,
+              -2.85,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "TopCoilMount",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.68,
+              0.47,
+              1.32
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              7.5,
+              -2.62,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "MagnetSupport",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.9,
+              4.73,
+              1.88
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.46,
+              4.81,
+              -2.11,
+              0.97437006,
+              -0.22495105,
+              0,
+              0.22495105,
+              0.97437006,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "MagnetPlating",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.63,
+              3.95,
+              0.25
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.46,
+              4.81,
+              -1.1,
+              0.97437006,
+              -0.22495105,
+              0,
+              0.22495105,
+              0.97437006,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Circuit",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.16,
+              0.68,
+              0.1
+            ],
+            "Color": [
+              0.7803921568627451,
+              0.6392156862745098,
+              1.0
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.3151000000000002,
+              4.18,
+              -0.94,
+              0.97437006,
+              -0.22495105,
+              0,
+              0.22495105,
+              0.97437006,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Circuit",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.16,
+              0.68,
+              0.1
+            ],
+            "Color": [
+              0.7803921568627451,
+              0.6392156862745098,
+              1.0
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.8257,
+              6.4,
+              -0.94,
+              0.97437006,
+              -0.22495105,
+              0,
+              0.22495105,
+              0.97437006,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "MagnetSupport",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.9,
+              4.73,
+              1.88
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.84,
+              4.81,
+              -2.11,
+              0.97437006,
+              0.22495105,
+              0,
+              -0.22495105,
+              0.97437006,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "MagnetPlating",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.63,
+              3.95,
+              0.25
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.84,
+              4.81,
+              -1.1,
+              0.97437006,
+              0.22495105,
+              0,
+              -0.22495105,
+              0.97437006,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Circuit",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.16,
+              0.68,
+              0.1
+            ],
+            "Color": [
+              0.7803921568627451,
+              0.6392156862745098,
+              1.0
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.9849,
+              4.18,
+              -0.94,
+              0.97437006,
+              0.22495105,
+              0,
+              -0.22495105,
+              0.97437006,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Circuit",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.16,
+              0.68,
+              0.1
+            ],
+            "Color": [
+              0.7803921568627451,
+              0.6392156862745098,
+              1.0
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.4742999999999995,
+              6.4,
+              -0.94,
+              0.97437006,
+              0.22495105,
+              0,
+              -0.22495105,
+              0.97437006,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "TelemetryMast",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.19,
+              0.76,
+              0.23
+            ],
+            "Color": [
+              0.47843137254901963,
+              0.6,
+              0.7333333333333333
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              7.93,
+              -2.34,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "TelemetryLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.36,
+              0.22,
+              0.36
+            ],
+            "Color": [
+              0.7803921568627451,
+              0.6392156862745098,
+              1.0
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Ball",
+            "CFrame": [
+              3.65,
+              8.33,
+              -2.34,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Model",
+          "Name": "Showpiece",
+          "Children": [
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "CatBody",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  1.66,
+                  1.35,
+                  1.3
+                ],
+                "Color": [
+                  0.49019607843137253,
+                  0.3568627450980392,
+                  0.8823529411764706
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.65,
+                  5.05,
+                  -0.43,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "FaceInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  1.11,
+                  0.62,
+                  0.08
+                ],
+                "Color": [
+                  0.7803921568627451,
+                  0.6392156862745098,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.65,
+                  4.88,
+                  0.24000000000000005,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Ear",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.5,
+                  0.65,
+                  0.49
+                ],
+                "Color": [
+                  0.49019607843137253,
+                  0.3568627450980392,
+                  0.8823529411764706
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.06,
+                  5.84,
+                  -0.45,
+                  0.95105652,
+                  -0.30901699,
+                  0,
+                  0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EarInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.19,
+                  0.29,
+                  0.05
+                ],
+                "Color": [
+                  0.8901960784313725,
+                  0.4470588235294118,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.05,
+                  5.91,
+                  -0.19,
+                  0.95105652,
+                  -0.30901699,
+                  0,
+                  0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Eye",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.22,
+                  0.29,
+                  0.07
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.26,
+                  5.17,
+                  0.25500000000000006,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EyeGlint",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.063,
+                  0.065,
+                  0.015
+                ],
+                "Color": [
+                  0.9686274509803922,
+                  0.9372549019607843,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.2199999999999998,
+                  5.22,
+                  0.294,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Ear",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.5,
+                  0.65,
+                  0.49
+                ],
+                "Color": [
+                  0.49019607843137253,
+                  0.3568627450980392,
+                  0.8823529411764706
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  4.24,
+                  5.84,
+                  -0.45,
+                  0.95105652,
+                  0.30901699,
+                  0,
+                  -0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EarInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.19,
+                  0.29,
+                  0.05
+                ],
+                "Color": [
+                  0.8901960784313725,
+                  0.4470588235294118,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  4.25,
+                  5.91,
+                  -0.19,
+                  0.95105652,
+                  0.30901699,
+                  0,
+                  -0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Eye",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.22,
+                  0.29,
+                  0.07
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  4.04,
+                  5.17,
+                  0.25500000000000006,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EyeGlint",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.063,
+                  0.065,
+                  0.015
+                ],
+                "Color": [
+                  0.9686274509803922,
+                  0.9372549019607843,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  4.0,
+                  5.22,
+                  0.294,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Nose",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.14,
+                  0.1,
+                  0.045
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.65,
+                  4.91,
+                  0.299,
+                  0.70710678,
+                  -0.70710678,
+                  0,
+                  0.70710678,
+                  0.70710678,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "ClassName": "Model",
+          "Name": "OrbitField",
+          "Children": [
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.7803921568627451,
+                  0.6392156862745098,
+                  1.0
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  5.7779036987900145,
+                  4.260867251713359,
+                  0.05890205980669505,
+                  0.88294759,
+                  -0.46947156,
+                  0,
+                  0.46947156,
+                  0.88294759,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.7803921568627451,
+                  0.6392156862745098,
+                  1.0
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  4.552801890132348,
+                  4.525204571423727,
+                  0.7500476203958489,
+                  0.37460659,
+                  -0.92718385,
+                  0,
+                  0.92718385,
+                  0.37460659,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.7803921568627451,
+                  0.6392156862745098,
+                  1.0
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  2.905269043556377,
+                  4.880688837074973,
+                  0.7860953396056819,
+                  -0.30901699,
+                  -0.95105652,
+                  0,
+                  0.95105652,
+                  -0.30901699,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.7803921568627451,
+                  0.6392156862745098,
+                  1.0
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  1.6062040882630133,
+                  5.160985010001342,
+                  0.15017808899213936,
+                  -0.8480481,
+                  -0.52991926,
+                  0,
+                  0.52991926,
+                  -0.8480481,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.7803921568627451,
+                  0.6392156862745098,
+                  1.0
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  1.2634539543328156,
+                  5.2349393957456165,
+                  -0.8601513824496989,
+                  -0.99026807,
+                  0.1391731,
+                  0,
+                  -0.1391731,
+                  -0.99026807,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.7803921568627451,
+                  0.6392156862745098,
+                  1.0
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  2.0373952386751517,
+                  5.067947915306607,
+                  -1.7721486864708655,
+                  -0.66913061,
+                  0.74314483,
+                  0,
+                  -0.74314483,
+                  -0.66913061,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.7803921568627451,
+                  0.6392156862745098,
+                  1.0
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.5658922129469732,
+                  4.738147738285301,
+                  -2.1590801487988345,
+                  -0.0348995,
+                  0.99939083,
+                  0,
+                  -0.99939083,
+                  -0.0348995,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.7803921568627451,
+                  0.6392156862745098,
+                  1.0
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  5.133744155534837,
+                  4.399856032830658,
+                  -1.8398962379461499,
+                  0.61566148,
+                  0.78801075,
+                  0,
+                  -0.78801075,
+                  0.61566148,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.7803921568627451,
+                  0.6392156862745098,
+                  1.0
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  6.007335717768472,
+                  4.211363247618421,
+                  -0.9639466531348174,
+                  0.9781476,
+                  0.20791169,
+                  0,
+                  -0.20791169,
+                  0.9781476,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.37254901960784315,
+                  0.8941176470588236,
+                  0.9490196078431372
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  6.023386684759421,
+                  6.672100031566348,
+                  -0.3877912517229352,
+                  0.98480775,
+                  -0.17364818,
+                  0,
+                  0.17364818,
+                  0.98480775,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.37254901960784315,
+                  0.8941176470588236,
+                  0.9490196078431372
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  5.199118139344559,
+                  6.494249557037001,
+                  0.5067271091096567,
+                  0.64278761,
+                  -0.76604444,
+                  0,
+                  0.76604444,
+                  0.64278761,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.37254901960784315,
+                  0.8941176470588236,
+                  0.9490196078431372
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.65,
+                  6.16,
+                  0.86,
+                  0.0,
+                  -1.0,
+                  0,
+                  1.0,
+                  0.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.37254901960784315,
+                  0.8941176470588236,
+                  0.9490196078431372
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  2.10088186065544,
+                  5.825750442963,
+                  0.5067271091096567,
+                  -0.64278761,
+                  -0.76604444,
+                  0,
+                  0.76604444,
+                  -0.64278761,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.37254901960784315,
+                  0.8941176470588236,
+                  0.9490196078431372
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  1.2766133152405783,
+                  5.647899968433652,
+                  -0.3877912517229353,
+                  -0.98480775,
+                  -0.17364818,
+                  0,
+                  0.17364818,
+                  -0.98480775,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.37254901960784315,
+                  0.8941176470588236,
+                  0.9490196078431372
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  1.562878776879503,
+                  5.7096667900320925,
+                  -1.4050000000000002,
+                  -0.8660254,
+                  0.5,
+                  0,
+                  -0.5,
+                  -0.8660254,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.37254901960784315,
+                  0.8941176470588236,
+                  0.9490196078431372
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  2.8257314545851386,
+                  5.9821495254706525,
+                  -2.068935857386722,
+                  -0.34202014,
+                  0.93969262,
+                  0,
+                  -0.93969262,
+                  -0.34202014,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.37254901960784315,
+                  0.8941176470588236,
+                  0.9490196078431372
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  4.474268545414862,
+                  6.337850474529349,
+                  -2.068935857386722,
+                  0.34202014,
+                  0.93969262,
+                  0,
+                  -0.93969262,
+                  0.34202014,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "OrbitElectrode",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": false,
+                "Size": [
+                  0.37,
+                  0.16,
+                  0.28
+                ],
+                "Color": [
+                  0.37254901960784315,
+                  0.8941176470588236,
+                  0.9490196078431372
+                ],
+                "Material": "Neon",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  5.737121223120496,
+                  6.610333209967909,
+                  -1.4050000000000007,
+                  0.8660254,
+                  0.5,
+                  0,
+                  -0.5,
+                  0.8660254,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

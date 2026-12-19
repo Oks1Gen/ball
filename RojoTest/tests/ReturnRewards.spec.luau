@@ -71,7 +71,9 @@ return {
 		data.perks.DoubleSkill = true
 		data.pets = { { uid = "pet", boost = 2 } }
 		data.equipped = { "pet" }
-		assert(Rewards.offlineRate(data, lanes, 5) == 2 * 3 * (1 + 5 + 1) * 2 * 10 * Rewards.OfflineFraction)
+		assert(Rewards.offlineRate(data, lanes, 5) == 3 * (1 + 5 + 1) * 2 * 10 * Rewards.OfflineFraction)
+		data.rebirths = 20
+		assert(Rewards.offlineRate(data, lanes, 5) == 2 * 21 * (1 + 5 + 1) * 2 * 10 * Rewards.OfflineFraction)
 	end,
 	["return rewards use the same progression cap as every other accrual"] = function()
 		local data = Data.fresh()

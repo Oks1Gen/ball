@@ -47,7 +47,7 @@ local function topAt(surfaces: { Surface }, p: Vector3, x: number, z: number, to
 			top = math.max(top, tile.top)
 		end
 	end
-	if math.abs(top - p.Y) > tolerance then
+	if top == -math.huge or math.abs(top - p.Y) > tolerance then
 		return nil
 	end
 
@@ -82,11 +82,24 @@ local function topAt(surfaces: { Surface }, p: Vector3, x: number, z: number, to
 	return top
 end
 
-function Ground.fit(surfaces: { Surface }, cf: CFrame, footprint: Vector2, tolerance: number, search: number?): CFrame
+local function halfFootprint(cf: CFrame, footprint: Vector2): (number, number)
 	local right = cf.RightVector
 	local look = cf.LookVector
 	local x = (math.abs(right.X) * footprint.X + math.abs(look.X) * footprint.Y) / 2 + 0.12
 	local z = (math.abs(right.Z) * footprint.X + math.abs(look.Z) * footprint.Y) / 2 + 0.12
+	return x, z
+end
+
+-- Projects the entire footprint onto the highest continuous shelf underneath it.
+function Ground.project(surfaces: { Surface }, cf: CFrame, footprint: Vector2): CFrame?
+	local x, z = halfFootprint(cf, footprint)
+	local position = cf.Position
+	local top = topAt(surfaces, position, x, z, math.huge)
+	return if top then CFrame.new(position.X, top, position.Z) * cf.Rotation else nil
+end
+
+function Ground.fit(surfaces: { Surface }, cf: CFrame, footprint: Vector2, tolerance: number, search: number?): CFrame
+	local x, z = halfFootprint(cf, footprint)
 	local point = cf.Position
 	local best: Vector3? = nil
 	local bestDistance = math.huge

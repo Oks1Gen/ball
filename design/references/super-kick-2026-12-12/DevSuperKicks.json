@@ -1,0 +1,21 @@
+{
+  "scene": "Striker10",
+  "wins": 137420,
+  "skill": 17586388182,
+  "scenes": true,
+  "events": [
+    "KickReady",
+    "KickAccuracyReady",
+    "Throw"
+  ],
+  "after": {
+    "wins": 137420,
+    "selected": false,
+    "skill": 17586388182,
+    "errors": 0
+  },
+  "caption": "I’m a striker!",
+  "slope": 4.1426198691397085,
+  "distance": 17969,
+  "finish": "Custom"
+}

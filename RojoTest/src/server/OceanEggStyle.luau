@@ -2,7 +2,78 @@
 local Catalog = require(game.ReplicatedStorage.Shared.OceanEggCatalog)
 local Scale = require(game.ReplicatedStorage.Shared.WorldScale)
 local Cradle = require(script.Parent.OceanEggCradle)
+local PearlStage = require(script.Parent.PearlEggStage)
+local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local Style = {}
+
+local function preparePearlReference(world: Instance)
+	assert(world.Name == "World2", "Pearl Egg belongs to World2")
+	local lobby = assert(world:FindFirstChild("Lobby"))
+	local shop = assert(lobby:FindFirstChild("EggShop"))
+	local entry = Catalog.pearl
+	local environment = lobby:FindFirstChild("Environment")
+	local club = environment and environment:FindFirstChild("ClubDecor")
+	local stand = shop:FindFirstChild(entry.station) or (club and club:FindFirstChild("PremiumEggStand"))
+	if not (stand and stand:IsA("Model")) then
+		return
+	end
+	local existingVisual = stand:FindFirstChild("Visual")
+	local visual = if existingVisual and existingVisual:IsA("Model") then existingVisual else Instance.new("Model")
+	if visual.Parent ~= stand then
+		local pearl = stand:FindFirstChild("Pearl")
+		assert(pearl and pearl:IsA("BasePart"), "The standalone pearl is missing")
+		visual.Name = "Visual"
+		visual.WorldPivot = pearl.CFrame
+		pearl.Parent = visual
+		visual.Parent = stand
+	end
+	stand.Name = entry.station
+	stand.Parent = shop
+	stand:SetAttribute("Purpose", "Pearl Egg available for Wins")
+	stand:SetAttribute("DisplayName", entry.name)
+	local existing = stand:FindFirstChild("InteractionAnchor")
+	local anchor: BasePart
+	if existing and existing:IsA("BasePart") then
+		anchor = existing
+	else
+		local part = Instance.new("Part")
+		part.Name = "InteractionAnchor"
+		part.Size = Vector3.one * 0.4
+		part.Transparency = 1
+		part.Anchored = true
+		part.CanCollide = false
+		part.CanTouch = false
+		part.CanQuery = false
+		part.CastShadow = false
+		part:SetAttribute("PartRole", "InteractionAnchor")
+		part:SetAttribute("Purpose", "Position of the Pearl Egg proximity interaction")
+		part.Parent = stand
+		anchor = part
+	end
+	if not stand:FindFirstChild("PearlPedestal") then
+		local box = visual:GetBoundingBox()
+		anchor.CFrame = CFrame.new(box.Position) * visual:GetPivot().Rotation
+	end
+	local sign = assert(stand:FindFirstChild("EggSign", true)) :: BillboardGui
+	local signAnchor = sign.Parent
+	if signAnchor and signAnchor:IsA("BasePart") then
+		PearlStage.apply(stand, signAnchor)
+	end
+	sign:SetAttribute("EggId", entry.id)
+	local title = sign:FindFirstChild("Title", true)
+	local amount = sign:FindFirstChild("Amount", true)
+	if title and title:IsA("TextLabel") then
+		title.Text = entry.name
+		local gradient = title:FindFirstChildWhichIsA("UIGradient")
+		if gradient then
+			gradient.Color = ColorSequence.new(Color3.new(1, 1, 1), entry.color)
+		end
+	end
+	if amount and amount:IsA("TextLabel") then
+		amount.Text = Config.format(Config.eggCost(Config.PearlEgg, 2)) .. " Wins"
+	end
+end
+
 function Style.apply(world: any): number
 	assert(world.Name == "World2", "Ocean eggs belong to World2")
 	local storage = game:GetService("ServerStorage")
@@ -56,7 +127,7 @@ function Style.apply(world: any): number
 		visual:SetAttribute("DisplayEffectScale", scale)
 		visual:AddTag("FloatingDisplayEgg")
 		station:SetAttribute("OceanEggTheme", entry.theme)
-		station:SetAttribute("DisplayName", entry.theme .. " Egg")
+		station:SetAttribute("DisplayName", entry.name)
 		local fallback = station:FindFirstChild("Fallback")
 		if fallback then
 			fallback.Transparency = 1
@@ -90,7 +161,7 @@ function Style.apply(world: any): number
 		for _, label in gui:GetChildren() do
 			label:Destroy()
 		end
-		for i, value in { entry.theme .. " Egg", entry.rarity } do
+		for i, value in { entry.name, if entry.id == "AdminEgg" then "Robux" else entry.rarity } do
 			local label = Instance.new("TextLabel")
 			label.Name = if i == 1 then "Title" else "Rarity"
 			label.BackgroundTransparency = 1
@@ -112,6 +183,7 @@ function Style.apply(world: any): number
 			end
 		end
 	end
+	preparePearlReference(world)
 	return #Catalog.entries
 end
 return Style

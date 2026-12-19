@@ -12,7 +12,7 @@ export type Handle = {
 	destroy: () -> (),
 }
 
-function Flame.mount(model: Model): Handle
+function Flame.mount(model: Model, hasMutation: boolean?): Handle
 	local body = assert(model:FindFirstChildWhichIsA("BasePart", true), "Flame Cat has no body")
 	local _, size = model:GetBoundingBox()
 	local particles: { ParticleEmitter } = {}
@@ -80,6 +80,9 @@ function Flame.mount(model: Model): Handle
 		table.clear(pulses)
 	end
 	local function burst()
+		if hasMutation then
+			return
+		end
 		for i = #pulses, 1, -1 do
 			if not pulses[i].Parent then
 				table.remove(pulses, i)
@@ -116,12 +119,12 @@ function Flame.mount(model: Model): Handle
 			if show ~= visible then
 				show = visible
 				for _, emitter in particles do
-					emitter.Enabled = visible
+					emitter.Enabled = visible and not hasMutation
 					if not visible then
 						emitter:Clear()
 					end
 				end
-				light.Enabled = visible
+				light.Enabled = visible and not hasMutation
 				if not visible then
 					clearPulses()
 				end

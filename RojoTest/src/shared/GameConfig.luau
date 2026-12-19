@@ -1,13 +1,16 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local C = Color3.fromRGB
 -- The pure economy lives in Core/Economy so it can be tested without the engine.
 local Economy = require("./Core/Economy")
 local WorldRefs = require("./WorldRefs")
 local Balance = require("./Core/Balance")
+local CourseProgress = require("./Core/CourseProgress")
+local OrbitalEggCatalog = require("./OrbitalEggCatalog")
+local PremiumOffers = require("./Core/PremiumOffers")
 local Config = {}
 Config.Balance = Balance
 Config.DataVersion = 1
-Config.MaxLevel = Economy.MaxLevel
 Config.CharacterWalkSpeed = 24
 Config.TrainingCycle = 1.2
 Config.KickContact = 0.42
@@ -16,13 +19,16 @@ Config.KickWindup = Config.KickContact
 -- World1 was scaled by 0.8 on 2026-11-02 and by 0.75 more on 2026-11-03 (0.6 in all).
 -- CourseLength doubled only the route: each current 324-stud location is 2250 m.
 Config.DistancePerStud = 1000 / 144
--- One ball size for the hand, the training lane and the kick.
-Config.BallDiameter = 1.1
+-- Match the more compact ball framing in Football City across gameplay.
+function Config.ballDiameter(world: number?): number
+	return if world == 2 then 1.1 else 0.9
+end
 -- Reference origin for progression limits; live shots start at the player's kicking foot.
 Config.ShotStartLocal = Vector3.new(-115.6, 1.27, 0.3)
 Config.WorldShotProgression = {
-	[1] = { requiredPower = 1000000, routeStuds = 2592 },
-	[2] = { requiredPower = 100000000, routeStuds = 2592 },
+	[1] = { requiredPower = CourseProgress.Worlds[1].requiredPower, routeStuds = 2592 },
+	[2] = { requiredPower = CourseProgress.Worlds[2].requiredPower, routeStuds = 2592 },
+	[3] = { requiredPower = 100000000, routeStuds = 2592 },
 }
 Config.RebirthBaseSkill = Economy.RebirthBaseSkill
 Config.RebirthSkillGrowth = Economy.RebirthSkillGrowth
@@ -63,6 +69,26 @@ function Config.inKickZone(arena: any, position: Vector3): boolean
 		and point.Y >= apron.Size.Y / 2
 		and point.Y < apron.Size.Y / 2 + 12
 end
+
+function Config.kickLaunch(
+	root: BasePart,
+	humanoid: Humanoid,
+	direction: Vector3,
+	world: number?,
+	arena: Instance?,
+	bottomOffset: number?
+): (CFrame, Vector3, number)
+	local stance = CFrame.lookAt(root.Position, root.Position + direction, Vector3.yAxis)
+	local height = root.Size.Y / 2 + (humanoid.RigType == Enum.HumanoidRigType.R6 and 2 or humanoid.HipHeight)
+	local radius = Config.ballDiameter(world) / 2
+	local toeReach = if world == 2 then 1.15 else 1.10
+	local surface, floor = WorldRefs.kickZoneSurface(arena)
+	local groundY = floor or root.Position.Y - height
+	local ballY = (surface or groundY) + (bottomOffset or radius) + 0.025
+	local ball = stance:PointToWorldSpace(Vector3.new(0.4, ballY - root.Position.Y, -toeReach - radius))
+	return stance, ball, groundY
+end
+
 function Config.trainingSurface(lane: any): number
 	local strip = lane.TrainingStrip
 	return strip.Position.Y + strip.Size.Y / 2 + (lane:FindFirstChild("ImportedField") and 0.08 or 0)
@@ -119,40 +145,40 @@ for index, theme in require(script.Parent.FootballCity) do
 	Config.Biomes[index].bank = theme.paving
 end
 Config.Lanes = {
-	{ multiplier = 1, rebirths = 0, color = C(90, 222, 153) },
-	{ multiplier = 2, rebirths = 2, color = C(40, 220, 210) },
-	{ multiplier = 4, rebirths = 4, color = C(175, 108, 245) },
-	{ multiplier = 8, rebirths = 6, color = C(66, 175, 255) },
-	{ multiplier = 16, rebirths = 9, color = C(245, 167, 76) },
-	{ multiplier = 32, rebirths = 12, color = C(255, 220, 44) },
-	{ multiplier = 64, rebirths = 16, color = C(109, 244, 96) },
+	{ multiplier = 1, rebirths = 0, color = P.Mint },
+	{ multiplier = 2, rebirths = 2, color = P.Lagoon },
+	{ multiplier = 4, rebirths = 4, color = P.Lilac },
+	{ multiplier = 8, rebirths = 6, color = P.Blue },
+	{ multiplier = 16, rebirths = 9, color = P.Orange },
+	{ multiplier = 32, rebirths = 12, color = P.Gold },
+	{ multiplier = 64, rebirths = 16, color = P.Lime },
 }
 Config.Trails = {
-	{ id = "None", name = "No Trail", boost = 1, cost = 0, color = C(180, 185, 193) },
+	{ id = "None", name = "No Trail", boost = 1, cost = 0, color = P.Steel },
 	-- Ids are saved in profiles: the first five keep their old ids under themed names.
-	{ id = "White", name = "Gale Trail", boost = 1.2, cost = 10000, color = C(244, 247, 255) },
-	{ id = "Tidal", name = "Tidal Trail", boost = 1.25, cost = 150000, color = C(40, 160, 255) },
-	{ id = "Red", name = "Volcanic Trail", boost = 1.3, cost = 750000, color = C(255, 48, 84) },
-	{ id = "Electric", name = "Electric Trail", boost = 1.4, cost = 2000000, color = C(255, 214, 40) },
-	{ id = "Blue", name = "Frost Trail", boost = 1.5, cost = 5000000, color = C(30, 191, 255) },
-	{ id = "Earthquake", name = "Earthquake Trail", boost = 1.65, cost = 12000000, color = C(201, 138, 62) },
-	{ id = "Purple", name = "Void Trail", boost = 1.8, cost = 25000000, color = C(181, 75, 255) },
-	{ id = "Cosmic", name = "Cosmic Trail", boost = 2.1, cost = 50000000, color = C(122, 96, 255) },
-	{ id = "Rainbow", name = "Rainbow Trail", boost = 2.5, cost = 100000000, color = C(255, 184, 62) },
-	{ id = "Divine", name = "Divine Trail", boost = 3, cost = 250000000, color = C(255, 205, 60) },
+	{ id = "White", name = "Gale Trail", boost = 1.2, cost = 10000, color = P.White },
+	{ id = "Tidal", name = "Tidal Trail", boost = 1.25, cost = 150000, color = P.Blue },
+	{ id = "Red", name = "Volcanic Trail", boost = 1.3, cost = 750000, color = P.Red },
+	{ id = "Electric", name = "Electric Trail", boost = 1.4, cost = 2000000, color = P.Gold },
+	{ id = "Blue", name = "Frost Trail", boost = 1.5, cost = 5000000, color = P.Cyan },
+	{ id = "Earthquake", name = "Earthquake Trail", boost = 1.65, cost = 12000000, color = P.Clay },
+	{ id = "Purple", name = "Void Trail", boost = 1.8, cost = 25000000, color = P.Lilac },
+	{ id = "Cosmic", name = "Cosmic Trail", boost = 2.1, cost = 50000000, color = P.Violet },
+	{ id = "Rainbow", name = "Rainbow Trail", boost = 2.5, cost = 100000000, color = P.Peach },
+	{ id = "Divine", name = "Divine Trail", boost = 3, cost = 250000000, color = P.Honey },
 }
-Config.Stones = {
+local baseStones = {
 	-- Ids stay for saved inventories; names and colours follow the Low Poly V2 meshes.
-	{ id = "Pebble", name = "Rubber Ball", color = C(235, 52, 72), displaySlot = 5 },
-	{ id = "Smooth", name = "Classic Ball", color = C(223, 232, 243), displaySlot = 4 },
-	{ id = "Golden", name = "Beach Ball", color = C(78, 209, 255), displaySlot = 3 },
-	{ id = "Ruby", name = "Basketball", color = C(255, 128, 36), displaySlot = 2 },
-	{ id = "Emerald", name = "Leather Ball", color = C(214, 120, 62), displaySlot = 1 },
-	{ id = "Galaxy", name = "Steel Ball", color = C(160, 170, 240), displaySlot = 10 },
-	{ id = "Rainbow", name = "Gold Ball", color = C(255, 214, 46), displaySlot = 9 },
-	{ id = "DragonSun", name = "Storm Ball", color = C(120, 108, 245), displaySlot = 8 },
-	{ id = "BlackHole", name = "Volcano Ball", color = C(255, 110, 36), displaySlot = 7 },
-	{ id = "WorldCreator", name = "Sun Ball", color = C(255, 196, 52), displaySlot = 6 },
+	{ id = "Pebble", name = "Rubber Ball", color = P.Red, displaySlot = 5 },
+	{ id = "Smooth", name = "Classic Ball", color = P.Pearl, displaySlot = 4 },
+	{ id = "Golden", name = "Beach Ball", color = P.Cyan, displaySlot = 3 },
+	{ id = "Ruby", name = "Basketball", color = P.Orange, displaySlot = 2 },
+	{ id = "Emerald", name = "Leather Ball", color = P.Clay, displaySlot = 1 },
+	{ id = "Galaxy", name = "Steel Ball", color = P.Glass, displaySlot = 10 },
+	{ id = "Rainbow", name = "Gold Ball", color = P.Gold, displaySlot = 9 },
+	{ id = "DragonSun", name = "Storm Ball", color = P.Violet, displaySlot = 8 },
+	{ id = "BlackHole", name = "Volcano Ball", color = P.Tangerine, displaySlot = 7 },
+	{ id = "WorldCreator", name = "Sun Ball", color = P.Amber, displaySlot = 6 },
 }
 -- Keep retired red-egg IDs valid for existing saved inventories.
 Config.LegacyPets = {
@@ -415,6 +441,35 @@ Config.SolarPets = {
 	},
 }
 -- Descriptor pools without colour or visuals: the egg roll stays engine free.
+local OceanPools = require("./Core/OceanPetPools")
+local function oceanDefinition(pet: OceanPools.Pet)
+	return {
+		id = pet.id,
+		name = pet.name,
+		visual = pet.id,
+		color = C(pet.color[1], pet.color[2], pet.color[3]),
+		rarity = pet.rarity,
+		boost = pet.boost,
+		weight = pet.weight,
+	}
+end
+local oceanPets: { [string]: { any } } = {}
+local oceanById: { [string]: any } = {}
+Config.OceanPets = {}
+for eggId, pool in OceanPools.pools do
+	local list = {}
+	for _, pet in pool do
+		local def = oceanDefinition(pet)
+		table.insert(list, def)
+		table.insert(Config.OceanPets, def)
+		oceanById[def.id] = def
+	end
+	oceanPets[eggId] = list
+end
+Config.PremiumOceanPet = oceanDefinition(OceanPools.premium)
+table.insert(Config.OceanPets, Config.PremiumOceanPet)
+oceanById[Config.PremiumOceanPet.id] = Config.PremiumOceanPet
+
 local PetPools: { [string]: { Economy.PetDescriptor } } = {
 	Common = Economy.petDescriptors(Config.Pets :: any),
 	Uncommon = Economy.petDescriptors(Config.UncommonPets :: any),
@@ -422,7 +477,14 @@ local PetPools: { [string]: { Economy.PetDescriptor } } = {
 	Rainbow = Economy.petDescriptors(Config.RainbowPets :: any),
 	SolarCrown = Economy.petDescriptors(Config.SolarPets :: any),
 }
-function Config.eggPets(eggId)
+local oceanDescriptors: { [string]: { Economy.PetDescriptor } } = {}
+for eggId, pool in oceanPets do
+	oceanDescriptors[eggId] = Economy.petDescriptors(pool)
+end
+function Config.eggPets(eggId, world: number?)
+	if world == 2 and oceanPets[eggId] then
+		return oceanPets[eggId]
+	end
 	if eggId == "Uncommon" then
 		return Config.UncommonPets
 	end
@@ -437,9 +499,11 @@ function Config.eggPets(eggId)
 	end
 	return Config.Pets
 end
-function Config.rollEggPet(eggId, roll)
-	local pool = Config.eggPets(eggId)
-	local descriptors = Economy.eggPets(PetPools, eggId)
+function Config.rollEggPet(eggId, roll, world: number?)
+	local pool = Config.eggPets(eggId, world)
+	local descriptors = if world == 2 and oceanDescriptors[eggId]
+		then oceanDescriptors[eggId]
+		else Economy.eggPets(PetPools, eggId)
 	local chosen = Economy.rollPet(descriptors, roll)
 	-- The pet is looked up by its id, not by the position of the descriptor:
 	-- a reordered pool must still hand out the pet that was rolled.
@@ -449,15 +513,32 @@ function Config.rollEggPet(eggId, roll)
 end
 Config.AdminPet =
 	{ id = "AdminDragon", name = "Glitched Dragon", boost = 25, color = C(111, 255, 20), rarity = "Mythic" }
+local sunPet = PremiumOffers.SunPet
+Config.PremiumSunPet =
+	{ id = sunPet.id, name = sunPet.name, boost = sunPet.boost, color = C(255, 173, 64), rarity = sunPet.rarity }
+Config.PremiumPets = {}
+for _, id in PremiumOffers.PetOrder do
+	local pet = PremiumOffers.Pets[id]
+	Config.PremiumPets[id] = {
+		id = pet.id,
+		name = pet.name,
+		visual = pet.id,
+		boost = pet.boost,
+		color = C(pet.color[1], pet.color[2], pet.color[3]),
+		rarity = pet.rarity,
+	}
+end
+Config.PremiumEggPets = { Config.AdminPet, Config.PremiumOceanPet }
 -- These four stands are generated in both worlds. Solar Crown uses the
 -- existing fifth stand in Football City.
 type Egg = { id: string, name: string, cost: number, color: Color3, x: number, z: number, boost: number }
 Config.BaseEggs = {
 	{
+		-- The Forest Egg keeps the existing Common catalog and save ID.
 		id = "Common",
-		name = "Common Egg",
-		cost = 50,
-		color = C(255, 55, 55),
+		name = "Forest Egg",
+		cost = Balance.EggPrices[1][1],
+		color = P.Lime,
 		x = -130,
 		z = 123,
 		boost = Balance.EggTiers.Common,
@@ -465,8 +546,8 @@ Config.BaseEggs = {
 	{
 		id = "Uncommon",
 		name = "Frost Egg",
-		cost = 500,
-		color = C(75, 245, 98),
+		cost = Balance.EggPrices[1][2],
+		color = P.Cyan,
 		x = -155,
 		z = 123,
 		boost = Balance.EggTiers.Uncommon,
@@ -474,8 +555,8 @@ Config.BaseEggs = {
 	{
 		id = "Rare",
 		name = "Magma Egg",
-		cost = 5000,
-		color = C(81, 195, 255),
+		cost = Balance.EggPrices[1][3],
+		color = P.Tangerine,
 		x = -130,
 		z = 160,
 		boost = Balance.EggTiers.Rare,
@@ -483,8 +564,8 @@ Config.BaseEggs = {
 	{
 		id = "Rainbow",
 		name = "Void Egg",
-		cost = 40000,
-		color = C(255, 130, 231),
+		cost = Balance.EggPrices[1][4],
+		color = P.Lilac,
 		x = -155,
 		z = 160,
 		boost = Balance.EggTiers.Rainbow,
@@ -493,26 +574,83 @@ Config.BaseEggs = {
 Config.SolarEgg = {
 	id = "SolarCrown",
 	name = "Solar Crown Egg",
-	cost = 300000,
-	color = C(255, 208, 69),
+	cost = Balance.EggPrices[1][5],
+	color = P.Gold,
 	x = -90,
 	z = 39,
 	boost = Balance.EggTiers.SolarCrown,
 }
 Config.Eggs = table.clone(Config.BaseEggs)
 table.insert(Config.Eggs, Config.SolarEgg)
+Config.PearlEgg = {
+	id = "Pearl",
+	name = "Pearl Egg",
+	cost = Balance.EggPrices[2][5],
+	color = P.Plasma,
+	x = Config.SolarEgg.x,
+	z = Config.SolarEgg.z,
+	boost = Balance.EggTiers.Pearl,
+}
+local oceanEggs: { Egg } = table.clone(Config.BaseEggs)
+local orbitalEggs: { Egg } = {}
+for index, egg in Config.Eggs do
+	local display = assert(OrbitalEggCatalog.find(egg.id))
+	local themed = table.clone(egg)
+	themed.name, themed.color = display.name, display.color
+	orbitalEggs[index] = themed
+end
 
-for index, ball in Config.Stones do
-	ball.power = nil
-	ball.trainingBonus = Balance.Balls[index].bonus
-	ball.cost = Balance.Balls[index].cost
+type Ball = {
+	id: string,
+	name: string,
+	color: Color3,
+	displaySlot: number,
+	trainingBonus: number,
+	cost: number,
+	requiredDistance: number,
+}
+local ballsByWorld: { [number]: { Ball } } = {}
+for world, prices in Balance.BallPrices do
+	local items = {}
+	for index, ball in baseStones do
+		items[index] = {
+			id = ball.id,
+			name = ball.name,
+			color = ball.color,
+			displaySlot = ball.displaySlot,
+			trainingBonus = Balance.BallTrainingBonuses[index],
+			cost = prices[index],
+			requiredDistance = Balance.ShopDistances[math.ceil(index / 2)],
+		}
+	end
+	ballsByWorld[world] = items
+end
+Config.Stones = ballsByWorld[1]
+
+function Config.stonesForWorld(world: number?): { Ball }
+	return ballsByWorld[world or 1] or Config.Stones
+end
+
+local eggSlots = { Common = 1, Uncommon = 2, Rare = 3, Rainbow = 4, SolarCrown = 5, Pearl = 5 }
+
+function Config.eggRequiredDistance(id: string): number
+	return Balance.ShopDistances[eggSlots[id]] or 0
 end
 function Config.eggsForWorld(world: number): { Egg }
-	return if world == 2 then Config.BaseEggs else Config.Eggs
+	if world == 2 then
+		return oceanEggs
+	elseif world == 3 then
+		local shop = WorldRefs.eggs(WorldRefs.world(3))
+		if shop and shop:GetAttribute("OrbitalEggsInstalled") then
+			return orbitalEggs
+		end
+	end
+	return Config.Eggs
 end
 
-function Config.eggCost(egg: { cost: number }, world: number): number
-	return egg.cost * (if world == 2 then Balance.OceanEggCost else 1)
+function Config.eggCost(egg: { id: string, cost: number }, world: number): number
+	local prices = Balance.EggPrices[world] or Balance.EggPrices[1]
+	return prices[eggSlots[egg.id]] or egg.cost
 end
 
 function Config.eggPetBoost(egg: { boost: number }, petBoost: number, world: number): number
@@ -532,6 +670,9 @@ function Config.find(list, id)
 end
 function Config.pet(id)
 	return id == Config.AdminPet.id and Config.AdminPet
+		or id == Config.PremiumSunPet.id and Config.PremiumSunPet
+		or Config.PremiumPets[id]
+		or oceanById[id]
 		or Config.find(Config.RarePets, id)
 		or Config.find(Config.RainbowPets, id)
 		or Config.find(Config.SolarPets, id)

@@ -2,13 +2,28 @@
   "name": "Pet Workshop",
   "source": "work/build.py",
   "authoring": "Blender bpy",
-  "reference": "User-provided Golden Crafting station screenshots, adapted to Ball",
-  "models": ["model/pet-workshop.blend", "model/pet-workshop.glb", "model/pet-workshop.fbx"],
-  "runtime": "../../RojoTest/src/shared/PetWorkshopTemplate.model.json",
+  "reference": "Player-selected Football City forge and stadium gate, Ocean Depths shell and bathysphere, and Orbital Station docking cradle and gravity reactor",
+  "variants": {
+    "Football City": {
+      "models": ["model/pet-workshop.blend", "model/pet-workshop.glb", "model/pet-workshop.fbx"],
+      "runtime": "../../RojoTest/src/shared/PetWorkshopTemplate.model.json",
+      "front": "work/front.png",
+      "back": "work/back.png"
+    },
+    "Ocean Depths": {
+      "models": ["model/pet-workshop-ocean.blend", "model/pet-workshop-ocean.glb", "model/pet-workshop-ocean.fbx"],
+      "runtime": "../../RojoTest/src/server/PetWorkshopOcean.model.json",
+      "front": "work/ocean-front.png",
+      "back": "work/ocean-back.png"
+    },
+    "Orbital Station": {
+      "models": ["model/pet-workshop-orbital.blend", "model/pet-workshop-orbital.glb", "model/pet-workshop-orbital.fbx"],
+      "runtime": "../../RojoTest/src/server/PetWorkshopOrbital.model.json",
+      "front": "work/orbital-front.png",
+      "back": "work/orbital-back.png"
+    }
+  },
   "transport": "Equivalent native Roblox primitives generated from the Blender specification through Rojo",
-  "nativeStudDimensions": [16, 10.45, 12],
-  "nativeParts": 39,
-  "triangles": 916,
   "newRobloxAssetIds": [],
   "verification": "work/verification.json"
 }

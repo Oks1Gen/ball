@@ -108,13 +108,6 @@ local function cleanup()
 	-- Welcome Back / Daily continue to use this lifecycle signal.
 	player:SetAttribute("MapIntroActive", false)
 end
-local function closeWhenReady()
-	while not finished and not SpawnReadiness.isReady() do
-		RunService.Heartbeat:Wait()
-	end
-	cleanup()
-end
-
 table.insert(
 	connections,
 	UserInputService.InputBegan:Connect(function(input)
@@ -126,70 +119,66 @@ table.insert(
 		if view and not SpawnReadiness.isReady() then
 			view.waiting(true)
 		end
-		task.spawn(closeWhenReady)
 	end)
 )
 
-local completion = table.pack(xpcall(function()
-	local View = require(script.View)
-	local Preloader = require(script.AssetPreloader)
-	local Config = require(script.Config)
+-- Preloading can warm the initial UI while the spawn is being confirmed.
+-- Optional downloads must not hold input or the whole screen after SpawnReady.
+task.spawn(function()
 	local function cancelled(): boolean
 		return finished or skipRequested
 	end
-	local packages = Preloader.waitFor(game:GetService("ReplicatedStorage"), "Packages", cancelled)
-	if not packages then
-		return
-	end
-	view = View.mount(screen)
-	if finished then
-		view.destroy()
-		return
-	end
-	cover.BackgroundTransparency = 1
-	if skipRequested then
-		view.waiting(true)
-	end
-	while not game:IsLoaded() and not cancelled() do
-		RunService.Heartbeat:Wait()
-	end
-	if cancelled() then
-		return
-	end
-	local entries = Preloader.collect(player, Config.Icon, cancelled)
-	if cancelled() then
-		Preloader.destroy(entries)
-		return
-	end
-	local result = Preloader.load(entries, cancelled, function(loaded: number, total: number, failed: number)
-		if not cancelled() then
-			view.update(loaded, total, failed)
+	local result = table.pack(xpcall(function()
+		local Preloader = require(script.AssetPreloader)
+		local packages = Preloader.waitFor(game:GetService("ReplicatedStorage"), "Packages", cancelled)
+		if not packages then
+			return
 		end
-	end)
-	if cancelled() then
-		return
-	end
-	if result.failed > 0 or result.pending > 0 then
-		warn(string.format("[Loading] %d loaded, %d failed, %d pending", result.loaded, result.failed, result.pending))
-	end
-	-- The screen also waits for the avatar to stand on its real floor.
-	if not SpawnReadiness.isReady() then
-		view.waiting()
-		while not SpawnReadiness.isReady() and not cancelled() do
-			RunService.Heartbeat:Wait()
+		-- The view requires these modules itself. Wait here so mounting cannot
+		-- resume against a screen already removed by the readiness path.
+		for _, name in { "React", "ReactRoblox", "Ripple" } do
+			if not Preloader.waitFor(packages, name, cancelled) then
+				return
+			end
 		end
+		if cancelled() then
+			return
+		end
+		local mounted = require(script.View).mount(screen)
+		if finished then
+			mounted.destroy()
+			return
+		end
+		view = mounted
+		cover.BackgroundTransparency = 1
+		if skipRequested then
+			mounted.waiting(true)
+			return
+		end
+		local entries = Preloader.collect(player, LoadingConfig.Icon, cancelled)
+		if cancelled() then
+			Preloader.destroy(entries)
+			return
+		end
+		Preloader.load(entries, cancelled, function(loaded: number, total: number, failed: number)
+			if not cancelled() then
+				mounted.update(loaded, total, failed)
+			end
+		end)
+		if not cancelled() and not SpawnReadiness.isReady() then
+			mounted.waiting()
+		end
+	end, debug.traceback))
+	if not result[1] and not cancelled() then
+		warn("Optional loading view or assets unavailable: " .. tostring(result[2]))
 	end
-	if cancelled() then
-		return
-	end
-	-- Only the completed screen fades; progress never advances on a timer.
+end)
+
+while not SpawnReadiness.isReady() do
+	RunService.Heartbeat:Wait()
+end
+if view and not skipRequested then
 	view.finish()
-	task.wait(Config.FadeTime)
-end, debug.traceback))
-local ok, failure = completion[1], completion[2]
-if not skipRequested then
-	closeWhenReady()
+	task.wait(LoadingConfig.FadeTime)
 end
-if not ok then
-	warn("Loading screen ended safely: " .. tostring(failure))
-end
+cleanup()

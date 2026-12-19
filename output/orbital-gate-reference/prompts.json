@@ -1,0 +1,36 @@
+{
+  "generator": "ImageGen",
+  "target": {
+    "outerStuds": [
+      66,
+      26.5,
+      16.2
+    ],
+    "openingStuds": [
+      53.95,
+      17.6
+    ],
+    "fieldWidthStuds": 66.96
+  },
+  "images": [
+    {
+      "file": "pearl-grotto-gate.png",
+      "prompt": "Create a single high-fidelity in-engine-looking Roblox environment concept image (landscape 16:9) of our ORIGINAL BLOCKY FOOTBALL GAME BALL. Subject: redesigned Orbital Station goal just before the next world, at the end of the underwater Pearl Grotto. Use the attached screenshot of current ORBITAL STATION gate as the assignment's existing object, and the full-game Pearl Grotto capture for its true setting, surfaces, light and palette. The Reef Goal front photo supplies only the broad LOW football-goal silhouette and scale. This is a fresh design, do not copy its oceans crest or the rectangular planet poster of the current gate. \nBuild a wide horizontal shallow segmented orbital docking collar from chunky Roblox square-studded blocks. Physical bounding box about 66 studs wide, 26.5 high at the very top center, 16 studs deep including short rear pressure braces. The central unobstructed rectangular goal mouth is about 54 wide × 17.6 high, no bottom bar or step across the ball path. A low architectural 3:1 wide-overall soccer crossbar, not a narrow upright round portal. Small chunky chamfered inside top shoulders, three layers of casing and low grounded squared feet with tapered rear bracing. Dominant muted indigo graphite-blue steel (matching the cliffs) with foggy pale calcite/pearl-white studded panels and weathered silver-blue connector plates. Dual mints and soft ultraviolet thin status ticks only at the bevels, a few brass fasteners, carefully keep square HD STUDS visible on horizontal and vertical architectural surfaces. A compact short center sign reading exactly ORBITAL STATION integrated in the header. A row of small inset studs and bolt seats on each pier, modest offset machined panel corners. The rim stays mostly matte, readable real brick structure, limited light intensity. \nPortal is a volumetric pool of shadow/black water filling aperture, through which we see a celestial BLACK HOLE in its center, clearly distinguished from a regular purple swirl: small nearly pitch-black round event horizon around one half of the goal opening height, an extremely thin icy-lavender/cobalt accretion disk tilted diagonally, a light lower front crescent and a subtle gravitationally bent arc visible above and behind the black sphere. A few blue-white stars on the dark void, one very faint thread of mint refracting at the inner left edge as a link to Pearl Grotto. Mostly cool pale blue/barely violet, no fire, no orange sun, no bright pink galaxy, no planet or moon, no giant nebula, no full-frame fog bloom; compact contained VFX inside the goal mouth. Gate is the destination but fits among the grotto: use pale sandy checkered HD Studs football pitch and original white goal-box lines, mint crystal clusters on stacked blue studded ledges both sides, blue-azure underwater haze and a couple of tiny distant fish at the edges. Preserve the existing wide field, its level approach and its brick-scale marks, no more portals. Show a faint glowing pearl above and behind the frame in the far scenery if its normal scene location is visible; keep open ball path and frame silhouette primary. \nCamera at low human/player height, slightly raised front three-quarter (about 12 degrees off center) enough to see depth and both feet, like a polished Roblox Studio Play screenshot, wide enough to include side banks and goal area. Render sharp clean studs, true block materials, clear surface shapes, balanced values, restrained composition integrated with the underwater overcast light. Do not add characters, a ball, HUD, text apart from the small exact sign, dimension labels, illustration outlines, sci-fi holographic interfaces or a transparent background."
+    },
+    {
+      "file": "front-side-back.png",
+      "prompt": "Generate an orthographic design turnout REFERENCE SHEET for precisely the same CUSTOM ORBITAL STATION FOOTBALL GOAL in the supplied first concept image. Three clearly distinct accurate views of the same single hard-surface object: large centered orthographic FRONT VIEW taking the top half, lower left exact RIGHT SIDE PROFILE looking along crossbar showing only nearest leg, lower right orthographic BACK VIEW slightly offset overhead enough to see both short rear braces. No perspective foreshortening on front or side. Slate-blue matte studio background, a simple muted square grid under each object, no lettering in the layout except existing ORBITAL STATION tiny sign on front. Clean toy block geometry and physically consistent studs. Industrial squared orbital docking collar, low and wide with notch-chamfered upper opening corners, low chunky feet, pearl-calcite cream panels, muted graphite navy frame, thin mint and lavender lights and a few bronze fittings, details remain very close to the hero image. Side view is genuinely narrow, 16.2 depth versus 26.5 height; rear feet and two angled supports end on the ground. Body width 66; crossbar main body tops at 21-23 studs, the highest small side connector housing around 26.5 studs. Opening roughly 54 x 17.6, approximately 82% of width and two-thirds height, leave entire bottom free. Front aperture contains same low luminous pale cobalt line, black disc and cool diagonal accretion ring visible in reference, compact and inside frame with no purple spill. Rear aperture shows a faint blue crescent and sparse offset stars in a dark aperture with restrained back lighting, never a solid mechanical plate across the opening. Make it an actual same-object 3-view sheet with consistent scaled profiles, no changes to silhouette, no extra characters or examples, no second portal opening in the side view, no labels or dimension text (those get laid out separately). Roblox studio aesthetic consistent with supplied image. Provide whitespace between panels."
+    }
+  ],
+  "studio": {
+    "frameParts": 52,
+    "finalBallZ": -0.699951171875,
+    "pauseRange": 0,
+    "minAlpha": 0.27000001072883606,
+    "maxAlpha": 0.49000000953674316,
+    "visualOnly": true,
+    "haloLoaded": true,
+    "opening": "53.95000076293945, 17.600000381469727, 0.10000000149011612",
+    "dimensions": "66, 26.39999771118164, 16.199951171875"
+  }
+}

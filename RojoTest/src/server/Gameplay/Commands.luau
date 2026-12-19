@@ -7,10 +7,12 @@ local BallPurchases = require(game.ReplicatedStorage.Shared.BallPurchases)
 local Data = require(game.ReplicatedStorage.Shared.Core.ProfileData)
 local ReturnRewards = require(game.ReplicatedStorage.Shared.Core.ReturnRewards)
 local TrainingBoost = require(script.Parent.TrainingBoost)
+local Funnels = require(script.Parent.Funnels)
 
 local Tutorial = require(game.ReplicatedStorage.Shared.Core.Tutorial)
 
 local Craft = require(game.ReplicatedStorage.Shared.Core.PetCrafting)
+local Pets = require(game.ReplicatedStorage.Shared.Core.PetProgress)
 local Challenges = require(game.ReplicatedStorage.Shared.Core.Challenges)
 local Commands = {}
 
@@ -25,7 +27,7 @@ export type Context = {
 	equipBest: (any) -> (),
 	stopTraining: (Player, boolean?) -> (),
 	claimPending: (Player) -> (),
-	promptPurchase: (Player, string) -> (),
+	promptPurchase: (Player, string, string) -> (),
 	travelWorld: (Player, number) -> (),
 	rootFor: (Player) -> (any, any),
 	effect: RemoteEvent,
@@ -44,9 +46,17 @@ function Commands.install(context: Context)
 			return
 		end
 		s.tokens -= 1
+		if command == "ShopOpened" then
+			Funnels.openShop(player, s)
+			return
+		elseif command == "CheckoutPrompt" then
+			Funnels.prompt(player, s, value, extra)
+			return
+		end
 		if
 			command ~= "Throw"
 			and command ~= "KickRelease"
+			and command ~= "KickCancel"
 			and command ~= "Snapshot"
 			and command ~= "Setting"
 			and command ~= "NoticeSeen"
@@ -58,7 +68,7 @@ function Commands.install(context: Context)
 			-- with it even when nothing changed.
 			context.publish(player, nil, true)
 		elseif command == "Throw" then
-			context.kickTiming.begin(player)
+			context.kickTiming.begin(player, value, extra)
 		elseif command == "TravelWorld" then
 			context.travelWorld(player, value)
 		elseif command == "TutorialRestart" then
@@ -69,7 +79,7 @@ function Commands.install(context: Context)
 		elseif command == "TrainingBoost" then
 			TrainingBoost.claim(context, player, value, extra)
 		elseif command == "KickCancel" then
-			context.kickTiming.cancel(player)
+			context.kickTiming.cancel(player, value)
 		elseif command == "Auto" then
 			if s.data.perks.AutoThrow then
 				s.auto = not s.auto
@@ -124,6 +134,29 @@ function Commands.install(context: Context)
 				context.effect:FireClient(player, "ProgressionReward", { message = message, success = false })
 				context.publish(player)
 			end
+		elseif command == "PetLock" or command == "ReplacePet" or command == "ClaimPetIndex" then
+			local d = s.data
+			if command == "ClaimPetIndex" then
+				local reward = Pets.claim(d, Config, value)
+				if reward > 0 then
+					Data.add(d, "petMaterial", reward)
+					context.effect:FireClient(
+						player,
+						"ProgressionReward",
+						{ message = "Pet Index  +" .. reward .. " Shards", success = true }
+					)
+				end
+			elseif command == "PetLock" then
+				local pet = Pets.find(d, value)
+				if pet and (pet.locked == true) ~= extra then
+					pet.locked = extra
+					pet.craftRevision = (pet.craftRevision or 0) + 1
+				end
+			elseif Pets.replace(d, value, extra) then
+				Tutorial.equipped(d)
+			end
+			s.inventoryVersion += 1
+			context.publish(player)
 		elseif command == "RecyclePet" or command == "ClaimChallenge" then
 			if now < s.busyUntil then
 				return
@@ -167,6 +200,10 @@ function Commands.install(context: Context)
 			if index then
 				local slot = table.find(s.data.equipped, value)
 				if command == "DeletePet" then
+					if s.data.pets[index].locked then
+						context.publish(player, "Unlock this pet first")
+						return
+					end
 					if slot then
 						table.remove(s.data.equipped, slot)
 					end
@@ -245,7 +282,7 @@ function Commands.install(context: Context)
 			end
 			context.publish(player)
 		elseif command == "Product" and type(value) == "string" then
-			context.promptPurchase(player, value)
+			context.promptPurchase(player, value, extra or "Direct")
 		elseif command == "UnlockAuto" then
 			if s.data.perks.AutoThrow then
 				s.auto = not s.auto

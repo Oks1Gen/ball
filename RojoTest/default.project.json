@@ -65,7 +65,13 @@
       }
     },
     "Workspace": {
-      "$ignoreUnknownInstances": true
+      "$ignoreUnknownInstances": true,
+      "$properties": {
+        "StreamingEnabled": true,
+        "StreamingMinRadius": 64,
+        "StreamingTargetRadius": 384,
+        "StreamOutBehavior": "Opportunistic"
+      }
     },
     "Players": {
       "$properties": {

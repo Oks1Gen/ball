@@ -3,6 +3,8 @@ local Shared = game.ReplicatedStorage.Shared
 local Refs = require(Shared.WorldRefs)
 local Config = require(Shared.GameConfig)
 local Worlds = require(Shared.Worlds)
+local Course = require(Shared.Core.CourseProgress)
+local ProfileData = require(Shared.Core.ProfileData)
 local Spawn = require(Shared.SpawnProtocol)
 
 local Travel = {}
@@ -26,7 +28,22 @@ local function portalPlacement(arena: Instance): (Model?, CFrame?)
 	return portal, CFrame.lookAt(point, point + step.CFrame.LookVector)
 end
 
-function Travel.prepare(first: Instance): Instance?
+local function installZone(portal: Model, frame: CFrame)
+	local previous = portal:FindFirstChild("TravelZone")
+	local zone: BasePart = if previous and previous:IsA("BasePart") then previous else Instance.new("Part")
+	zone.Name = "TravelZone"
+	zone.Size = Vector3.new(14, 0.05, 10)
+	zone.CFrame = frame
+	zone.Anchored, zone.CastShadow = true, false
+	zone.CanCollide, zone.CanTouch, zone.CanQuery = false, false, false
+	zone.Transparency = 1
+	zone:SetAttribute("PartRole", "InteractionZone")
+	zone:SetAttribute("Purpose", "Bounds of the world selection portal")
+	zone:SetAttribute("PortalDestination", portal:GetAttribute("PortalDestination"))
+	zone.Parent = portal
+end
+
+function Travel.prepare(first: Instance, third: Instance?): Instance?
 	local second = Refs.world(2)
 	if not second or second:GetAttribute("OceanDepthsPreview") ~= true then
 		return nil
@@ -43,17 +60,13 @@ function Travel.prepare(first: Instance): Instance?
 			return nil
 		end
 	end
-	for index, portal in { portal1, portal2 } do
-		local zone = Instance.new("Part")
-		zone.Name = "TravelZone"
-		zone.Size = Vector3.new(14, 0.05, 10)
-		zone.CFrame = if index == 1 then cf1 else cf2
-		zone.Anchored, zone.CastShadow = true, false
-		zone.CanCollide, zone.CanTouch, zone.CanQuery = false, false, false
-		zone.Transparency = 1
-		zone:SetAttribute("PartRole", "InteractionZone")
-		zone:SetAttribute("Purpose", "Bounds of the world selection portal")
-		zone.Parent = portal
+	installZone(portal1, cf1)
+	installZone(portal2, cf2)
+	if third then
+		local returnPortal, returnFrame = portalPlacement(third)
+		if returnPortal and returnFrame then
+			installZone(returnPortal, returnFrame)
+		end
 	end
 	return second
 end
@@ -64,12 +77,49 @@ export type Context = {
 	rootFor: (Player) -> (BasePart?, Humanoid?),
 	stopTraining: (Player, boolean?) -> (),
 	publish: (Player, string?) -> (),
-	save: (Player) -> boolean,
 	effect: RemoteEvent,
 }
 
+local function arrive(context: Context, player: Player, state: any, root: BasePart, world: number, pose: CFrame)
+	state.blockedLane = nil
+	state.auto = false
+	ProfileData.changeWorld(state.data, world)
+	-- Hold physics on the server until the client receives the distant pose.
+	-- The goal cinematic already keeps its root anchored until arrival.
+	if root:CanSetNetworkOwnership() then
+		root:SetNetworkOwner(nil)
+		task.delay(0.5, function()
+			if player.Character and root.Parent == player.Character and root:CanSetNetworkOwnership() then
+				root:SetNetworkOwnershipAuto()
+			end
+		end)
+	end
+	root.CFrame = pose
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero
+	context.publish(player)
+	context.effect:FireClient(player, "World", world)
+end
+
+local function streamArrival(player: Player, floor: BasePart): boolean
+	if not workspace.StreamingEnabled then
+		return true
+	end
+	player:AddReplicationFocus(floor)
+	local streamed = pcall(player.RequestStreamAroundAsync, player, floor.Position, 3)
+	task.delay(1.5, function()
+		if player.Parent then
+			player:RemoveReplicationFocus(floor)
+		end
+	end)
+	return streamed
+end
+
 function Travel.build(context: Context): (Player, number) -> ()
 	return function(player, destination)
+		if not Worlds[destination] then
+			return
+		end
 		local state = context.states[player]
 		local root, humanoid = context.rootFor(player)
 		local character = player.Character
@@ -80,6 +130,10 @@ function Travel.build(context: Context): (Player, number) -> ()
 		local data = state.data
 		local source = data.world
 		local zone = Refs.portalZone(context.arenas[source])
+		local forward = zone and zone:GetAttribute("PortalDestination")
+		if typeof(forward) == "number" and destination > source and destination ~= forward then
+			return
+		end
 		local floor = Refs.kickZoneFloor(target)
 		local function canTravel(): boolean
 			return context.states[player] == state
@@ -99,54 +153,71 @@ function Travel.build(context: Context): (Player, number) -> ()
 			return
 		end
 		state.nextWorldTravel = os.clock() + 0.8
-		local cost = if destination == 2 and not data.oceanUnlocked then Worlds[2].cost else 0
-		if data.wins < cost then
-			context.publish(player, "Need " .. Config.format(cost) .. " Wins to unlock Ocean Depths")
+		if not Course.canTravel(data, destination) then
+			context.publish(player, "Finish practicing in " .. Worlds[destination - 1].name)
 			return
 		end
 		state.worldTravelPending = true
-		local streamed = true
-		if workspace.StreamingEnabled then
-			player:AddReplicationFocus(floor)
-			streamed = pcall(player.RequestStreamAroundAsync, player, floor.Position, 3)
-			task.delay(1.5, function()
-				if player.Parent then
-					player:RemoveReplicationFocus(floor)
-				end
-			end)
-		end
+		local streamed = streamArrival(player, floor)
 		state.worldTravelPending = nil
-		if not canTravel() then
+		if not canTravel() or not Course.canTravel(data, destination) then
 			return
 		end
 		if not streamed then
 			context.publish(player, "The destination could not load. Try again.")
 			return
 		end
-		if data.wins < cost then
-			context.publish(player, "Need " .. Config.format(cost) .. " Wins to unlock Ocean Depths")
-			return
-		end
 		local position = Config.kickZoneCharacterPose(target, root, humanoid, Config.KickZoneStandFromFront)
-		if cost > 0 then
-			data.wins -= cost
-			data.oceanUnlocked = true
-			if not context.save(player) then
-				data.wins += cost
-				data.oceanUnlocked = false
-				context.publish(player, "Your world unlock could not be saved. Try again.")
-				return
-			end
-		end
 		context.stopTraining(player)
-		state.blockedLane = nil
-		state.auto = false
-		data.world = destination
-		root.CFrame = position
-		root.AssemblyLinearVelocity = Vector3.zero
-		root.AssemblyAngularVelocity = Vector3.zero
-		context.publish(player)
-		context.effect:FireClient(player, "World", destination)
+		arrive(context, player, state, root, destination, position)
+	end
+end
+
+function Travel.reefShot(context: Context): (Player, () -> boolean) -> (() -> Vector3?)?
+	return function(player, isCurrent)
+		local state = context.states[player]
+		local data = state and state.data
+		local source = data and data.world
+		if source ~= 1 and source ~= 2 then
+			return nil
+		end
+		local destination = source + 1
+		local target = context.arenas[destination]
+		local floor = Refs.kickZoneFloor(target)
+		local character = player.Character
+		local root, humanoid = context.rootFor(player)
+		local function eligible(): boolean
+			return data ~= nil
+				and context.states[player] == state
+				and state.data == data
+				and data.world == source
+				and Course.canTravel(data, destination)
+				and player.Character == character
+				and character ~= nil
+				and character:GetAttribute(Spawn.Ready) == true
+				and player:GetAttribute("AdminFlight") ~= true
+				and player:GetAttribute("DevPreviewWorld") == nil
+				and humanoid ~= nil
+				and humanoid.Health > 0
+		end
+		if not (target and floor and root and humanoid and eligible()) then
+			return nil
+		end
+		local consumed = false
+		return function()
+			if consumed or not player.Parent or not isCurrent() or not eligible() then
+				return nil
+			end
+			consumed = true
+			-- The portal has covered the view. Stream the destination only after
+			-- the course focus has been released, so the two worlds do not compete.
+			if not (streamArrival(player, floor) and isCurrent() and eligible() and floor:IsDescendantOf(target)) then
+				return nil
+			end
+			local pose = Config.kickZoneCharacterPose(target, root, humanoid, Config.KickZoneStandFromFront)
+			arrive(context, player, state, root, destination, pose)
+			return pose.Position
+		end
 	end
 end
 

@@ -8,12 +8,8 @@ local function check(condition: any, message: string)
 	assert(condition, "Net invariant failed: " .. message)
 end
 
--- The command tables of Net.luau: nine payload free commands, five commands
--- that carry a single identifier and the three special ones.
 local SIMPLE = {
 	"Snapshot",
-	"Throw",
-	"KickCancel",
 	"Auto",
 	"StopTraining",
 	"Rebirth",
@@ -28,13 +24,14 @@ local IDENTIFIERS = { "Stone", "Trail", "Pet", "DeletePet", "Product" }
 local function dummy() end
 
 return {
-	["portal travel accepts only the two world numbers"] = function()
+	["portal travel accepts only the three world numbers"] = function()
 		check(Net.validAction("TravelWorld", 1, nil), "World 1 accepted")
 		check(Net.validAction("TravelWorld", 2, nil), "World 2 accepted")
-		for _, bad in { 0, 3, 1.5, "2", {}, false, math.huge, 0 / 0 } do
+		check(Net.validAction("TravelWorld", 3, nil), "World 3 accepted")
+		for _, bad in { 0, 4, 1.5, "3", {}, false, math.huge, 0 / 0 } do
 			check(not Net.validAction("TravelWorld", bad, nil), "Unknown destination rejected")
 		end
-		check(not Net.validAction("TravelWorld", 2, 0), "Extra data rejected")
+		check(not Net.validAction("TravelWorld", 3, 0), "Extra data rejected")
 	end,
 	["timing release accepts a token and finite press time only"] = function()
 		check(Net.validAction("KickRelease", "server-token", 1234.5), "Valid timing release")
@@ -45,6 +42,20 @@ return {
 		check(not Net.validAction("KickRelease", string.rep("x", 65), 1), "Oversized token rejected")
 		check(not Net.validAction("KickRelease", {}, 1), "Non-string token rejected")
 		check(not Net.validAction("KickRelease", "token", nil), "Missing clock rejected")
+	end,
+	["kick preparation and cancellation accept only a bounded request identifier"] = function()
+		for _, command in { "Throw", "KickCancel" } do
+			check(Net.validAction(command, 1, nil), "Valid kick request")
+			check(Net.validAction(command, nil, nil), "Legacy request remains valid")
+			for _, bad in { 0, -1, 1.5, 1e9 + 1, 0 / 0, math.huge, "1", false, {} } do
+				check(not Net.validAction(command, bad, nil), "Invalid kick identifier rejected")
+			end
+			check(not Net.validAction(command, 1, 5), "Extra kick payload rejected")
+		end
+		check(Net.validAction("Throw", 1, true), "Zone entry accepts its trigger flag")
+		check(not Net.validAction("Throw", nil, true), "Zone entry requires a request identifier")
+		check(not Net.validAction("KickCancel", 1, true), "Only preparation accepts a trigger flag")
+		check(not Net.validAction("Throw", 1, false), "Manual start omits the trigger flag")
 	end,
 	["a command has to be a short string"] = function()
 		for _, bad in { 1, true, {}, dummy } do

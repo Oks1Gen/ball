@@ -1,0 +1,44 @@
+{
+  "desktopRojoFixture": {
+    "ok": true,
+    "finished": true,
+    "planetAddsOrRemoves": 0,
+    "returning": {
+      "1": 2,
+      "2": 2,
+      "3": 2,
+      "4": 1,
+      "5": 1,
+      "6": 2,
+      "7": 2
+    },
+    "travelSeconds": 6.264703299995745,
+    "author": "MMA_AMM19",
+    "userId": 11792184677,
+    "frames": 92,
+    "maxOpacityError": 3.034641318164222e-7,
+    "peakStudsPerSecond": 2561.842793646249,
+    "maxPoseError": 0,
+    "maxDepth": 7.971911018277392,
+    "outbound": {
+      "1": 7,
+      "2": 6,
+      "3": 5,
+      "4": 5,
+      "5": 6,
+      "6": 7,
+      "7": 7
+    }
+  },
+  "studioSourceSynced": {
+    "orbital": true,
+    "log": true,
+    "flight": true
+  },
+  "fullPlaceNote": "World3 Dev travel and the eight cached disks were confirmed. Full-place shot readback was interrupted; the first Play run exceeded the existing 60-second initialization threshold and the repeat ended before the probe result was read.",
+  "checks": {
+    "lune": 176,
+    "node": 5,
+    "typeErrors": 0
+  }
+}

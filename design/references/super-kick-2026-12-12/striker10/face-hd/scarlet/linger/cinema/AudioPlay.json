@@ -1,0 +1,109 @@
+{
+  "source": "Studio Play PC, isolated Throw.build, 1405 m",
+  "approval": {
+    "moderationState": "Approved"
+  },
+  "preload": {
+    "player": "MMA_AMM19",
+    "music": 0,
+    "sfx": 1,
+    "loaded": true,
+    "length": 38,
+    "status": "",
+    "id": "rbxassetid://112082221340522"
+  },
+  "contact": 6.698085069656372,
+  "channels": {
+    "Striker10Score": {
+      "last": 16.29447102546692,
+      "group": "SkippingMusic",
+      "first": 0.24417805671691895,
+      "peak": 125,
+      "at": 33.228,
+      "volume": 0,
+      "initiallyLoaded": false,
+      "id": "rbxassetid://112082221340522",
+      "loaded": true,
+      "firstSignalBeforeGroupGain": 0.4433269500732422
+    },
+    "Striker10Turf6": {
+      "last": 11.922285079956055,
+      "group": "SkippingSounds",
+      "first": 11.43143892288208,
+      "peak": 247,
+      "at": 34.927,
+      "volume": 0.800000011920929,
+      "initiallyLoaded": false,
+      "id": "rbxassetid://112082221340522",
+      "loaded": true,
+      "firstSignalBeforeGroupGain": 11.495075941085815
+    },
+    "Striker10Line": {
+      "last": 16.29447102546692,
+      "group": "SkippingSounds",
+      "first": 13.457658052444458,
+      "peak": 264,
+      "at": 37.822,
+      "volume": 0.9200000166893005,
+      "initiallyLoaded": false,
+      "id": "rbxassetid://112082221340522",
+      "loaded": true,
+      "firstSignalBeforeGroupGain": 13.577693939208984
+    },
+    "Striker10Action": {
+      "last": 16.29447102546692,
+      "group": "SkippingSounds",
+      "first": 0.24417805671691895,
+      "peak": 579,
+      "at": 16.24,
+      "volume": 0.7900000214576721,
+      "initiallyLoaded": false,
+      "id": "rbxassetid://112082221340522",
+      "loaded": true,
+      "firstSignalBeforeGroupGain": 0.4792139530181885
+    },
+    "Striker10Turf5": {
+      "last": 10.626333951950073,
+      "group": "SkippingSounds",
+      "first": 10.127807140350342,
+      "peak": 271,
+      "at": 34.427,
+      "volume": 0.800000011920929,
+      "initiallyLoaded": false,
+      "id": "rbxassetid://112082221340522",
+      "loaded": true,
+      "firstSignalBeforeGroupGain": 10.210010051727295
+    }
+  },
+  "captions": {
+    "I’m a striker!": {
+      "y": 614.3199462890625,
+      "last": 16.07988691329956,
+      "fits": true,
+      "gap": 59.365928649902344,
+      "first": 14.592328071594238
+    },
+    "I…": {
+      "y": 614.3199462890625,
+      "last": 14.509408950805664,
+      "fits": true,
+      "gap": 66.36592864990234,
+      "first": 13.731135129928589
+    }
+  },
+  "restored": true,
+  "finished": true,
+  "stopTest": {
+    "duck": 0.050000000000000044,
+    "again": 3,
+    "old": 0,
+    "before": 0,
+    "restored": 1,
+    "length": 38,
+    "volume": 1,
+    "after": 0,
+    "seek": 36.53,
+    "disabled": 0,
+    "playing": 3
+  }
+}

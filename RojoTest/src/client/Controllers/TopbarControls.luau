@@ -57,7 +57,7 @@ function Controls.mount(player: Player, openPanel: (string) -> ())
 		visual.Size = UDim2.fromScale(1, 1)
 		visual.BorderSizePixel = 0
 		-- Roblox's experience controls use this neutral, almost opaque surface.
-		visual.BackgroundColor3 = Color3.fromRGB(18, 18, 21)
+		visual.BackgroundColor3 = Style.PanelDeep
 		visual.BackgroundTransparency = 0.08
 		visual.Parent = button
 		local corner = Instance.new("UICorner")

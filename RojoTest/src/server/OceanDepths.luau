@@ -8,9 +8,9 @@ local Ground = require(script.Parent.OceanReefGround)
 local Landmarks = require(script.Parent.OceanLandmarks)
 local Course = require(script.Parent.OceanCourseLocations)
 local WorldHDStuds = require(script.Parent.WorldHDStuds)
+local WorldPlacement = require(script.Parent.WorldPlacement)
 
 local OceanDepths = {}
-local OFFSET = Vector3.new(4096, 0, 0)
 local color = Color3.fromHex
 local sand = color("F9DA97")
 local seaStone = color("467DA5")
@@ -274,9 +274,10 @@ function OceanDepths.build(source: any): Model
 	Reef.apply(zone)
 	isolate(world)
 	world:SetAttribute("WorldLayoutReady", true)
-	world:PivotTo(world:GetPivot() + OFFSET)
+	world:PivotTo(world:GetPivot() + WorldPlacement.OceanOffset)
 	world.Parent = map
 	WorldHDStuds.apply(world)
+	require(script.Parent.OceanLobbyPaths).apply(world)
 	if previous then
 		previous:Destroy()
 	end

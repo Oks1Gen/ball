@@ -1,0 +1,114 @@
+{
+  "server": {
+    "clear": true,
+    "total": 32,
+    "after": 32,
+    "sites": {
+      "Abyss-1": 4,
+      "Pearl1": 4,
+      "Pearl-1": 4,
+      "Vent-1": 4,
+      "Abyss1": 4,
+      "Jelly-1": 4,
+      "Vent1": 4,
+      "Jelly1": 4
+    },
+    "ready": true
+  },
+  "views": [
+    {
+      "zone": 5,
+      "file": "01-jellyfish-canyon",
+      "stats": {
+        "lights": 4,
+        "highlight": 8,
+        "rim": 0,
+        "loaded": 8,
+        "emitters": 5,
+        "error": false,
+        "halo": 8
+      },
+      "id": 12956000086
+    },
+    {
+      "zone": 6,
+      "file": "02-vent-fields",
+      "stats": {
+        "lights": 4,
+        "highlight": 0,
+        "rim": 64,
+        "loaded": 7,
+        "emitters": 4,
+        "error": false,
+        "halo": 8
+      },
+      "id": 12956000087
+    },
+    {
+      "zone": 7,
+      "file": "03-abyssal-trench",
+      "stats": {
+        "lights": 4,
+        "highlight": 8,
+        "rim": 0,
+        "loaded": 7,
+        "emitters": 4,
+        "error": false,
+        "halo": 8
+      },
+      "id": 12956000088
+    },
+    {
+      "zone": 8,
+      "file": "04-pearl-grotto",
+      "stats": {
+        "lights": 5,
+        "highlight": 8,
+        "rim": 0,
+        "loaded": 8,
+        "emitters": 5,
+        "error": false,
+        "halo": 8
+      },
+      "id": 12956000089
+    }
+  ],
+  "lure": {
+    "minimumBrightness": 0.6500017046928406,
+    "peakBrightness": 4.249213695526123,
+    "maxAnchorGap": 0.0005035400390625,
+    "haloLoaded": true
+  },
+  "reducedMotion": {
+    "overrides": 2,
+    "forcedActive": true,
+    "delta": 0,
+    "brightness": 2.450000047683716,
+    "particles": 0,
+    "near": 22.940122604370117
+  },
+  "flythrough": {
+    "zones": {
+      "Vent": true,
+      "Jelly": true,
+      "Abyss": true,
+      "Pearl": true
+    },
+    "peakLights": 8,
+    "peakParticles": 10,
+    "peakHalos": 16
+  },
+  "exit": {
+    "activeAmbient": 0,
+    "world1": true,
+    "errors": []
+  },
+  "log": {
+    "required": 201,
+    "avatar": true,
+    "scroll": 85,
+    "fits": true,
+    "author": "MMA_AMM19  ·  Shoreline, HD Studs, and deep-sea lighting direction",
+    "width": 346.6041564941406
+  }
+}

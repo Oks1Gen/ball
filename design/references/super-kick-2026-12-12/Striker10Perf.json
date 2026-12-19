@@ -1,0 +1,506 @@
+{
+  "date": "2026-12-12",
+  "platform": "Studio Play PC",
+  "method": "Isolated Gameplay.Throw, same 1405 m range, manual roll forced in local test state. No video capture. Instances and draw calls sampled at intervals of ~0.23 s. Frame dt and first-to-last RenderStep callback span, per interval. Studio background cadence ~66.7 ms. Performance measured before the subsequent long-distance focus fix.",
+  "baseline": [
+    {
+      "range": 1405,
+      "firstRigMs": 289,
+      "peakInstancesAboveStart": 2717,
+      "peakDrawCallsSample": 1199,
+      "worstMs": 258.1,
+      "restored": true,
+      "intervals": [
+        {
+          "ms": 0,
+          "frames": 10,
+          "medianMs": 67.4,
+          "p95Ms": 258.1,
+          "maxMs": 258.1,
+          "peakAtMs": 289,
+          "renderStepP95Ms": 20.29
+        },
+        {
+          "ms": 1000,
+          "frames": 23,
+          "medianMs": 67,
+          "p95Ms": 68.7,
+          "maxMs": 74.9,
+          "peakAtMs": 1046,
+          "renderStepP95Ms": 10.89
+        },
+        {
+          "ms": 2500,
+          "frames": 29,
+          "medianMs": 67,
+          "p95Ms": 68.9,
+          "maxMs": 81.6,
+          "peakAtMs": 2915,
+          "renderStepP95Ms": 6.98
+        },
+        {
+          "ms": 4500,
+          "frames": 32,
+          "medianMs": 67,
+          "p95Ms": 85.1,
+          "maxMs": 88.7,
+          "peakAtMs": 6105,
+          "renderStepP95Ms": 8.27
+        },
+        {
+          "ms": 6700,
+          "frames": 44,
+          "medianMs": 66.7,
+          "p95Ms": 77.7,
+          "maxMs": 83.2,
+          "peakAtMs": 7997,
+          "renderStepP95Ms": 4.93
+        },
+        {
+          "ms": 9700,
+          "frames": 54,
+          "medianMs": 66.5,
+          "p95Ms": 68.9,
+          "maxMs": 72.8,
+          "peakAtMs": 11536,
+          "renderStepP95Ms": 7.82
+        },
+        {
+          "ms": 13320,
+          "frames": 45,
+          "medianMs": 66.7,
+          "p95Ms": 69.5,
+          "maxMs": 71.6,
+          "peakAtMs": 14669,
+          "renderStepP95Ms": 2.55
+        },
+        {
+          "ms": 16300,
+          "frames": 20,
+          "medianMs": 66.7,
+          "p95Ms": 68.4,
+          "maxMs": 83.5,
+          "peakAtMs": 16410,
+          "renderStepP95Ms": 0.24
+        }
+      ]
+    },
+    {
+      "range": 1405,
+      "firstRigMs": 304,
+      "peakInstancesAboveStart": 2717,
+      "peakDrawCallsSample": 1197,
+      "worstMs": 250,
+      "restored": true,
+      "intervals": [
+        {
+          "ms": 0,
+          "frames": 11,
+          "medianMs": 66.8,
+          "p95Ms": 250,
+          "maxMs": 250,
+          "peakAtMs": 304,
+          "renderStepP95Ms": 18.9
+        },
+        {
+          "ms": 1000,
+          "frames": 22,
+          "medianMs": 66.9,
+          "p95Ms": 68.4,
+          "maxMs": 69.3,
+          "peakAtMs": 1378,
+          "renderStepP95Ms": 9.27
+        },
+        {
+          "ms": 2500,
+          "frames": 30,
+          "medianMs": 66.7,
+          "p95Ms": 68.7,
+          "maxMs": 70.4,
+          "peakAtMs": 2576,
+          "renderStepP95Ms": 7.81
+        },
+        {
+          "ms": 4500,
+          "frames": 33,
+          "medianMs": 66.5,
+          "p95Ms": 70.7,
+          "maxMs": 71.4,
+          "peakAtMs": 6109,
+          "renderStepP95Ms": 9.07
+        },
+        {
+          "ms": 6700,
+          "frames": 45,
+          "medianMs": 66.8,
+          "p95Ms": 69.2,
+          "maxMs": 69.8,
+          "peakAtMs": 9241,
+          "renderStepP95Ms": 5.01
+        },
+        {
+          "ms": 9700,
+          "frames": 55,
+          "medianMs": 66.6,
+          "p95Ms": 69.6,
+          "maxMs": 75.1,
+          "peakAtMs": 12845,
+          "renderStepP95Ms": 4.79
+        },
+        {
+          "ms": 13320,
+          "frames": 44,
+          "medianMs": 66.7,
+          "p95Ms": 70.9,
+          "maxMs": 71.7,
+          "peakAtMs": 14107,
+          "renderStepP95Ms": 3.41
+        },
+        {
+          "ms": 16300,
+          "frames": 20,
+          "medianMs": 66.8,
+          "p95Ms": 69.3,
+          "maxMs": 92.1,
+          "peakAtMs": 16458,
+          "renderStepP95Ms": 1.4
+        }
+      ]
+    }
+  ],
+  "optimized": [
+    {
+      "range": 1405,
+      "firstRigMs": 637,
+      "peakInstancesAboveStart": 1548,
+      "peakDrawCallsSample": 1010,
+      "worstMs": 110.4,
+      "restored": true,
+      "intervals": [
+        {
+          "ms": 0,
+          "frames": 13,
+          "medianMs": 66.2,
+          "p95Ms": 103.6,
+          "maxMs": 103.6,
+          "peakAtMs": 948,
+          "renderStepP95Ms": 11.79
+        },
+        {
+          "ms": 1000,
+          "frames": 23,
+          "medianMs": 66.4,
+          "p95Ms": 69.4,
+          "maxMs": 70.6,
+          "peakAtMs": 1884,
+          "renderStepP95Ms": 8.86
+        },
+        {
+          "ms": 2500,
+          "frames": 30,
+          "medianMs": 66.9,
+          "p95Ms": 70.9,
+          "maxMs": 71.2,
+          "peakAtMs": 3279,
+          "renderStepP95Ms": 5.8
+        },
+        {
+          "ms": 4500,
+          "frames": 32,
+          "medianMs": 66.5,
+          "p95Ms": 90.1,
+          "maxMs": 110.4,
+          "peakAtMs": 5523,
+          "renderStepP95Ms": 7.42
+        },
+        {
+          "ms": 6700,
+          "frames": 45,
+          "medianMs": 66.7,
+          "p95Ms": 69.8,
+          "maxMs": 73.2,
+          "peakAtMs": 8146,
+          "renderStepP95Ms": 7.46
+        },
+        {
+          "ms": 9700,
+          "frames": 54,
+          "medianMs": 66.5,
+          "p95Ms": 70.5,
+          "maxMs": 72.2,
+          "peakAtMs": 12945,
+          "renderStepP95Ms": 3.6
+        },
+        {
+          "ms": 13320,
+          "frames": 45,
+          "medianMs": 66.8,
+          "p95Ms": 75.1,
+          "maxMs": 92.5,
+          "peakAtMs": 15366,
+          "renderStepP95Ms": 2.86
+        },
+        {
+          "ms": 16300,
+          "frames": 19,
+          "medianMs": 66.7,
+          "p95Ms": 75.6,
+          "maxMs": 75.6,
+          "peakAtMs": 16430,
+          "renderStepP95Ms": 6.41
+        }
+      ]
+    },
+    {
+      "range": 1405,
+      "firstRigMs": 115,
+      "peakInstancesAboveStart": 1543,
+      "peakDrawCallsSample": 1019,
+      "worstMs": 119.2,
+      "restored": true,
+      "intervals": [
+        {
+          "ms": 0,
+          "frames": 14,
+          "medianMs": 67.3,
+          "p95Ms": 81.1,
+          "maxMs": 81.1,
+          "peakAtMs": 187,
+          "renderStepP95Ms": 13.12
+        },
+        {
+          "ms": 1000,
+          "frames": 22,
+          "medianMs": 66.6,
+          "p95Ms": 68.1,
+          "maxMs": 68.2,
+          "peakAtMs": 2387,
+          "renderStepP95Ms": 5.45
+        },
+        {
+          "ms": 2500,
+          "frames": 29,
+          "medianMs": 66.8,
+          "p95Ms": 85.6,
+          "maxMs": 119.2,
+          "peakAtMs": 3406,
+          "renderStepP95Ms": 3.1
+        },
+        {
+          "ms": 4500,
+          "frames": 32,
+          "medianMs": 66.7,
+          "p95Ms": 80,
+          "maxMs": 98.3,
+          "peakAtMs": 5071,
+          "renderStepP95Ms": 6.3
+        },
+        {
+          "ms": 6700,
+          "frames": 45,
+          "medianMs": 66.6,
+          "p95Ms": 71.7,
+          "maxMs": 75.8,
+          "peakAtMs": 8812,
+          "renderStepP95Ms": 3.26
+        },
+        {
+          "ms": 9700,
+          "frames": 54,
+          "medianMs": 66.6,
+          "p95Ms": 72.5,
+          "maxMs": 94.9,
+          "peakAtMs": 12498,
+          "renderStepP95Ms": 3.8
+        },
+        {
+          "ms": 13320,
+          "frames": 45,
+          "medianMs": 66.6,
+          "p95Ms": 69.1,
+          "maxMs": 71,
+          "peakAtMs": 14822,
+          "renderStepP95Ms": 2.71
+        },
+        {
+          "ms": 16300,
+          "frames": 20,
+          "medianMs": 66.8,
+          "p95Ms": 72.9,
+          "maxMs": 76.6,
+          "peakAtMs": 16760,
+          "renderStepP95Ms": 1.3
+        }
+      ]
+    }
+  ],
+  "longDistanceAfterFocusFix": {
+    "scene": "Striker10",
+    "wins": 137420,
+    "skill": 17586388182,
+    "scenes": true,
+    "events": [
+      "KickReady",
+      "KickAccuracyReady",
+      "Throw"
+    ],
+    "after": {
+      "wins": 137420,
+      "selected": false,
+      "skill": 17586388182,
+      "errors": 0
+    },
+    "caption": "I’m a striker!",
+    "slope": 4.1426198691397085,
+    "distance": 17969,
+    "finish": "Custom",
+    "first": 0.08226799964904785,
+    "secondsToContact": 6.716243028640747,
+    "frame": {
+      "horizon": 0.6024382426476603,
+      "right": 0.6885935799020235,
+      "left": 0.23053824002625511
+    },
+    "hiddenReturn": true,
+    "subtitle": {
+      "I’m a striker!": {
+        "y": 614.3199462890625,
+        "last": 16.07169485092163,
+        "fits": true,
+        "gap": 78.36592864990234,
+        "first": 14.593832015991211
+      },
+      "I…": {
+        "y": 614.3199462890625,
+        "last": 14.518646001815796,
+        "fits": true,
+        "gap": 83.36592864990234,
+        "first": 13.744175910949707
+      }
+    },
+    "restored": true,
+    "voicePeak": 220
+  },
+  "controls": {
+    "observer": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": false,
+      "second": false,
+      "hide": 0,
+      "cam": "Custom",
+      "gui": false
+    },
+    "lateArrival": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": false,
+      "second": false,
+      "hide": 0,
+      "cam": "Scriptable",
+      "gui": false
+    },
+    "noFX": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": false,
+      "second": false,
+      "hide": 0,
+      "cam": "Custom",
+      "gui": false
+    },
+    "earlyStop": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": false,
+      "second": false,
+      "hide": 0,
+      "cam": "Scriptable",
+      "gui": false
+    },
+    "ordinary": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": false,
+      "second": false,
+      "hide": 0,
+      "cam": "Scriptable",
+      "gui": false
+    },
+    "done": true,
+    "interrupt": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": true,
+      "second": true,
+      "hide": 1,
+      "cam": "Scriptable",
+      "gui": true
+    },
+    "toggle": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": true,
+      "second": false,
+      "hide": 1,
+      "cam": "Scriptable",
+      "gui": true
+    }
+  }
+}

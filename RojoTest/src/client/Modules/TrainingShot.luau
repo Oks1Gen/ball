@@ -20,7 +20,8 @@ function Shot.update(
 	rootPosition: Vector3,
 	seed: number,
 	elapsed: number,
-	started: number
+	started: number,
+	world: number?
 ): State
 	local cycle = math.floor(elapsed / Config.TrainingCycle)
 	local phase = elapsed % Config.TrainingCycle
@@ -38,7 +39,7 @@ function Shot.update(
 			{ lane = lane, started = started, seed = seed, cycle = cycle, launched = false, shot = nil, retryAt = 0 }
 	end
 	if phase < Config.KickContact or not state.launched or (not state.shot and os.clock() >= state.retryAt) then
-		state.shot = Goal.shot(lane, rootPosition, seed, cycle)
+		state.shot = Goal.shot(lane, rootPosition, seed, cycle, world)
 		state.launched = phase >= Config.KickContact
 		state.retryAt = os.clock() + 0.75
 	end

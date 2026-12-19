@@ -152,7 +152,7 @@ function Kit.brick(
 	color: Color3,
 	radius: number?
 ): Frame
-	local f = Kit.frame(parent, name, x, y, w, h, color)
+	local f = Kit.frame(parent, name, x, y, w, h, white)
 	Kit.corner(f, radius or 9)
 	Kit.stroke(f, 2)
 	local gradient = Instance.new("UIGradient")
@@ -178,7 +178,7 @@ function Kit.button(
 	size: number?,
 	callback: (() -> ())?
 ): TextButton
-	local shadow = Kit.frame(parent, name .. "Shadow", x, y + 4, w, h, C(26, 26, 34))
+	local shadow = Kit.frame(parent, name .. "Shadow", x, y + 4, w, h, Style.PanelDeep)
 	shadow.ZIndex = 0 -- Reparenting into HUD blocks must never put a shadow over its button.
 	shadow.BackgroundTransparency = 0.25
 	Kit.corner(shadow, 8)

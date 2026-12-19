@@ -1,11 +1,11 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local React = require(game.ReplicatedStorage.Packages.React)
 local Motion = require(game.ReplicatedStorage.Shared.UiMotion)
 local U = require(script.Parent.Components)
 local T = require(script.Parent.Theme)
 local Tabs = require(script.Parent.InventoryTabs)
 local e = React.createElement
-local C = Color3.fromRGB
 local Spacing = require(game.ReplicatedStorage.Shared.UiSpacing)
 local Ripple = require(game.ReplicatedStorage.Packages.Ripple)
 
@@ -76,10 +76,10 @@ return function(p: any): any
 			Name = "InventoryTab" .. item.Id,
 			Position = UDim2.fromOffset(0, (p.Phone and 12 or 22) + (i - 1) * (tabH + tabGap)),
 			Size = UDim2.fromOffset(tabW, tabH),
-			Color = C(67, 84, 91),
+			Color = P.Track,
 			Transparency = 0.3,
 			Quiet = true,
-			BorderColor = selected and C(123, 222, 255) or T.Outline,
+			BorderColor = selected and P.Ice or T.Outline,
 			Radius = 6,
 			Studs = false,
 			NoShadow = true,
@@ -138,7 +138,7 @@ return function(p: any): any
 					Name = "InventoryShell",
 					Position = UDim2.fromOffset(side, 0),
 					Size = UDim2.fromOffset(mainW, h),
-					Color = C(67, 84, 91),
+					Color = P.Track,
 					Transparency = 0.3,
 					Quiet = true,
 					NoShadow = true,

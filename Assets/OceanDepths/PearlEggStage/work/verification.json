@@ -1,0 +1,40 @@
+{
+  "source": {
+    "bounds": [
+      [
+        -4.06412410736084,
+        4.064132213592529
+      ],
+      [
+        -2.6389997005462646,
+        2.950700044631958
+      ],
+      [
+        0.0,
+        8.419371604919434
+      ]
+    ],
+    "triangles": 41000,
+    "highest_mesh_triangle_count": 8916,
+    "packed_textures": [
+      "Egg \u00b7 white nacre",
+      "Shell \u00b7 ridged champagne",
+      "Shell \u00b7 rose nacre"
+    ],
+    "hover_travel": 0.45747995376586914,
+    "front_lip_top": 3.9062256813049316,
+    "egg_material": "Egg \u00b7 white nacre",
+    "loop_frames": 120,
+    "fps": 30
+  },
+  "glb": {
+    "mesh_objects": 11,
+    "triangles": 16520,
+    "levitation": true
+  },
+  "fbx": {
+    "mesh_objects": 11,
+    "triangles": 16520,
+    "levitation": false
+  }
+}

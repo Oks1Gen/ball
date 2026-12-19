@@ -4,11 +4,14 @@ local Purchases = {}
 
 -- Prices and ownership are read from server-owned data, never from the client.
 function Purchases.buyOrEquip(data, id)
-	local item = Config.find(Config.Stones, id)
+	local item = Config.find(Config.stonesForWorld(data.world), id)
 	if not item then
 		return false, "Unknown ball"
 	end
 	local owned = data.stones[id] == true
+	if not owned and not Config.Balance.shopUnlocked(data, item.requiredDistance) then
+		return false, "Reach " .. Config.format(item.requiredDistance) .. " m with a manual kick here"
+	end
 	if not owned and data.wins < item.cost then
 		return false, "Need " .. Config.format(item.cost) .. " Wins"
 	end

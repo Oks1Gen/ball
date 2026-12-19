@@ -15,70 +15,127 @@ function Shapes.part(parent: Instance, name: string, color: Color3): Part
 	return part
 end
 
-function Shapes.ring(parent: Instance, center: Vector3, normal: Vector3, color: Color3, radius: number)
-	local host = Shapes.part(parent, "ImpactRing", color)
-	host.Transparency = 1
+-- Four cubic quarter circles. Reuse geometry and one clock instead of
+-- constructing attachments, tweens and event handlers for each contact.
+type Ring = { host: Part, nodes: { Attachment }, arcs: { Beam }, started: number, radius: number }
+local idle: { Ring } = {}
+local live: { Ring } = {}
+local clock: RBXScriptConnection? = nil
+local axes = { Vector3.xAxis, Vector3.yAxis, -Vector3.xAxis, -Vector3.yAxis }
+local fades: { NumberSequence } = {}
+for i = 0, 30 do
+	fades[i] = NumberSequence.new(0.15 + 0.85 * (i / 30) ^ 2)
+end
+local function createRing(): Ring
+	local host = Instance.new("Part")
+	host.Name = "ImpactRing"
+	host:SetAttribute("PartRole", "Client impact ribbon anchor")
 	host.Size = Vector3.one * 0.1
-	host.CFrame = CFrame.lookAt(center, center + normal)
-	local segments = 8
-	local curve = 4 / 3 * math.tan(math.pi / segments / 2)
-	local attachments: { Attachment } = {}
-	local beams: { Beam } = {}
-	local tween = TweenInfo.new(0.45, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
-	for i = 0, segments do
-		local angle = i / segments * math.pi * 2
-		local offset = Vector3.new(math.cos(angle), math.sin(angle), 0)
-		local tangent = Vector3.new(-math.sin(angle), math.cos(angle), 0)
-		local attachment = Instance.new("Attachment")
-		attachment.CFrame = CFrame.fromMatrix(offset * 0.55, tangent, Vector3.zAxis)
-		attachment.Parent = host
-		attachments[i + 1] = attachment
-		TweenService:Create(attachment, tween, { Position = offset * radius }):Play()
+	host.Transparency = 1
+	host.Anchored = true
+	host.CanTouch = false
+	host.CanCollide = false
+	host.CanQuery = false
+	host.CastShadow = false
+	local nodes: { Attachment } = {}
+	local arcs: { Beam } = {}
+	for i = 1, 4 do
+		local node = Instance.new("Attachment")
+		node.Axis = axes[i % 4 + 1]
+		node.Parent = host
+		nodes[i] = node
 	end
-	for i = 1, segments do
-		local arc = Instance.new("Beam")
-		arc.Name = "ImpactRingSegment"
-		arc.Attachment0, arc.Attachment1 = attachments[i], attachments[i + 1]
-		arc.CurveSize0, arc.CurveSize1 = curve * 0.55, curve * 0.55
-		arc.Width0, arc.Width1 = 0.12, 0.12
-		arc.Segments = 8
-		arc.FaceCamera = true
-		arc.Color = ColorSequence.new(color)
-		arc.LightEmission = 0.8
-		arc.Transparency = NumberSequence.new(0.15)
-		arc.Parent = host
-		beams[i] = arc
-		TweenService:Create(arc, tween, {
-			CurveSize0 = curve * radius,
-			CurveSize1 = curve * radius,
-			Width0 = 0.025,
-			Width1 = 0.025,
-		}):Play()
+	for i = 1, 4 do
+		local b = Instance.new("Beam")
+		b.Name = "ImpactRingSegment"
+		b.Attachment0 = nodes[i]
+		b.Attachment1 = nodes[i % 4 + 1]
+		b.Segments = 10
+		b.FaceCamera = true
+		b.Parent = host
+		arcs[i] = b
 	end
-	local fade = Instance.new("NumberValue")
-	fade.Value = 0.15
-	fade.Parent = host
-	local changed = fade.Changed:Connect(function(value: number)
-		local opacity = NumberSequence.new(value)
-		for _, arc in beams do
-			arc.Transparency = opacity
+	return { host = host, nodes = nodes, arcs = arcs, started = 0, radius = 0 }
+end
+local function draw(r: Ring, t: number)
+	local k = (1 - t) ^ 4
+	local size = r.radius + (0.55 - r.radius) * k
+	local curve = size * 0.552285
+	local width = 0.025 + 0.095 * k
+	local fade = fades[math.clamp(math.floor((t - 0.26) * 41), 0, 30)]
+	for i, b in r.arcs do
+		r.nodes[i].Position = axes[i] * size
+		b.CurveSize0 = curve
+		b.CurveSize1 = curve
+		b.Width0 = width
+		b.Width1 = width
+		b.Transparency = fade
+	end
+end
+local function animate()
+	local now = os.clock()
+	for i = #live, 1, -1 do
+		local r = live[i]
+		local t = (now - r.started) / 0.45
+		if not r.host.Parent then
+			table.remove(live, i)
+		elseif t >= 1 then
+			table.remove(live, i)
+			r.host.Parent = nil
+			if #idle < 12 then
+				table.insert(idle, r)
+			else
+				r.host:Destroy()
+			end
+		else
+			draw(r, t)
 		end
-	end)
-	host.Destroying:Once(function()
-		changed:Disconnect()
-	end)
-	TweenService:Create(fade, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, 0.12), {
-		Value = 1,
-	}):Play()
+	end
+	if #live == 0 and clock then
+		clock:Disconnect()
+		clock = nil
+	end
+end
+function Shapes.ring(
+	parent: Instance,
+	center: Vector3,
+	normal: Vector3,
+	color: Color3,
+	radius: number,
+	emission: number?
+)
+	local r = table.remove(idle) or createRing()
+	r.started = os.clock()
+	r.radius = radius
+	r.host.CFrame = CFrame.lookAt(center, center + normal)
+	local tint = ColorSequence.new(color)
+	for _, b in r.arcs do
+		b.Color = tint
+		b.LightEmission = emission or 0.8
+	end
+	draw(r, 0)
+	r.host.Parent = parent
+	table.insert(live, r)
+	if not clock then
+		clock = game:GetService("RunService").Heartbeat:Connect(animate)
+	end
 end
 
-function Shapes.puffs(parent: Instance, center: Vector3, normal: Vector3, color: Color3, strength: number)
+function Shapes.puffs(
+	parent: Instance,
+	center: Vector3,
+	normal: Vector3,
+	color: Color3,
+	strength: number,
+	compact: boolean?
+)
 	local basis = CFrame.lookAt(center, center + normal)
-	for i = 1, 5 do
-		local angle = i / 5 * math.pi * 2
+	local count = if compact then 3 else 5
+	for i = 1, count do
+		local angle = i / count * math.pi * 2
 		local outward = basis.RightVector * math.cos(angle) + basis.UpVector * math.sin(angle)
 		local sideways = normal:Cross(outward)
-		for lobe = 1, 2 do
+		for lobe = 1, if compact then 1 else 2 do
 			local puff = Shapes.part(parent, "ToonDustPuff", color:Lerp(Color3.new(1, 1, 1), (i % 3) * 0.06))
 			puff.Shape = Enum.PartType.Ball
 			puff.Size = Vector3.one * 0.35
@@ -99,6 +156,9 @@ function Shapes.puffs(parent: Instance, center: Vector3, normal: Vector3, color:
 				})
 				:Play()
 		end
+	end
+	if compact then
+		return
 	end
 	for i = 1, 4 do
 		local angle = i / 4 * math.pi * 2 + 0.3

@@ -730,7 +730,7 @@ function Rankings.render(map, states)
 	end
 end
 
-function Rankings.start(map, states, secondWorld: Instance?)
+function Rankings.start(map, states, secondWorld: Instance?, thirdWorld: Instance?)
 	if started then
 		return
 	end
@@ -739,6 +739,9 @@ function Rankings.start(map, states, secondWorld: Instance?)
 		Rankings.render(map, states)
 		if secondWorld then
 			Rankings.render(secondWorld, states)
+		end
+		if thirdWorld then
+			Rankings.render(thirdWorld, states)
 		end
 	end
 	render()

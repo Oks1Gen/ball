@@ -3,7 +3,7 @@
 Universe **10770268214**, place **106456161057435**. Created 5 November 2026,
 connected and verified locally on 6 November (Europe/Moscow).
 
-**All 12 offers are OFF SALE pending publication of the new handlers.**
+**All 7 passes and 11 products are OFF SALE pending publication of their handlers.**
 The code is synced through Rojo. The old published build has no configured IDs.
 Publish the verified authored place before enabling sales. AGENTS.md requires a
 separate explicit publishing instruction. Do not publish the standalone Rojo
@@ -11,8 +11,13 @@ build over the authored map.
 
 ## Catalog
 
+The three Skill pack keys retain their original names for compatibility.
+On 14 December 2026 the Roblox names and descriptions were reconciled with
+the new amounts. The three lightning icons contain no amounts. Premium Egg,
+Gilded Sun Vault and Moonwake Pearl now list their current guaranteed pets.
+
 Runtime source: RojoTest/src/shared/CommerceCatalog.luau.
-Cloud records and existing icon sources: Assets/Commerce/catalog.json.
+Cloud readback: Creator Dashboard or Open Cloud creator listings for this universe.
 Prices below are base prices. The client reads current Roblox prices, including
 personal discounts, from GetProductInfoAsync. Managed and regional pricing were
 left disabled. Off-sale items can omit PriceInRobux; this is a valid Off Sale
@@ -24,11 +29,11 @@ state, not a failed request or a reason to display a guessed price.
 | DoubleSkill | Game Pass | 2070002509 | 5 | Permanent 2x earned Skill |
 | DoubleWins | Game Pass | 2067146709 | 59 | Permanent 2x kick Wins |
 | StarterPack | Game Pass | 2071564747 | 99 | 10,000 Wins once and permanent DoubleSkill |
-| Skill10M | Developer Product | 3728591695 | 25 | 10,000,000 Skill |
-| Skill100M | Developer Product | 3728591727 | 95 | 100,000,000 Skill |
-| Skill1B | Developer Product | 3728591755 | 185 | 1,000,000,000 Skill |
+| Skill10M | Developer Product | 3728591695 | 25 | 500,000 Skill |
+| Skill100M | Developer Product | 3728591727 | 95 | 1,000,000 Skill |
+| Skill1B | Developer Product | 3728591755 | 185 | 2,000,000 Skill |
 | SkipRebirth | Developer Product | 3728591793 | 49 | One rebirth without the Skill requirement |
-| AdminEgg | Developer Product | 3728591825 | 175 | One guaranteed x25 Glitched Dragon |
+| AdminEgg | Developer Product | 3728591825 | 175 | Guaranteed Glitched Dragon ×25 and Royal Medusa ×8 |
 | TrainingBoost67 | Developer Product | 3728591855 | 5 | One complete training kick at x67 |
 | TrainingBoost69 | Developer Product | 3728591889 | 5 | One complete training kick at x69 |
 | TrainingBoost144 | Developer Product | 3728591926 | 9 | One complete training kick at x144 |
@@ -37,16 +42,42 @@ The eight repeatable IDs are the current API productId values, confirmed through
 GetDeveloperProductsAsync and GetProductInfoAsync. Do not substitute the legacy
 DeveloperProductId/TargetId fields.
 
+## Premium training lanes and eggs
+
+The following offers appear in the in-game Shop and at their stands. Their
+Roblox IDs and base prices were verified on 10 December 2026 and are recorded
+in `premiumListings` in `CommerceCatalog.luau`. All six listings are Off Sale.
+
+| Key | Type | World | Roblox ID | Base Robux | Reward |
+| --- | --- | --- | ---: | ---: | --- |
+| GlitchArcade | Game Pass | Football City | 2116776908 | 199 | Glitch Arcade with a fixed ×24 Skill multiplier |
+| CandyConveyor | Game Pass | Ocean Depths | 2117784858 | 299 | Candy Conveyor with a fixed ×64 Skill multiplier |
+| GravityRift | Game Pass | Orbital Station | 2117136851 | 399 | Gravity Rift lane and 25% more training Skill on that lane |
+| GildedSunVault | Developer Product | Football City | 3742482093 | 59 | Ember Panda, Dawn Stag, Forge Rhino, Solar Cobra and Zenith Peacock |
+| MoonwakePearl | Developer Product | Ocean Depths | 3742482258 | 79 | Lunar Seal, Prism Betta, Bloom Anemone, Glacier Hammerhead and Opal Sea Angel |
+| Eclipse | Developer Product | Orbital Station | 3742482285 | 99 | Umbra Fennec and Pulsar Beetle |
+
+Only Gravity Rift scales from the best regular lane unlocked in its world.
+The previous ×64 tier remains available on lane six at its prior progression
+requirement. Every pet listed for an egg is guaranteed. All three eggs use the
+paid-pet reservation path if the player's inventory is full.
+
+On the Gilded Sun Vault and Moonwake Pearl stands, the open shell shows one
+black silhouette above the lid per cycle. `PremiumEggPet` uses only a local
+copy of the body mesh, with a depth-tested rim. The core stays visible.
+From steep angles and beyond 55 studs the preview disappears. The signs
+still list the full guaranteed sets. This preview does not select a reward.
+
 ## Checkout and fulfillment
 
-- Action Product(key) is an intent. Gameplay/Commerce validates the key, rate
-  limits requests and checks pass ownership. Effect PurchasePrompt(key) tells
+- Action Product(key, optional "Shop") is an intent. Gameplay/Commerce validates the key, rate
+  limits requests and checks pass ownership. Effect PurchasePrompt({ key, token }) tells
   that player's client to open the correct native checkout.
 - Client Modules/MarketplaceCatalog retrieves prices and opens
   PromptGamePassPurchase or PromptProductPurchase. Prompt-finished events only
   release its local checkout lock; they never fulfill Developer Products.
-- Gameplay/Commerce restores passes through UserOwnsGamePassAsync after profile
-  load and grants from the server's successful pass-purchase event. Failed
+- Gameplay/Commerce requires GetPassOwnershipAsync(player, passId).Owned after profile
+  load and on a successful pass-purchase event. Trial access alone grants no permanent perk. Failed
   ownership checks retry and are never cached as false.
 - Core/PassRewards writes Starter Pack's Wins and passGrants.StarterPack
   synchronously into the same ProfileStore progress table. Its permanent
@@ -59,9 +90,11 @@ DeveloperProductId/TargetId fields.
   independent archive is written. Its durable marker survives archive failure,
   so retries cannot duplicate the reward. Old boolean archive entries remain
   supported. New records store player/product IDs, actual receipt Robux and time.
-- The Shop's Admin Egg remains a repeatable offer for a guaranteed Glitched Dragon. Each purchase grants one pet, or one saved reservation
-  when storage is full. Charges survive rejoining and are spent only by a real
-  complete training kick. Paid rebirth waits for an existing kick to finish.
+- The Shop's Premium Egg uses the existing repeatable `AdminEgg` product.
+  New receipts include Glitched Dragon and Royal Medusa. Each undelivered
+  pet stays reserved across rejoining if storage fills. Old reservations
+  still deliver their Glitched Dragon. Boost charges survive rejoining and
+  are spent by a complete training kick. Paid rebirth waits for an active kick.
 - Donate totals use actual Developer Product CurrencySpent. Pass ownership does
   not expose historical paid prices, so restoring a pass does not invent spending
   from its base or personalized list price.
@@ -90,13 +123,40 @@ invalidated by purchaseGeneration. Roblox account ownership cannot be revoked by
 resetting game data: owned passes restore on next join or a later ownership check.
 Starter Pack's permanent perk restores, but its 10,000 Wins do not repeat.
 
+## Roblox funnels
+
+The server adapter in Gameplay/Funnels sends AnalyticsService events in live
+servers. Studio prints `[Ball funnels]` instead. FunnelTracker keeps transient
+state outside saved progress and snapshots. No client command grants a purchase.
+
+| Funnel | Steps in order | Unit |
+| --- | --- | --- |
+| Onboarding | ProfileReady → TrainingGoal → ManualKick → BallEquipped → EggHatched → PetEquipped | First ProfileStore session starting at stage 0. No load-time measurement or replay of saved progress. |
+| RobuxShop | ShopOpened → OfferSelected → PurchaseGranted | One opening, throttled to one per two seconds. First eligible selection and first grant per visit. A selection must occur within ten minutes of opening. |
+| RobuxCheckout | OfferRequested → PromptRequested → PurchaseGranted | One server-accepted intent, including direct buttons and stands. Field 01 is the catalog key, field 02 is Shop, Direct or Stand. |
+
+ShopOpened is a client UI signal. CheckoutPrompt echoes the server GUID and
+whether the native call returned without an error. It cannot prove the dialog
+rendered. A cancellation discards that attempt. An unavailable offer can stop
+at OfferRequested. A pass requires confirmed permanent ownership. A product
+requires a matching same-place receipt and confirmed profile save. Retries,
+restores and external grants do not start a funnel. Only the current attempt
+is matched, for up to 180 seconds. A reconnect or slow receipt can lose attribution
+without losing rewards. Roblox receipts do not carry the local checkout GUID.
+
+After authorized publication, inspect Analytics → Funnel → View Events in
+Creator Dashboard. Compare step 1 cohorts for the same sale status. Test two
+visits, cancellation, and a separate authorized purchase before interpreting
+conversion. See [Roblox funnel events](https://create.roblox.com/docs/production/analytics/funnel-events).
+
 ## Verification and deployment
 
-- Cloud readback: 4 passes, 8 products, correct prices, icons and OFF SALE state.
-- Engine readback: all eight product IDs belong to the target universe.
+- 14 December 2026 readback: 7 passes and 11 products match the IDs, base
+  prices and OFF SALE state. The three world eggs share a placeholder icon.
+- Engine readback: all 18 IDs resolved in Studio.
 - PC Play: pass ownership and player policy loaded; existing passes restored.
   Shop opened, scrolled through all offers, displayed Owned/Off Sale and closed.
-- Project gate: 132 Lune tests, formatting, Selene, Rojo build, require routes,
+- Project gate: 193 Lune tests, formatting, Selene, Rojo build, require routes,
   ProfileStore integrity and Luau types pass.
 - 71 isolated server checks cover all products, repeated receipts, failed
   profile saves, archive read/write failures, full pet storage and paid rebirth

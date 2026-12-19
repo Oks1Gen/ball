@@ -1,5 +1,6 @@
 --!strict
 local Data = require("./ProfileData")
+local PremiumOffers = require("./PremiumOffers")
 local Rewards = {}
 
 -- All entitlement mutations are synchronous. ProfileStore saves the bonus and
@@ -15,7 +16,7 @@ function Rewards.apply(data: any, key: string): boolean
 		data.passGrants.StarterPack = true
 		perks.StarterPack, perks.DoubleSkill = true, true
 		return changed
-	elseif key == "AutoThrow" or key == "DoubleSkill" or key == "DoubleWins" then
+	elseif key == "AutoThrow" or key == "DoubleSkill" or key == "DoubleWins" or PremiumOffers.isLanePass(key) then
 		local changed = perks[key] ~= true
 		perks[key] = true
 		return changed

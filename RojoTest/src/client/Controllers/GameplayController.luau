@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local Controller = {}
 function Controller:Init(_context: any) end
 function Controller:Start()
@@ -37,15 +38,10 @@ function Controller:Start()
 	local BallHolder = require(clientRoot.Controllers:WaitForChild("BallHolder"))
 	local WorldVisuals = require(clientRoot.Controllers:WaitForChild("WorldVisuals"))
 	local portalOutline = require(clientRoot.Controllers:WaitForChild("PortalOutline")).new()
+	local kickZoneAura = require(clientRoot.Controllers:WaitForChild("KickZoneAura")).new()
 	local EggDisplay = require(clientRoot.Controllers:WaitForChild("EggDisplay"))
 	task.spawn(function()
 		require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("VolcanicEggVisual")).start()
-	end)
-	task.spawn(function()
-		local art = require(clientRoot.Modules:WaitForChild("PetCardArt"))
-		local content: { any } = art.outlinedImageIds()
-		table.insert(content, ReplicatedStorage.Shared:WaitForChild("PetTemplates"))
-		game:GetService("ContentProvider"):PreloadAsync(content)
 	end)
 	local player = Players.LocalPlayer
 	local remotes = require(ReplicatedStorage.Shared:WaitForChild("Net")).client()
@@ -59,8 +55,7 @@ function Controller:Start()
 	local action = remote("Action")
 	local update = remote("Update")
 	local effect = remote("Effect")
-	local C = Color3.fromRGB
-	local yellow = C(255, 225, 66)
+	local yellow = P.Gold
 	local latest: any = nil
 	local currentPanel: string? = nil
 	local visitedPortal: BasePart? = nil
@@ -123,8 +118,21 @@ function Controller:Start()
 	local effectsFolder = Instance.new("Folder")
 	effectsFolder.Name = "SkippingClientEffects"
 	effectsFolder.Parent = workspace
+	local followerFolder = Instance.new("Folder")
+	followerFolder.Name = "PetFollowers"
+	followerFolder.Parent = effectsFolder
 	EggDisplay.mount(effectsFolder, function()
 		return latest == nil or latest.data.settings.effects ~= false
+	end, function()
+		return hatchBusy
+	end)
+	require(clientRoot.Controllers.OrbitalEggDisplay).mount(function()
+		return latest == nil or latest.data.settings.effects ~= false
+	end, function()
+		return hatchBusy
+	end)
+	local playWorkshopResult = require(clientRoot.Controllers.PetWorkshopShowpiece).mount(function()
+		return not hatchBusy and (latest == nil or latest.data.settings.effects ~= false)
 	end)
 
 	local hudRefs = HudBuilder.build({
@@ -141,6 +149,8 @@ function Controller:Start()
 	local hudMotion = HudMotion.mount(hud, canvas, scale)
 	local blurTween: Tween? = nil
 	local levelTween: Tween? = nil
+	local levelTarget: number? = nil
+	local levelReduced: boolean? = nil
 	local notifications: any = nil
 	local function syncPresentation()
 		local modal = currentPanel ~= nil
@@ -154,11 +164,15 @@ function Controller:Start()
 			modalPromptState = nil
 		end
 		local reduced = latest ~= nil and latest.data.settings.effects == false
+		local cinematics = flight ~= nil and flight.rare == true and not reduced
+		gui.Enabled = not cinematics
+		followerFolder.Parent = if cinematics then nil else effectsFolder
 		if notifications then
 			notifications.setReduced(reduced)
+			notifications.setHidden(cinematics)
 		end
 		if topbar then
-			topbar.setHidden(modal, latest and latest.data.settings.effects == false)
+			topbar.setHidden(modal or cinematics, reduced)
 		end
 		if modal and kickTiming and kickTiming.active() then
 			kickTiming.cancel()
@@ -191,6 +205,11 @@ function Controller:Start()
 	local layout =
 		{ mode = "landscape", portrait = false, width = 1280, height = 720, levelWidth = 592, levelHeight = 61 }
 	local pins = HudLayout.pins(HudLayout.landscape(), hud)
+	local catalogConnection = MarketplaceCatalog.changed:Connect(function(key)
+		if latest and hud:FindFirstChild(key, true) then
+			HudBuilder.updateCommerce(hudRefs, latest.data, layout.mode == "phoneLandscape")
+		end
+	end)
 	local measured = Vector2.zero
 	-- The probe reports the granted rectangle only after the engine runs its
 	-- first layout pass. The first real measurement therefore only sets the
@@ -256,7 +275,6 @@ function Controller:Start()
 			layout.portrait = portrait
 			closePanel()
 		end
-		layout.mode = if portrait then "portrait" else "landscape"
 		layout.width = area.size.X
 		layout.height = area.size.Y
 		local spec = if portrait then HudLayout.portrait(area.size.X, area.size.Y) else HudLayout.landscape()
@@ -264,6 +282,7 @@ function Controller:Start()
 		if not portrait and phone then
 			spec = HudLayout.phoneLandscape(math.min(area.size.X / 1280, area.size.Y / 720), area.size.X)
 		end
+		layout.mode = spec.mode
 		hudMotion.layout(phone)
 		HudLayout.apply(spec, { hud, canvas })
 		-- Scale the entire offer, including its artwork, price and hover motion.
@@ -336,12 +355,17 @@ function Controller:Start()
 				end
 			end
 		end
+		if latest then
+			HudBuilder.updateCommerce(hudRefs, latest.data, layout.mode == "phoneLandscape")
+		end
 		hudMotion.refresh()
 		panels.layout()
 	end
 
 	local function notice(message: string?, kind: string?, wins: number?, distance: number?)
-		if notifications then
+		if flight and flight.rare and (not latest or latest.data.settings.effects) then
+			table.insert(flight.notices, { message = message, kind = kind, wins = wins, distance = distance })
+		elseif notifications then
 			notifications.show(message, kind, wins, distance)
 		end
 	end
@@ -490,6 +514,9 @@ function Controller:Start()
 	})
 	local reveal = require(clientRoot.Controllers.UnlockReveal).mount({
 		player = player,
+		world = function()
+			return if latest then latest.data.world else 1
+		end,
 		reduced = function()
 			return latest ~= nil and latest.data.settings.effects == false
 		end,
@@ -507,25 +534,35 @@ function Controller:Start()
 		end,
 	})
 	local followers = PetFollowers.mount({
-		effectsFolder = effectsFolder,
+		effectsFolder = followerFolder,
 		effects = function()
 			return latest == nil or latest.data.settings.effects
 		end,
 	})
+	-- A premium template can arrive after the initial equipped snapshot.
+	local templateAdded = game.ReplicatedStorage.Shared.PetTemplates.ChildAdded:Connect(function(template)
+		if latest and template:GetAttribute("MeshReady") then
+			for _, pet in Snapshot.pets() do
+				if pet.id == template.Name then
+					followers.refresh(Snapshot.equipped(), Snapshot.pets())
+					break
+				end
+			end
+		end
+	end)
 	local balls = BallHolder.mount()
 	local trainingTrail = require(clientRoot:WaitForChild("TrainingTrail")).new()
 	local world = WorldVisuals.mount({
-		ownedBalls = function()
-			return latest and latest.data.stones
-		end,
-		rebirths = function()
-			return latest and latest.data.rebirths
+		progress = function()
+			return latest and latest.data
 		end,
 		effects = function()
 			return latest == nil or latest.data.settings.effects
 		end,
 	})
+	local laneAura = require(clientRoot.Modules:WaitForChild("LaneAura")).mount(world, effectsFolder)
 	local goalEffects = GoalImpactEffects.mount({
+		laneHit = laneAura.hit,
 		folder = effectsFolder,
 		enabled = function()
 			return latest == nil or latest.data.settings.effects ~= false
@@ -549,6 +586,14 @@ function Controller:Start()
 		send = send,
 		pop = function(paid: boolean)
 			effects.playSound("rbxasset://sounds/volume_slider.ogg", 0.26, if paid then 1.65 else 1.3)
+		end,
+	})
+	local kickScene = require(clientRoot.KickScene).mount(player, {
+		effects = function()
+			return not latest or latest.data.settings.effects ~= false
+		end,
+		shake = function()
+			return not latest or latest.data.settings.shake ~= false
 		end,
 	})
 	kickTiming = require(clientRoot.Controllers.KickTiming).mount({
@@ -577,10 +622,34 @@ function Controller:Start()
 		send = function(command: string, value: any?, extra: any?)
 			action:FireServer(command, value, extra)
 		end,
+		beginScene = function()
+			local worldIndex = latest and latest.data.world
+			kickScene.begin(
+				worldIndex and WorldRefs.world(worldIndex),
+				balls.held():GetPivot(),
+				worldIndex,
+				if latest then latest.data.stone else "Pebble"
+			)
+		end,
+		readyScene = kickScene.ready,
+		accuracyScene = kickScene.accuracy,
+		cancelScene = kickScene.cancel,
+		moving = function()
+			local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+			return humanoid ~= nil and humanoid.MoveDirection.Magnitude > 0.15
+		end,
 	})
 	local eggPlayerGui = player:WaitForChild("PlayerGui")
 	local eggNavShop: GuiObject? = nil
 	local eggRightOffer = hud:FindFirstChild("DoubleSkill", true)
+	local function buyEgg(key: string)
+		local entry = MarketplaceCatalog.get(key)
+		if entry and entry.error then
+			task.spawn(MarketplaceCatalog.load, key)
+		elseif MarketplaceCatalog.available(key) then
+			send("Product", key)
+		end
+	end
 	local eggPreview = require(clientRoot.Controllers.EggPreview).mount({
 		parent = eggPlayerGui,
 		hudBounds = function(): (Vector2, Vector2)
@@ -612,9 +681,7 @@ function Controller:Start()
 		hatch = function(id: string, count: number)
 			collectorUI:request("Hatch", id, count)
 		end,
-		buyAdmin = function()
-			send("Product", "AdminEgg")
-		end,
+		buyEgg = buyEgg,
 	})
 	local input = InputController.mount({
 		player = player,
@@ -636,13 +703,15 @@ function Controller:Start()
 			return selectedEgg().id
 		end,
 		eggName = function(id: string)
-			local egg = Config.find(Config.Eggs, id)
+			local isOrbital = latest and latest.data.world == 3
+			local egg = Config.find(if isOrbital then availableEggs() else Config.Eggs, id)
 			return egg and egg.name or ""
 		end,
 		hatch = function(id: string, count: number)
 			collectorUI:request("Hatch", id, count)
 		end,
 		previewEgg = eggPreview.egg,
+		buyEgg = buyEgg,
 	})
 
 	local tutorial = require(clientRoot.Controllers.Tutorial).mount({
@@ -663,20 +732,75 @@ function Controller:Start()
 		eggTutorialPoint = eggPreview.tutorialPoint,
 	})
 
+	local function showShotResult(info: any)
+		notifications.show(
+			"+" .. Config.format(info.wins) .. " WINS • " .. Config.format(info.distance) .. " m",
+			"Success",
+			info.wins,
+			info.distance,
+			info.personalBest
+		)
+	end
+
+	local function finishThrowPresentation(token: any)
+		flight = nil
+		hudRefs.distanceText.Text = ""
+		hudRefs.powerText.Visible = true
+		if token.rare then
+			syncPresentation()
+			for _, item in token.notices do
+				notice(item.message, item.kind, item.wins, item.distance)
+			end
+			if token.result then
+				showShotResult(token.result)
+			end
+		end
+	end
+
 	local function beginThrow(info: any)
-		KickAnimation.play(info.userId, info.startedAt or workspace:GetServerTimeNow(), info.perfectCount)
 		local me = info.userId == player.UserId
-		local token = {}
+		local viewedWorld = player:GetAttribute("DevPreviewWorld") or player:GetAttribute("SkippingWorld")
+		if
+			not me
+			and typeof(viewedWorld) == "number"
+			and typeof(info.world) == "number"
+			and info.world ~= viewedWorld
+		then
+			return
+		end
+		if me and flight and flight.saved and flight.saved.cancel then
+			local previous = flight
+			previous.saved.cancel()
+			finishThrowPresentation(previous)
+		end
+		local prep = if me then kickScene.take() else nil
+		local manual = (info.returnDuration or 0) > 0
+		local rare = info.superKickSlope ~= nil
+		KickAnimation.play(
+			info.userId,
+			info.startedAt or workspace:GetServerTimeNow(),
+			info.perfectCount,
+			if manual then info.windup else nil,
+			if prep then prep.phase else 0,
+			rare
+		)
+		local token: any = { rare = rare, startedAt = info.startedAt, notices = {} }
 		if me then
 			kickTiming.accepted(info.timingMultiplier or 1)
 			closePanel()
 			flight = token
+			balls.showHeld(false)
 			hudRefs.powerText.Visible = false
 			collectorUI:setHidden(true)
+			if rare then
+				syncPresentation()
+			end
 		end
 		local saved = FlightVisuals.start(info, {
 			me = me,
 			player = player,
+			preparation = prep,
+			air = kickScene.air,
 			active = function()
 				return flight == token
 			end,
@@ -688,28 +812,40 @@ function Controller:Start()
 			end,
 			ripple = effects.ripple,
 			bounce = effects.bounce,
+			trailLaunch = effects.trailLaunch,
+			cinematicSound = effects.playCinematicSound,
+			duckMusic = effects.duckMusic,
 			zone = effects.zoneTransition,
 			distance = function(value: string)
 				hudRefs.distanceText.Text = value
 			end,
-			kick = function(feedback: any)
+			kick = function(feedback: any, themed: boolean?)
 				followers.kick()
-				effects.playSound("rbxasset://sounds/action_jump.mp3", feedback.kickVolume, feedback.kickPlayback)
+				if not themed and (info.perfectCount or 0) > 0 and (not latest or latest.data.settings.effects) then
+					effects.playSound("rbxasset://sounds/impact_explosion_03.mp3", 0.24, 0.72)
+				end
+				if not themed then
+					effects.playSound("rbxasset://sounds/action_jump.mp3", feedback.kickVolume, feedback.kickPlayback)
+				end
 			end,
 			finish = function()
-				flight = nil
-				hudRefs.distanceText.Text = ""
-				hudRefs.powerText.Visible = true
+				finishThrowPresentation(token)
+			end,
+			receive = function(frame: CFrame)
+				if latest and not latest.training and BallHolder.grip(player.Character) then
+					balls.held():PivotTo(frame)
+					balls.showHeld(true)
+				end
 			end,
 		})
 		token.saved = saved
 	end
 
-	local function hatchAnimation(pets: any)
+	local function hatchAnimation(pets: any, repeatHatch: boolean?)
 		if hatchBusy then
 			-- Open again on the hatch screen: the new pets replace the shown ones.
 			if currentPanel == "Hatch" then
-				collectorUI:hatch(pets)
+				collectorUI:hatch(pets, repeatHatch)
 			end
 			return
 		end
@@ -718,48 +854,63 @@ function Controller:Start()
 		currentPanel = "Hatch"
 		syncPresentation()
 		collectorUI:setHidden(false)
-		collectorUI:hatch(pets)
+		collectorUI:hatch(pets, repeatHatch)
 	end
 
-	effect.OnClientEvent:Connect(function(kind: string, info: any)
-		if kind == "PurchasePrompt" and type(info) == "string" then
-			task.spawn(MarketplaceCatalog.prompt, info, latest and latest.data, function(message: string)
+	effect.OnClientEvent:Connect(function(kind: string, info: any, repeatHatch: boolean?)
+		if kind == "PurchasePrompt" and type(info) == "table" then
+			task.spawn(MarketplaceCatalog.prompt, info.key, latest and latest.data, function(message: string)
 				notice(message)
+			end, function(opened: boolean)
+				send("CheckoutPrompt", info.token, opened)
 			end)
 		elseif kind == "KickReady" then
 			kickTiming.ready(info)
 		elseif kind == "KickAccuracyReady" then
 			kickTiming.accuracyReady(info)
 		elseif kind == "KickCancelled" then
-			kickTiming.cancel()
+			kickTiming.rejected(info)
 		elseif kind == "Throw" then
 			beginThrow(info)
 		elseif kind == "ShotBounce" then
-			effects.floatingGain(info.gain)
+			if not (flight and flight.rare and (not latest or latest.data.settings.effects)) then
+				effects.floatingGain(info.gain)
+			end
+		elseif kind == "ReefGoalArrival" then
+			if flight and flight.startedAt == info.startedAt and flight.saved and flight.saved.reefGoalResult then
+				flight.saved.reefGoalResult(info.position)
+			end
 		elseif kind == "Train" then
 			effects.floatingGain(info.gain, info.boostMultiplier)
-			balls.setPractice(latest and latest.data.stone or "Pebble")
+			balls.setPractice(latest and latest.data.stone or "Pebble", latest and latest.data.world)
 		elseif kind == "TrainingBoost" then
 			trainingBoost.confirmed(info)
 		elseif kind == "Result" then
-			notice(
-				"+" .. Config.format(info.wins) .. " WINS • " .. Config.format(info.distance) .. " m",
-				"Success",
-				info.wins,
-				info.distance
-			)
+			if info.superKickStartedAt and flight and flight.startedAt == info.superKickStartedAt then
+				flight.result = info
+			else
+				showShotResult(info)
+			end
 		elseif kind == "Hatch" then
-			task.spawn(hatchAnimation, info)
+			task.spawn(hatchAnimation, info, repeatHatch)
 		elseif kind == "Egg" then
 			openEgg(info)
 		elseif kind == "AdminEgg" then
-			local modal = panels.shell("Volcanic Inferno Egg", "Egg", 620, 385)
-			Kit.icon(modal, "Pets", 210, 65, 200, 195, Config.AdminPet.color)
-			Kit.text(modal, "PetName", "Glitched Dragon • MYTHIC", 20, 30, 580, 37, 27, Config.AdminPet.color)
-			Kit.text(modal, "Boost", "×25 Skill", 180, 252, 260, 41, 29, yellow)
-			Kit.button(modal, "BuyAdmin", "Hatch • 175 Robux", 143, 312, 334, 49, C(94, 238, 22), 27, function()
-				send("Product", "AdminEgg")
+			local modal = panels.shell("Premium Egg", "Egg", 620, 385)
+			for i, pet in Config.PremiumEggPets do
+				local x = 20 + (i - 1) * 290
+				Kit.petIcon(modal, pet, x + 50, 48, 180, 174)
+				Kit.text(modal, "PetName" .. i, pet.name, x, 225, 280, 36, 25, pet.color)
+				Kit.text(modal, "Boost" .. i, "×" .. pet.boost .. " Skill", x, 260, 280, 27, 22, yellow)
+			end
+			local label = MarketplaceCatalog.label("AdminEgg")
+			Kit.button(modal, "BuyAdmin", "Get Both • " .. label, 143, 312, 334, 49, P.Lime, 27, function()
+				if MarketplaceCatalog.available("AdminEgg") then
+					send("Product", "AdminEgg")
+				end
 			end)
+		elseif kind == "OpenWorkshop" then
+			panels.open("PetCraft", info)
 		elseif kind == "Open" then
 			openPanel(info)
 		elseif kind == "BallUnlocked" and type(info) == "string" then
@@ -767,10 +918,17 @@ function Controller:Start()
 		elseif kind == "PetCraftRejected" then
 			require(clientRoot.Controllers.PetWorkshop).reject()
 		elseif kind == "PetCraftResult" then
+			playWorkshopResult(info)
 			require(clientRoot.Controllers.PetWorkshop).present(info)
 			if currentPanel ~= "PetCraft" then
 				openPanel("PetCraft")
 			end
+		elseif kind == "PetLevelUp" then
+			followers.levelUp(info)
+			notice(
+				"LEVEL UP!  " .. (if #info == 1 then info[1].name .. "  Lv " .. info[1].level else #info .. " pets"),
+				"Success"
+			)
 		elseif kind == "ProgressionReward" then
 			notice(info.message, if info.success then "Success" else "Error")
 		elseif kind == "Rebirth" then
@@ -785,22 +943,25 @@ function Controller:Start()
 		elseif kind == "AdminResetView" or kind == "ShotCancelled" then
 			kickTiming.cancel()
 			if flight then
+				local previous = flight
 				local saved = flight.saved
 				if saved and saved.cancel then
 					saved.cancel()
+				else
+					FlightVisuals.releaseCamera(player, saved, saved and saved.fov or 70)
 				end
-				flight = nil
-				-- The camera goes back to the character, the stale frame of the
-				-- cancelled shot is dropped.
-				FlightVisuals.releaseCamera(player, saved, saved and saved.fov or 70)
-				hudRefs.distanceText.Text = ""
-				hudRefs.powerText.Visible = true
+				finishThrowPresentation(previous)
 			end
 		elseif kind == "World" then
 			if currentPanel == "Worlds" then
 				closePanel()
 			end
-			notice(info == 2 and "WORLD 2 • ×3 SKILL & WINS" or "Welcome back to World 1")
+			notice(
+				if info == 3
+					then "ORBITAL STATION"
+					elseif info == 2 then "WORLD 2 • ×3 SKILL & WINS"
+					else "Welcome back to World 1"
+			)
 		end
 	end)
 
@@ -816,7 +977,7 @@ function Controller:Start()
 		collectorUI:setHidden(flight ~= nil)
 		reveal.update(info)
 		local d = info.data
-		HudBuilder.updateCommerce(hudRefs, d)
+		HudBuilder.updateCommerce(hudRefs, d, layout.mode == "phoneLandscape")
 		gui:SetAttribute("ReducedMotion", d.settings.effects == false)
 		upgradeNotices.update(info)
 		hudRefs.skillText.Text = Config.format(d.skill) .. " SKILL"
@@ -825,22 +986,26 @@ function Controller:Start()
 		hudRefs.levelUpText.Text = "Level Up! [x" .. tostring(gainedLevels) .. "]"
 		hudRefs.levelUpText.Visible = info.training ~= nil and gainedLevels > 0
 		hudRefs.levelText.Text = "Level " .. info.level
-		hudRefs.maxText.Text = info.level == Config.MaxLevel and "MAX LEVEL"
+		hudRefs.maxText.Text = info.rebirthReady and "MAX LEVEL"
 			or Config.format(d.skill - info.levelStart) .. " / " .. Config.format(info.nextLevel - info.levelStart)
-		local progress = info.level == Config.MaxLevel and 1
+		local progress = info.rebirthReady and 1
 			or math.clamp((d.skill - info.levelStart) / math.max(1, info.nextLevel - info.levelStart), 0, 1)
-		if levelTween then
-			levelTween:Cancel()
-			levelTween = nil
-		end
-		if d.settings.effects == false then
-			hudRefs.levelFill.Size = UDim2.fromScale(progress, 1)
-		else
-			local tween = TweenService:Create(hudRefs.levelFill, TweenInfo.new(0.3), {
-				Size = UDim2.fromScale(progress, 1),
-			})
-			levelTween = tween
-			tween:Play()
+		local reduced = d.settings.effects == false
+		if progress ~= levelTarget or reduced ~= levelReduced then
+			levelTarget, levelReduced = progress, reduced
+			if levelTween then
+				levelTween:Cancel()
+				levelTween = nil
+			end
+			if reduced then
+				hudRefs.levelFill.Size = UDim2.fromScale(progress, 1)
+			else
+				local tween = TweenService:Create(hudRefs.levelFill, TweenInfo.new(0.3), {
+					Size = UDim2.fromScale(progress, 1),
+				})
+				levelTween = tween
+				tween:Play()
+			end
 		end
 		hudRefs.rebirthText.Text = tostring(d.rebirths)
 		hudRefs.winsText.Text = Config.format(d.wins)
@@ -848,8 +1013,14 @@ function Controller:Start()
 		hudRefs.powerText.Text = "HIT: "
 			.. Config.format(info.shotDistance or Config.shotDistance(d.skill, 1, d.world))
 			.. " m"
+			.. (if info.courseProgress then "  •  COURSE " .. math.floor(info.courseProgress * 100) .. "%" else "")
 		hudRefs.powerText.Visible = not flight
-		hudRefs.bestText.Text = d.best > 0 and "BEST: " .. Config.format(d.best) .. " m" or ""
+		local manualBest = Config.Balance.manualBest(d)
+		local nextShopDistance = Config.Balance.nextShopDistance(manualBest)
+		hudRefs.bestText.Text = "MANUAL BEST "
+			.. Config.format(manualBest)
+			.. " m"
+			.. (if nextShopDistance then "  •  SHOP " .. Config.format(nextShopDistance) .. " m" else "")
 		hudRefs.rebirthPercent.Text = math.floor((info.rebirthProgress or 0) * 100) .. "%"
 		hudRefs.throwButton.Visible = info.canThrow and not flight and not info.training
 		local throwShadow = HudLayout.findNode(hud, "ThrowShadow")
@@ -866,9 +1037,9 @@ function Controller:Start()
 		if not info.training then
 			balls.setPractice(nil)
 		else
-			balls.setPractice(d.stone)
+			balls.setPractice(d.stone, d.world)
 		end
-		balls.setStone(d.stone)
+		balls.setStone(d.stone, d.world)
 		eggPreview.refresh()
 		panels.refresh()
 		followers.refresh(Snapshot.equipped(), Snapshot.pets())
@@ -893,8 +1064,12 @@ function Controller:Start()
 	local appliedSoundVolume = -1
 	local appliedMusicVolume = -1
 	local welcomeShown = false
+	local entryCharacter: Model? = nil
+	local entryArena: Instance? = nil
+	local wasInside = true
 
-	RunService.RenderStepped:Connect(function(dt: number)
+	local followersHidden = false
+	local gameplayFrame = RunService.RenderStepped:Connect(function(dt: number)
 		local now = os.clock()
 		upgradeNotices.frame(dt)
 		notifications.frame(dt)
@@ -921,13 +1096,16 @@ function Controller:Start()
 			applyLayout()
 		end
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		world.frame()
+		local ballShopFocused = world.frame()
 		local worldIndex = player:GetAttribute("SkippingWorld")
 		local preview = player:GetAttribute("DevPreviewWorld")
-		local arena = WorldRefs.world(if preview == 2 or (preview == nil and worldIndex == 2) then 2 else 1)
+		local arena = WorldRefs.world(preview or worldIndex or 1)
+		local visualsEnabled = not latest or latest.data.settings.effects ~= false
+		local kickZoneFloor = if arena and arena.Name == "World1" then WorldRefs.kickZoneFloor(arena) else nil
+		kickZoneAura.frame(kickZoneFloor, root and root.Position, visualsEnabled, now)
 		local zone = WorldRefs.portalZone(arena)
 		local closeToPortal = root and zone and (root.Position - zone.Position).Magnitude < 70
-		portalOutline(if closeToPortal then zone else nil, not latest or latest.data.settings.effects ~= false)
+		portalOutline(if closeToPortal then zone else nil, visualsEnabled)
 		local inside = root and zone and WorldRefs.insidePortal(zone, root.Position)
 		if
 			not inside
@@ -946,15 +1124,23 @@ function Controller:Start()
 			panels.open("Worlds")
 		end
 		eggPreview.frame()
-		-- The last-kick caption occupies the same space as the egg's Buy Egg label.
-		hudRefs.powerText.Visible = flight == nil and eggPreview.egg() == nil
-		local hand = player.Character
-			and (player.Character:FindFirstChild("RightHand") or player.Character:FindFirstChild("Right Arm"))
-		if hand and latest then
-			balls.held():PivotTo(hand.CFrame * CFrame.new(0, -0.4, -0.2))
+		-- The hit estimate shares the top-center space with nearby purchase details.
+		hudRefs.powerText.Visible = flight == nil and not ballShopFocused and eggPreview.egg() == nil
+		local grip = BallHolder.grip(player.Character)
+		local placed = kickScene.frame(dt)
+		if placed then
+			balls.held():PivotTo(placed)
+		elseif grip and latest and not flight then
+			balls.held():PivotTo(grip)
 		end
-		balls.showHeld(hand ~= nil and latest ~= nil and not flight and not latest.training)
-		followers.update(root, now)
+		balls.showHeld(grip ~= nil and latest ~= nil and not flight and not latest.training)
+		-- Avoid animating the entire lobby formation while the camera is downfield.
+		local away = flight and root and (workspace.CurrentCamera.CFrame.Position - root.Position).Magnitude > 95
+		if not away or not followersHidden then
+			followers.update(if away then nil else root, now)
+		end
+		followersHidden = away == true
+		local laneBall: Vector3? = nil
 		local practice = balls.practice()
 		if practice and latest and latest.training and root then
 			local lane = world.lane(latest.data.world, latest.training)
@@ -965,10 +1151,14 @@ function Controller:Start()
 				local seed = player.Character:GetAttribute("TrainingSeed")
 					or latest.trainingSeed
 					or math.floor(started * 1000) % 2147483647
-				trainingShot = TrainingShot.update(trainingShot, lane, root.Position, seed, elapsed, started)
+				trainingShot =
+					TrainingShot.update(trainingShot, lane, root.Position, seed, elapsed, started, latest.data.world)
 				local shot = trainingShot.shot
 				if shot then
 					local position = TrainingMotion.position(shot.start, shot.finish, phase, latest.training)
+					if phase >= Config.KickContact and phase < Config.KickContact + TrainingMotion.FlightTime then
+						laneBall = position
+					end
 					local boosted = trainingBoost.frame(trainingShot, elapsed, position)
 					goalEffects.training(
 						lane,
@@ -978,7 +1168,8 @@ function Controller:Start()
 						latest.training,
 						started,
 						shot.seed,
-						boosted
+						boosted,
+						latest.data.world
 					)
 					local distance = (position - shot.start).Magnitude
 					local facing = shot.finish - shot.start
@@ -1005,19 +1196,46 @@ function Controller:Start()
 			trainingTrail.clear()
 			goalEffects.clearTraining()
 		end
+		laneAura.update(now, latest and latest.data, latest and latest.training, laneBall)
 		if latest then
 			-- Geometry is local and immediate; cooldown/readiness still comes from the server.
 			local character = player.Character
-			local characterRoot = character and character:FindFirstChild("HumanoidRootPart")
+			local characterRoot = character and character.PrimaryPart
 			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-			latest.canThrow = latest.throwReady == true
-				and preview == nil
+			local available = preview == nil
 				and player:GetAttribute("AdminFlight") ~= true
 				and characterRoot ~= nil
 				and characterRoot:IsA("BasePart")
 				and humanoid ~= nil
 				and humanoid.Health > 0
+			local insideKickZone = available
+				and arena ~= nil
+				and characterRoot ~= nil
 				and Config.inKickZone(arena, characterRoot.Position)
+			latest.canThrow = latest.throwReady == true and insideKickZone
+			local entryReady = available
+				and arena ~= nil
+				and character ~= nil
+				and character:GetAttribute("SpawnReady") == true
+				and player:GetAttribute("MapIntroActive") ~= true
+			if not entryReady then
+				entryCharacter, entryArena = nil, nil
+			elseif character ~= entryCharacter or arena ~= entryArena then
+				entryCharacter, entryArena = character, arena
+				wasInside = insideKickZone
+			elseif not insideKickZone then
+				wasInside = false
+			elseif humanoid and humanoid.FloorMaterial ~= Enum.Material.Air then
+				if not wasInside then
+					if characterRoot then
+						kickZoneAura.enter(characterRoot.Position, now)
+					end
+					if not flight and not latest.auto then
+						kickTiming.enter(true)
+					end
+				end
+				wasInside = true
+			end
 			local timingActive = kickTiming.active()
 			hudRefs.throwButton.Visible = latest.canThrow and not flight and not latest.training and not timingActive
 			local throwShadow = HudLayout.findNode(hud, "ThrowShadow")
@@ -1042,16 +1260,22 @@ function Controller:Start()
 		kickTiming.cancel()
 		trainingBoost.clear()
 		if flight then
-			local saved = flight.saved
-			flight = nil
-			-- The character respawned during the shot: the camera follows the
-			-- new one instead of staying at the ball.
-			FlightVisuals.releaseCamera(player, saved, saved and saved.fov or 70)
-			hudRefs.distanceText.Text = ""
+			local previous = flight
+			local saved = previous.saved
+			if saved and saved.cancel then
+				saved.cancel()
+			else
+				FlightVisuals.releaseCamera(player, saved, saved and saved.fov or 70)
+			end
+			finishThrowPresentation(previous)
 		end
 	end)
 
 	clientRoot.Destroying:Connect(function()
+		gameplayFrame:Disconnect()
+		if flight and flight.saved and flight.saved.cancel then
+			flight.saved.cancel()
+		end
 		if modalPromptState ~= nil then
 			ProximityPrompts.Enabled = modalPromptState
 			modalPromptState = nil
@@ -1059,17 +1283,23 @@ function Controller:Start()
 		upgradeNotices.destroy()
 		tutorial.destroy()
 		kickTiming.destroy()
+		kickScene.destroy()
 		viewportConnection:Disconnect()
+		catalogConnection:Disconnect()
 		input.destroy()
 		levelUp.destroy()
+		laneAura.destroy()
 		goalEffects.destroy()
 		trainingBoost.destroy()
+		templateAdded:Disconnect()
 		followers.destroy()
+		followerFolder:Destroy()
 		notifications.destroy()
 		effects.destroy()
 		balls.destroy()
 		world.destroy()
 		portalOutline(nil, false)
+		kickZoneAura.destroy()
 		if adminUI then
 			adminUI.destroy()
 		end

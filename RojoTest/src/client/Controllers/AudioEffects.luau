@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- Client sound and short lived world effects.
 -- The music and the effect bus live here so the render loop only writes a
 -- volume when the setting actually changed.
@@ -12,10 +13,10 @@ local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local Kit = require(script.Parent.HudKit)
 local ZoneSound = require(game.ReplicatedStorage.Shared.ZoneTransitionSound)
 local LevelSound = require(game.ReplicatedStorage.Shared.LevelUpSound)
+local SuperKickSound = require(script.Parent.Parent.SuperKickSound)
 
 local Effects = {}
-local C = Color3.fromRGB
-local yellow = C(255, 225, 66)
+local yellow = P.Gold
 local IMPACT_SOUNDS = {
 	None = { asset = "action_jump_land.mp3", speed = 1.1, volume = 0.13 },
 	White = { asset = "action_jump.mp3", speed = 0.8, volume = 0.12 },
@@ -40,7 +41,10 @@ export type Context = {
 
 export type Handle = {
 	playSound: (string, number?, number?) -> (),
-	bounce: (Vector3, string, number, number) -> (),
+	playCinematicSound: (string, number, number) -> Sound?,
+	duckMusic: (number) -> (),
+	bounce: (Vector3, string, number, number, BasePart?) -> (),
+	trailLaunch: (BasePart, boolean) -> (),
 	ripple: (Vector3, Color3?, number?) -> (),
 	floatingGain: (number, number?) -> (),
 	zoneTransition: (any) -> (),
@@ -52,6 +56,7 @@ function Effects.mount(context: Context): Handle
 	local canvas = context.canvas
 	local alive = true
 	local lastImpact = -math.huge
+	local activeImpacts = 0
 	local impactAudio = Instance.new("Folder")
 	impactAudio.Name = "TrailImpactAudio"
 	impactAudio.Parent = context.effectsFolder
@@ -64,16 +69,17 @@ function Effects.mount(context: Context): Handle
 	local music = Instance.new("Sound")
 	music.Name = "PlayfulTropicalHouse"
 	music.SoundId = Config.Music
-	music.Volume = 0.12
+	local musicLevel = 0.12
+	music.Volume = musicLevel
 	music.Looped = true
 	music.SoundGroup = musicGroup
 	music.Parent = SoundService
 	music:Play()
 
-	local function playSound(id: string, volume: number?, speed: number?)
+	local function startSound(id: string, volume: number?, speed: number?): Sound?
 		local snapshot = context.snapshot()
 		if snapshot and snapshot.data.settings.sound == 0 then
-			return
+			return nil
 		end
 		local sound = Instance.new("Sound")
 		sound.SoundId = id
@@ -83,6 +89,10 @@ function Effects.mount(context: Context): Handle
 		sound.Parent = SoundService
 		sound:Play()
 		Debris:AddItem(sound, 3)
+		return sound
+	end
+	local function playSound(id: string, volume: number?, speed: number?)
+		startSound(id, volume, speed)
 	end
 
 	-- Warm notification audio without delaying the HUD or creating overlapping sounds.
@@ -111,6 +121,13 @@ function Effects.mount(context: Context): Handle
 		sound.Parent = notificationAudio
 		table.insert(preload, sound)
 	end
+	for _, id in SuperKickSound.Assets do
+		local sound = Instance.new("Sound")
+		sound.Name = "SuperKickPreload"
+		sound.SoundId, sound.Volume, sound.Parent = id, 0, notificationAudio
+		table.insert(preload, sound)
+	end
+	table.insert(preload, SuperKickSound.prepare(notificationAudio, effectsGroup, musicGroup))
 	task.spawn(function()
 		local ok, reason = pcall(function()
 			game:GetService("ContentProvider"):PreloadAsync(preload)
@@ -120,7 +137,33 @@ function Effects.mount(context: Context): Handle
 		end
 	end)
 
-	local function bounce(position: Vector3, trailId: string, contact: number, intensity: number)
+	local function setupSpatial(sound: Sound)
+		sound.SoundGroup = effectsGroup
+		sound.RollOffMinDistance, sound.RollOffMaxDistance = 8, 85
+		sound.RollOffMode = Enum.RollOffMode.InverseTapered
+	end
+
+	local function trailLaunch(ball: BasePart, super: boolean)
+		local camera = workspace.CurrentCamera
+		if
+			not alive
+			or effectsGroup.Volume <= 0
+			or (camera and (camera.CFrame.Position - ball.Position).Magnitude > 85)
+		then
+			return
+		end
+		local sound = Instance.new("Sound")
+		sound.Name = "TrailLaunchWhoosh"
+		sound.SoundId = ZoneSound.id
+		sound.Volume = if super then 0.28 else 0.16
+		sound.PlaybackSpeed = if super then 1.30 else 1.0
+		setupSpatial(sound)
+		sound.Parent = ball
+		sound:Play()
+		Debris:AddItem(sound, 1.2)
+	end
+
+	local function bounce(position: Vector3, trailId: string, contact: number, intensity: number, ball: BasePart?)
 		local snapshot = context.snapshot()
 		local camera = workspace.CurrentCamera
 		if
@@ -128,22 +171,34 @@ function Effects.mount(context: Context): Handle
 			or (snapshot and snapshot.data.settings.sound == 0)
 			or (camera and (camera.CFrame.Position - position).Magnitude > 100)
 			or os.clock() - lastImpact < 0.045
-			or #impactAudio:GetChildren() >= 8
+			or activeImpacts >= 8
 		then
 			return
 		end
 		lastImpact = os.clock()
 		local profile = IMPACT_SOUNDS[trailId] or IMPACT_SOUNDS.None
 		local strength = math.clamp((1 - (contact - 1) / 8) * (0.75 + intensity * 0.4), 0.25, 1.2)
-		local source = Instance.new("Part")
+		local source: Instance
+		if ball and ball.Parent then
+			local attachment = Instance.new("Attachment")
+			attachment.Parent = ball
+			source = attachment
+		else
+			local part = Instance.new("Part")
+			part.Anchored = true
+			part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
+			part.Transparency = 1
+			part.Size = Vector3.one * 0.1
+			part.Position = position
+			part.Parent = impactAudio
+			source = part
+		end
 		source.Name = "TrailImpactSound"
 		source:SetAttribute("TrailStyle", trailId)
-		source.Anchored = true
-		source.CanCollide, source.CanTouch, source.CanQuery = false, false, false
-		source.Transparency = 1
-		source.Size = Vector3.one * 0.1
-		source.Position = position
-		source.Parent = impactAudio
+		activeImpacts += 1
+		source.Destroying:Once(function()
+			activeImpacts -= 1
+		end)
 		Debris:AddItem(source, 1.1)
 		local function note(speed: number)
 			if not alive or not source.Parent then
@@ -154,9 +209,7 @@ function Effects.mount(context: Context): Handle
 			sound.SoundId = "rbxasset://sounds/" .. profile.asset
 			sound.Volume = profile.volume * strength * 2
 			sound.PlaybackSpeed = speed
-			sound.SoundGroup = effectsGroup
-			sound.RollOffMinDistance, sound.RollOffMaxDistance = 8, 85
-			sound.RollOffMode = Enum.RollOffMode.InverseTapered
+			setupSpatial(sound)
 			sound.Parent = source
 			if trailId == "Red" or trailId == "White" or trailId == "Earthquake" or trailId == "Electric" then
 				local heavy = trailId == "Red" or trailId == "Earthquake"
@@ -204,7 +257,7 @@ function Effects.mount(context: Context): Handle
 			return
 		end
 		splashScale = splashScale or 1
-		local p = makePart("Splash", Vector3.new(0.1, 1, 1), color or C(220, 255, 255))
+		local p = makePart("Splash", Vector3.new(0.1, 1, 1), color or P.Ice)
 		p.Shape = Enum.PartType.Cylinder
 		p.CFrame = CFrame.new(pos) * CFrame.Angles(0, 0, math.pi / 2)
 		p.Transparency = 0.4
@@ -258,17 +311,8 @@ function Effects.mount(context: Context): Handle
 		local content = Kit.frame(group, "Content", 32, 32, width, 78)
 		content.BackgroundTransparency = 1
 		Kit.icon(content, "Skill", 0, 3, 72, 72)
-		local label = Kit.text(
-			content,
-			"Amount",
-			caption,
-			66,
-			0,
-			textWidth,
-			78,
-			54,
-			if boosted then Color3.fromRGB(213, 166, 255) else yellow
-		)
+		local label =
+			Kit.text(content, "Amount", caption, 66, 0, textWidth, 78, 54, if boosted then P.Lilac else yellow)
 		label.TextXAlignment = Enum.TextXAlignment.Left
 		local scale = Instance.new("UIScale")
 		scale.Parent = group
@@ -361,7 +405,7 @@ function Effects.mount(context: Context): Handle
 		label.TextSize = 28
 		label.TextScaled = false
 		label.TextColor3 = yellow
-		label.TextStrokeColor3 = C(20, 24, 40)
+		label.TextStrokeColor3 = P.Midnight
 		label.TextStrokeTransparency = 0
 		label.Text = crossing.name .. "  ·  ×" .. string.format("%.1f", crossing.multiplier) .. " WINS"
 		label.ZIndex = 30
@@ -379,7 +423,12 @@ function Effects.mount(context: Context): Handle
 
 	return {
 		playSound = playSound,
+		playCinematicSound = startSound,
+		duckMusic = function(factor)
+			music.Volume = musicLevel * factor
+		end,
 		bounce = bounce,
+		trailLaunch = trailLaunch,
 		ripple = ripple,
 		floatingGain = floatingGain,
 		zoneTransition = zoneTransition,

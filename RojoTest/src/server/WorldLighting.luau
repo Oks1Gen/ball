@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local Preset = {}
 local C = Color3.fromRGB
 
@@ -39,8 +40,8 @@ function Preset.apply()
 			effect.Enabled = false
 		end
 	end
-	lighting.Ambient, lighting.OutdoorAmbient = C(83, 95, 115), C(135, 148, 165)
-	lighting.Brightness, lighting.ExposureCompensation = 2, -0.18
+	lighting.Ambient, lighting.OutdoorAmbient = P.Track:Lerp(P.Glass, 0.39), P.Steel:Lerp(P.Stone, 0.35)
+	lighting.Brightness, lighting.ExposureCompensation = 2, -0.09
 	lighting.ClockTime, lighting.ShadowSoftness = 14.1, 0.45
 	lighting.GlobalShadows = true
 	lighting.EnvironmentDiffuseScale, lighting.EnvironmentSpecularScale = 0.55, 0.25
@@ -48,8 +49,8 @@ function Preset.apply()
 		lighting:FindFirstChild("BalancedDaylightGrade") or Instance.new("ColorCorrectionEffect")
 	) :: ColorCorrectionEffect
 	grade.Name, grade.Parent = "BalancedDaylightGrade", lighting
-	grade.Enabled, grade.Brightness, grade.Contrast, grade.Saturation = true, 0, 0.055, 0.035
-	grade.TintColor = C(255, 253, 249)
+	grade.Enabled, grade.Brightness, grade.Contrast, grade.Saturation = true, 0, 0.065, 0.13
+	grade.TintColor = Color3.new(1, 1, 1)
 	local bloom = (lighting:FindFirstChild("BalancedDaylightBloom") or Instance.new("BloomEffect")) :: BloomEffect
 	bloom.Name, bloom.Parent = "BalancedDaylightBloom", lighting
 	bloom.Enabled, bloom.Intensity, bloom.Size, bloom.Threshold = true, 0.07, 16, 1.9

@@ -2,7 +2,18 @@
 local Catalog = require("../src/shared/CommerceCatalog")
 local PassRewards = require("../src/shared/Core/PassRewards")
 local Data = require("../src/shared/Core/ProfileData")
+local PremiumOffers = require("../src/shared/Core/PremiumOffers")
 return {
+	["Skill pack labels and grants match the existing product IDs"] = function()
+		local function check(key, id, amount, title)
+			local product = Catalog[key]
+			assert(product.kind == "DeveloperProduct" and product.id == id, key)
+			assert(product.skill == amount and product.name == title, key)
+		end
+		check("Skill10M", 3728591695, 500_000, "+500K Skill")
+		check("Skill100M", 3728591727, 1_000_000, "+1M Skill")
+		check("Skill1B", 3728591755, 2_000_000, "+2M Skill")
+	end,
 	["Dev reset clears paid benefits spending charges and reserved pets but preserves fulfillment records"] = function()
 		local data = Data.fresh()
 		PassRewards.apply(data, "StarterPack")
@@ -32,12 +43,12 @@ return {
 		PassRewards.apply(reset, "StarterPack")
 		assert(reset.wins == 0 and reset.passGrants.StarterPack)
 	end,
-	["Roblox catalog has unique configured IDs and grants for every repeatable product"] = function()
+	["Roblox catalog has unique positive IDs and base prices"] = function()
 		local ids, passes, products = {}, 0, 0
 		for key, item in Catalog do
-			assert(item.id > 0 and item.id % 1 == 0 and not ids[item.id], key)
+			assert(item.id % 1 == 0 and item.id > 0 and not ids[item.id], key)
 			ids[item.id] = true
-			assert(item.price > 0 and item.price % 1 == 0, key)
+			assert(item.price % 1 == 0 and item.price > 0, key)
 			if item.kind == "GamePass" then
 				passes += 1
 				local data = Data.fresh()
@@ -45,12 +56,19 @@ return {
 				assert(PassRewards.owned(data, key, item.kind), key)
 			elseif item.kind == "DeveloperProduct" then
 				products += 1
-				assert(item.skill or item.trainingBoost or key == "SkipRebirth" or key == "AdminEgg", key)
+				assert(
+					item.skill
+						or item.trainingBoost
+						or key == "SkipRebirth"
+						or key == "AdminEgg"
+						or PremiumOffers.Eggs[key],
+					key
+				)
 			else
 				error("Unknown kind: " .. item.kind)
 			end
 		end
-		assert(passes == 4 and products == 8)
+		assert(passes == 7 and products == 11)
 	end,
 	["Starter Pack restores permanent Skill and grants its Wins exactly once across reload"] = function()
 		local data = Data.fresh()

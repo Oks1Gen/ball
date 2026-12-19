@@ -3,9 +3,11 @@ local HttpService = game:GetService("HttpService")
 local Refs = require(game.ReplicatedStorage.Shared.WorldRefs)
 local Swim = require(game.ReplicatedStorage.Shared.Core.OceanSwimming)
 local Ambient = require(game.ReplicatedStorage.Shared.Core.OceanAtmosphere)
+local Bioluminescence = require(script.Parent.OceanBioluminescence)
 type Pose = { bone: Bone, axis: Vector3, slide: Vector3, amplitude: number, frequency: number, phase: number }
 type Member = {
 	model: Model,
+	kind: string?,
 	index: number,
 	seed: number,
 	offset: Vector3,
@@ -14,7 +16,10 @@ type Member = {
 	radius: number,
 	cf: CFrame,
 	scale: number,
-	glow: Part?,
+	light: PointLight?,
+	glow: ParticleEmitter?,
+	lureBone: Bone?,
+	lure: Bioluminescence.Lure?,
 }
 type Group = {
 	model: Model,
@@ -27,9 +32,13 @@ type Group = {
 	memberLimit: number,
 	memberScale: number,
 	motionRate: number,
+	encounter: string?,
 	clock: number,
 	members: { Member },
 	budget: number,
+	proposed: { Vector3 },
+	velocities: { Vector3 },
+	awake: boolean,
 }
 local Controller: any = {}
 
@@ -51,7 +60,7 @@ function Controller:Init(context: any)
 	self.elapsed = 0
 end
 
-function Controller:Scan(world: Model)
+function Controller:Scan(world: Model, nodes: { Instance }?)
 	local old = {}
 	if self.world == world then
 		for _, g in self.groups do
@@ -60,11 +69,12 @@ function Controller:Scan(world: Model)
 	end
 	self.world = world
 	self.groups = {}
-	for _, model in world:GetDescendants() do
+	local descendants: { Instance } = if nodes then nodes else world:GetDescendants()
+	for _, model in ipairs(descendants) do
 		if not model:IsA("Model") or not model:GetAttribute("WildlifeRoute") then
 			continue
 		end
-		if old[model] then
+		if old[model] and old[model].anchor:IsDescendantOf(world) then
 			table.insert(self.groups, old[model])
 			continue
 		end
@@ -84,9 +94,13 @@ function Controller:Scan(world: Model)
 			memberLimit = (model:GetAttribute("MemberLimit") :: number?) or 8.8,
 			memberScale = (model:GetAttribute("MemberMotionScale") :: number?) or 1,
 			motionRate = (model:GetAttribute("MotionRate") :: number?) or 1,
+			encounter = model:GetAttribute("Encounter") :: string?,
 			clock = 0,
 			members = {},
 			budget = 0,
+			proposed = {},
+			velocities = {},
+			awake = false,
 		}
 		for _, m in model:GetChildren() do
 			if not m:IsA("Model") or not m:GetAttribute("MemberIndex") then
@@ -106,8 +120,11 @@ function Controller:Scan(world: Model)
 					})
 				end
 			end
+			local lureBone = if model.Name == "Anglerfish" then m:FindFirstChild("Body", true) else nil
+			local kind = m:GetAttribute("WildlifeKind") :: string?
 			table.insert(g.members, {
 				model = m,
+				kind = kind,
 				index = m:GetAttribute("MemberIndex") :: number,
 				seed = m:GetAttribute("PoseSeed") :: number,
 				offset = m:GetAttribute("MemberOffset") :: Vector3,
@@ -116,6 +133,8 @@ function Controller:Scan(world: Model)
 				radius = (m:GetAttribute("NavigationRadius") :: number) * m:GetScale(),
 				cf = m:GetPivot(),
 				scale = m:GetScale(),
+				light = if kind == "Jelly" then m:FindFirstChildWhichIsA("PointLight", true) else nil,
+				lureBone = if lureBone and lureBone:IsA("Bone") then lureBone else nil,
 			})
 		end
 		table.sort(g.members, function(a, b)
@@ -128,7 +147,7 @@ end
 function Controller:Simulate(g: Group, dt: number)
 	g.clock += dt
 	local center: Vector3, tangent: Vector3 = self.swim.route(g.clock, g.rx, g.rz, g.speed, g.seed)
-	local proposed: { Vector3 }, velocities: { Vector3 } = {}, {}
+	local proposed, velocities = g.proposed, g.velocities
 	for i, a in g.members do
 		if #g.members == 1 then
 			proposed[i] = Vector3.zero
@@ -195,7 +214,7 @@ function Controller:Simulate(g: Group, dt: number)
 		end
 		local position = origin:PointToWorldSpace(center + a.offset)
 		local direction = origin:VectorToWorldSpace(tangent * g.speed + a.velocity)
-		local kind = a.model:GetAttribute("WildlifeKind")
+		local kind = a.kind
 		if kind == "Jelly" or kind == "Hover" or kind == "Squid" then
 			a.cf = origin.Rotation
 					* CFrame.Angles(
@@ -237,17 +256,21 @@ function Controller:Step(dt: number)
 		local center = (g.anchor.CFrame * g.origin).Position
 		local distance = (center - camera.CFrame.Position).Magnitude
 		if distance > 460 then
-			for _, a in g.members do
-				if a.glow then
-					local e = a.glow:FindFirstChildWhichIsA("ParticleEmitter")
-					if e then
-						e.Enabled = false
-						e:Clear()
+			if g.awake then
+				g.awake = false
+				for _, a in g.members do
+					if a.lure then
+						Bioluminescence.sleepLure(a.lure)
+					end
+					if a.glow then
+						a.glow.Enabled = false
+						a.glow:Clear()
 					end
 				end
 			end
 			continue
 		end
+		g.awake = true
 		local near = distance < 260
 		g.budget += math.min(dt, 0.12)
 		if not near and g.budget < 1 / 20 then
@@ -265,8 +288,8 @@ function Controller:Step(dt: number)
 				continue
 			end
 			a.model:PivotTo(a.cf)
-			local kind = a.model:GetAttribute("WildlifeKind")
-			local encounter = g.model:GetAttribute("Encounter")
+			local kind = a.kind
+			local encounter = g.encounter
 			if kind == "Squid" then
 				encounter = "Squid"
 			end
@@ -287,7 +310,7 @@ function Controller:Step(dt: number)
 				end
 			end
 			if kind == "Jelly" then
-				local light = a.model:FindFirstChildWhichIsA("PointLight", true)
+				local light = a.light
 				local wave = if effectsEnabled then Ambient.jellyWave(self.elapsed, -g.origin.Position.Z) else 0
 				if light then
 					light.Brightness = 0.2 + wave * 1.25
@@ -301,14 +324,15 @@ function Controller:Step(dt: number)
 						glow.Name = "BellBioluminescence"
 						glow.CFrame = a.cf * CFrame.new(0, 2, 0)
 						glow.Parent = a.model
-						a.glow = glow
+						a.glow = glow:FindFirstChildWhichIsA("ParticleEmitter")
 					end
 				end
 				if a.glow then
-					local e = a.glow:FindFirstChildWhichIsA("ParticleEmitter")
-					if e then
-						e.Rate = wave * 5
-						e.Enabled = effectsEnabled and wave > 0.15
+					local e = a.glow
+					e.Rate = wave * 5
+					local emitting = effectsEnabled and wave > 0.15
+					if e.Enabled ~= emitting then
+						e.Enabled = emitting
 						if not effectsEnabled then
 							e:Clear()
 						end
@@ -322,6 +346,22 @@ function Controller:Step(dt: number)
 				b.bone.Transform = CFrame.new(b.slide * wave * a.scale)
 					* CFrame.fromAxisAngle(b.axis, b.amplitude * wave)
 				writes += 1
+			end
+			if a.lureBone then
+				local viewDistance = (a.cf.Position - camera.CFrame.Position).Magnitude
+				if viewDistance < 310 then
+					local lure = a.lure or Bioluminescence.newLure(a.model, a.lureBone)
+					a.lure = lure
+					Bioluminescence.updateLure(
+						lure,
+						self.elapsed,
+						(a.seed * 0.137) % 1,
+						viewDistance,
+						not effectsEnabled
+					)
+				elseif a.lure then
+					Bioluminescence.sleepLure(a.lure)
+				end
 			end
 		end
 	end

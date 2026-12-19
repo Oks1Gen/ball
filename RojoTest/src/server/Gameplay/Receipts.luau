@@ -9,7 +9,9 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local HttpService = game:GetService("HttpService")
 local Data = require(game.ReplicatedStorage.Shared.Core.ProfileData)
 local PaidRewards = require(game.ReplicatedStorage.Shared.Core.PaidRewards)
+local PremiumOffers = require(game.ReplicatedStorage.Shared.Core.PremiumOffers)
 local PetNews = require(game.ReplicatedStorage.Shared.Core.PetNews)
+local Funnels = require(script.Parent.Funnels)
 
 local Receipts = {}
 
@@ -23,18 +25,48 @@ export type Context = {
 	rebirth: (Player, boolean?) -> boolean,
 }
 
+local function grantPending(config: any, data: any): { any }
+	local pets: { any } = {}
+	local dragon = PaidRewards.claim(data, config.AdminPet, HttpService:GenerateGUID(false))
+	if dragon then
+		table.insert(pets, dragon)
+	end
+	local medusa = PaidRewards.claimBonus(data, config.PremiumOceanPet, HttpService:GenerateGUID(false))
+	if medusa then
+		table.insert(pets, medusa)
+	end
+	local phoenix = PaidRewards.claimSun(data, HttpService:GenerateGUID(false))
+	if phoenix then
+		table.insert(pets, phoenix)
+	end
+	while #data.pets < 60 do
+		local showcasePet = PaidRewards.claimShowcase(data, HttpService:GenerateGUID(false))
+		if not showcasePet then
+			break
+		end
+		table.insert(pets, showcasePet)
+	end
+	return pets
+end
+
+local function reveal(context: Context, player: Player, inventory: { any }, pets: { any })
+	-- Show the complete five-pet collection. Larger recovered backlogs stay in inventory.
+	local first = table.move(pets, 1, math.min(5, #pets), 1, {})
+	context.effect:FireClient(player, "Hatch", PetNews.mark(inventory, first))
+end
+
 function Receipts.claimPending(context: Context, player: Player): boolean
 	local s = context.states[player]
-	if not s or not s.data.perks.AdminEggPending or #s.data.pets >= 60 then
+	if not s or not PaidRewards.hasPending(s.data) or #s.data.pets >= 60 then
 		return false
 	end
-	local pet = PaidRewards.claim(s.data, context.Config.AdminPet, HttpService:GenerateGUID(false))
-	if not pet then
+	local pets = grantPending(context.Config, s.data)
+	if #pets == 0 then
 		return false
 	end
 	context.equipBest(s)
-	context.effect:FireClient(player, "Hatch", PetNews.mark(s.data.pets, { pet }))
-	context.publish(player, "Your reserved Admin Egg has arrived!")
+	reveal(context, player, s.data.pets, pets)
+	context.publish(player, "Your reserved Premium Egg rewards have arrived!")
 	context.save(player, false)
 	return true
 end
@@ -63,7 +95,7 @@ function Receipts.process(context: Context, player: Player?, receipt: any): Enum
 	end
 	-- The granted pet and the notice of a skipped reward are kept here:
 	-- the save below can wait for the receipt and the pet list may change.
-	local granted: any = nil
+	local granted: { any } = {}
 	local notice: string? = nil
 	if product.trainingBoost then
 		local key = tostring(product.trainingBoost)
@@ -82,16 +114,14 @@ function Receipts.process(context: Context, player: Player?, receipt: any): Enum
 		if not context.rebirth(player, true) then
 			return Enum.ProductPurchaseDecision.NotProcessedYet
 		end
-	elseif name == "AdminEgg" then
-		PaidRewards.reserve(s.data)
-		granted = PaidRewards.claim(s.data, context.Config.AdminPet, HttpService:GenerateGUID(false))
-		if granted then
+	elseif name == "AdminEgg" or (name and PremiumOffers.Eggs[name]) then
+		PaidRewards.reserveEgg(s.data, name)
+		granted = grantPending(context.Config, s.data)
+		if #granted > 0 then
 			context.equipBest(s)
-		else
-			notice = "Admin Egg reserved. Delete a pet to receive it."
 		end
-		if notice then
-			context.publish(player, notice)
+		if PaidRewards.hasPending(s.data) then
+			notice = "Premium Egg rewards reserved. Free up pet storage to receive them."
 		end
 	else
 		warn("[Ball purchases] No reward handler for product " .. tostring(name))
@@ -106,14 +136,12 @@ function Receipts.process(context: Context, player: Player?, receipt: any): Enum
 	if not context.save(player, false, receipt.PurchaseId) then
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
-	if granted then
-		context.effect:FireClient(player, "Hatch", PetNews.mark(s.data.pets, { granted }))
+	if #granted > 0 then
+		reveal(context, player, s.data.pets, granted)
 	end
 	-- A later notice replaces the one on the client, so the generic text is
 	-- only sent when the purchase had no notice of its own.
-	if not notice then
-		context.publish(player, "Purchase received!")
-	end
+	context.publish(player, notice or "Purchase received!")
 	return Enum.ProductPurchaseDecision.PurchaseGranted
 end
 
@@ -127,6 +155,9 @@ function Receipts.fulfill(context: Context, player: Player, receipt: any, archiv
 		return deferred
 	end
 	local id = receipt.PurchaseId
+	local flow = if receipt.PlaceIdWherePurchased == game.PlaceId
+		then Funnels.match(state, "DeveloperProduct", receipt.ProductId)
+		else nil
 	local archived = archive.read(id)
 	if archived == true or (type(archived) == "table" and archived.granted == true) then
 		if type(archived) == "table" and archived.playerId ~= receipt.PlayerId then
@@ -139,8 +170,15 @@ function Receipts.fulfill(context: Context, player: Player, receipt: any, archiv
 	if context.states[player] ~= state or player.Parent ~= Players then
 		return deferred
 	end
+	-- A recovered profile marker must never be attributed to a later checkout.
+	if flow and not flow.receiptId and not state.data.receipts[id] then
+		flow.receiptId = id
+	end
 	if Receipts.process(context, player, receipt) ~= granted then
 		return deferred
+	end
+	if flow and flow.receiptId == id and context.states[player] == state then
+		Funnels.granted(player, state, flow)
 	end
 	-- The reward and receipt are durable before the independent audit record.
 	archive.write(id, {
@@ -170,9 +208,16 @@ function Receipts.install(context: Context)
 	local processing: { [Player]: boolean } = {}
 	local deferred = Enum.ProductPurchaseDecision.NotProcessedYet
 	for key, item in context.Config.Products do
-		if item.kind == "DeveloperProduct" then
+		if item.kind == "DeveloperProduct" and not (item.id == 0 and PremiumOffers.Eggs[key]) then
 			assert(
-				item.id > 0 and (item.skill or item.trainingBoost or key == "SkipRebirth" or key == "AdminEgg"),
+				item.id > 0
+					and (
+						item.skill
+						or item.trainingBoost
+						or key == "SkipRebirth"
+						or key == "AdminEgg"
+						or PremiumOffers.Eggs[key]
+					),
 				"Product reward missing: " .. key
 			)
 		end

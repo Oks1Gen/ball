@@ -1,5 +1,74 @@
 # Ocean eggs — 2026-11-05
 
+## Moonwake Pearl display — 2026-12-10
+
+Moonwake Pearl occupies the right-hand station beside the Orbital Station
+portal. Its nacre shell matches the size and position of the Pearl Egg that
+previously stood there. A layered oyster pedestal supports the display.
+A 7.6-second showcase cycle builds from a small sway into a shell tremor.
+Three nacre bands pull apart and expose the rising pearl. Its cyan light,
+orbiting ribbons, bubble burst and glints crest together, then settle as the
+bands return to rest. The animation uses the Effects setting and runs on the
+client within viewing range.
+The former Wins egg and its left-hand stand have been retired. Its original
+model is archived in ServerStorage, and previously hatched pets remain
+available in player inventories. Moonwake Pearl offers Royal Medusa.
+
+## Previous Pearl Egg display — 2026-12-02
+
+The white nacre egg floats above an open shell and a two-tier plinth in the
+existing Ocean Depths Pearl Egg station. Pearl Egg costs 3M Wins.
+`PearlEggStage` fits the Rojo model to the original ground position, keeps
+the interaction anchor, and moves the caption above the new silhouette.
+`EggDisplay` animates the egg locally on a four-second loop. `PearlEggAura`
+adds two counter-rotating ribbons, golden glints, rising bubbles, and a ripple
+above the shell. The aura follows the levitation and uses the Effects setting,
+the same distance cutoff as the other egg effects, and the hatch screen's
+visibility state.
+
+The source model is asset **124326936430433**, owned by **MMA_AMM19**
+(11792184677). The [asset manifest](../Assets/OceanDepths/PearlEggStage/model/roblox-assets.json)
+records the MeshPart and texture IDs. The old seat, shell and pearl are in
+`ServerStorage.WorldBackups.BeforePearlEggStage` in the edited scene.
+
+## Ocean pet pools — 2026-11-27
+
+Ocean Depths has five Wins eggs and one Robux egg. The curved stand still
+holds Kelp, Leviathan, Treasure, Abyss and Jelly. The separate pearl in its
+nautilus cradle is now the Pearl Egg, with its own proximity prompt and
+catalogue. The pearl, cradle and approach retain their existing placement.
+
+| Egg | Cost | Pet rewards |
+| --- | ---: | --- |
+| Kelp | 500 Wins | Kelp Guppy, Shell Snail, Pebble Crab, Reef Turtle |
+| Leviathan | 5,000 Wins | Tide Shark, Deep Manta, Royal Orca, Crown Leviathan |
+| Treasure | 50,000 Wins | Copper Puffer, Treasure Octopus, Gilded Hermit, Ruby Koi |
+| Abyss | 400,000 Wins | Lantern Shrimp, Ink Squid, Angler Cub, Abyss Kraken, Abyss Nautilus |
+| Pearl | 3,000,000 Wins | Bubble Jelly, Pearl Clam, Pearl Narwhal, Prism Manta |
+| Jelly / Premium | Existing Developer Product 3728591825 | Glitched Dragon ×25 Skill and Royal Medusa ×8 Skill, both guaranteed |
+
+The first five pools use Common / Uncommon / Rare / Legendary weights
+55% / 30% / 14% / 1%. Abyss takes 0.05% from Rare for the Secret
+Abyss Nautilus. The shared pool supplies both the preview and server roll.
+The restricted hatch path still shows and issues its guaranteed first result.
+The new species have distinct IDs, even when both worlds share an egg ID.
+The server stores egg and source world for ordinary hatches, so previously
+obtained World1 species and bonuses keep working.
+
+The premium reward is global to the existing product, including its Shop
+offer. A new receipt reserves both pets. A full inventory preserves any
+undelivered pets across saves and offers them again when space frees up.
+Reservations from before this update still grant Glitched Dragon.
+
+Twenty-two Blender pets provide 25 MeshParts and one shared color atlas.
+The package owner is the Ball creator, UserId 11792184677. Model asset
+82981033015900 is approved. Individual mesh IDs and the shared atlas ID
+are recorded in [the asset manifest](../Assets/Pets/World2/models-v1/exports/roblox-assets.json).
+Rojo maps the new templates alongside the Football City pets. Source
+models remain in [the Blender library](../Assets/Pets/World2/models-v1/README.md).
+
+## Original egg stand integration
+
 The approved Blender set is integrated into World2's existing EggShop. From the
 front, left to right: Kelp (Common), Leviathan (Uncommon), Treasure (Rare), Abyss
 (Epic), Jelly (Legendary). Keys remain Common, Uncommon, Rare, Rainbow, AdminEgg;
@@ -39,8 +108,8 @@ Ocean mapping; Football City's labels retain their own catalog.
 - Stop Play after inspection. Save the Studio place to retain the optimized CSG
   templates, installed models and VfxForge templates. No game publication occurred.
 
-The separate Premium Egg / Coming Soon decorative station is unchanged.
-New ocean pet models and developer-product setup remain in the backlog.
+At the time of this integration, the separate Premium Egg / Coming Soon stand
+was decorative. The Ocean pet pools section above describes its current use.
 
 ## Nautilus shell cradles — 2026-11-05
 

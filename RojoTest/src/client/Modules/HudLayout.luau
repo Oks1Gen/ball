@@ -145,10 +145,32 @@ end
 function HudLayout.phoneLandscape(factor: number?, viewportWidth: number?): Spec
 	local spec = HudLayout.landscape()
 	local physicalScale = math.max(0.01, factor or 0.5)
-	local minimum = math.ceil(44 / physicalScale)
+	local function toBoard(pixels: number): number
+		return math.ceil(pixels / physicalScale)
+	end
+	local minimum = toBoard(44)
 	spec.mode = "phoneLandscape"
-	-- Preserve the desktop board and its regions. Only proportions change.
-	spec.elements.AutoThrow.h = minimum
+	-- Start below the Core UI and keep the trophy inside the plate on phones.
+	local autoWidth = toBoard(120)
+	local autoTop = toBoard(10)
+	local trophy = toBoard(26)
+	local captionLeft = toBoard(36)
+	spec.elements.AutoThrow = entry((BOARD_WIDTH - autoWidth) / 2, autoTop, autoWidth, minimum, {
+		children = {
+			{ name = "WinsIcon", x = toBoard(8), y = (minimum - trophy) / 2, w = trophy, h = trophy },
+			{
+				name = "Caption",
+				x = captionLeft,
+				y = toBoard(5),
+				w = autoWidth - captionLeft - toBoard(6),
+				h = toBoard(18),
+				text = toBoard(13),
+			},
+		},
+	})
+	local shotTextTop = autoTop + minimum + toBoard(10)
+	spec.elements.Distance.y = shotTextTop
+	spec.elements.HitDistance.y = shotTextTop
 	spec.elements.Throw.h = minimum
 	spec.elements.Throw.y = 420 - minimum
 	for _, name in { "Skill10M", "Skill100M", "Skill1B" } do
@@ -523,12 +545,14 @@ function HudLayout.apply(spec: Spec, roots: { Instance })
 					if price then
 						hideNode(price)
 					end
-					for _, partName in { "RobuxIcon", "Amount" } do
-						local part = visual:FindFirstChild(partName)
-						if part and part:IsA("GuiObject") then
-							part.Position =
-								UDim2.fromOffset(item.w / 2 + (partName == "Amount" and -4 or -34), item.h - 34)
-							part.Size = UDim2.fromOffset(partName == "Amount" and 50 or 26, 30)
+					if path ~= "AutoThrow" then
+						for _, partName in { "RobuxIcon", "Amount" } do
+							local part = visual:FindFirstChild(partName)
+							if part and part:IsA("GuiObject") then
+								part.Position =
+									UDim2.fromOffset(item.w / 2 + (partName == "Amount" and -4 or -34), item.h - 34)
+								part.Size = UDim2.fromOffset(partName == "Amount" and 50 or 26, 30)
+							end
 						end
 					end
 				end

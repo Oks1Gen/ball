@@ -1,0 +1,129 @@
+{
+  "Probe · Shell": {
+    "triangles": 12340,
+    "materials": {
+      "Probe · cobalt ceramic": 2780,
+      "Probe · pearl alloy": 1608,
+      "Probe · cobalt vents": 3688,
+      "Probe · recessed metal": 2544,
+      "Probe · ion mint": 1216,
+      "Probe · lens glass": 504
+    },
+    "size": [
+      3.7756,
+      3.9351,
+      4.3793
+    ]
+  },
+  "Comet · Shell": {
+    "triangles": 11216,
+    "materials": {
+      "Comet · glacier blue": 4772,
+      "Comet · cut frost": 1038,
+      "Comet · meteorite": 2716,
+      "Comet · cyan stress fractures": 2640,
+      "Comet · white ice edges": 50
+    },
+    "size": [
+      3.9846,
+      3.5066,
+      4.7896
+    ]
+  },
+  "Saturn · Shell": {
+    "triangles": 10148,
+    "materials": {
+      "Saturn · champagne stone": 2780,
+      "Saturn · silvery sand": 1632,
+      "Saturn · spun gold": 3520,
+      "Saturn · ring division": 1800,
+      "Saturn · champagne fire": 416
+    },
+    "size": [
+      4.8965,
+      5.0221,
+      4.3793
+    ]
+  },
+  "Saturn · Effect accents": {
+    "triangles": 192,
+    "materials": {
+      "Saturn · silvery sand": 192
+    },
+    "size": [
+      5.3667,
+      2.2351,
+      1.5611
+    ]
+  },
+  "Jovian Storm · Shell": {
+    "triangles": 12074,
+    "materials": {
+      "Jovian Storm · cream cloud": 2780,
+      "Jovian Storm · high cloud": 2534,
+      "Jovian Storm · copper cloud": 1964,
+      "Jovian Storm · deep atmosphere": 1772,
+      "Jovian Storm · cyclones": 1580,
+      "Jovian Storm · storm eye": 1444
+    },
+    "size": [
+      3.1931,
+      3.2809,
+      4.3793
+    ]
+  },
+  "Helios · Shell": {
+    "triangles": 11672,
+    "materials": {
+      "Helios · honey plasma": 2780,
+      "Helios · graphite iridium": 976,
+      "Helios · scorched bronze": 4240,
+      "Helios · blue-black channels": 1716,
+      "Helios · plasma edge": 1960
+    },
+    "size": [
+      3.6832,
+      3.7242,
+      4.61
+    ]
+  },
+  "Helios · Effect accents": {
+    "triangles": 3504,
+    "materials": {
+      "Helios · plasma edge": 3504
+    },
+    "size": [
+      3.0007,
+      2.9824,
+      3.238
+    ]
+  },
+  "Eclipse · Shell": {
+    "triangles": 9556,
+    "materials": {
+      "Eclipse · shadow enamel": 2630,
+      "Eclipse · deep seam": 1548,
+      "Eclipse · twilight alloy": 2630,
+      "Eclipse · hidden star": 772,
+      "Eclipse · dim constellation": 1720,
+      "Eclipse · lavender inlay": 256
+    },
+    "size": [
+      3.1015,
+      3.1576,
+      4.4074
+    ]
+  },
+  "Eclipse · Effect accents": {
+    "triangles": 438,
+    "materials": {
+      "Eclipse · shadow enamel": 212,
+      "Eclipse · twilight alloy": 226
+    },
+    "size": [
+      1.0965,
+      1.0002,
+      1.1227
+    ]
+  }
+}

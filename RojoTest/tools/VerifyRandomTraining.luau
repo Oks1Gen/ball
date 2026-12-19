@@ -5,7 +5,6 @@ local Goal = require(Shared.TrainingGoal)
 local Area = require(Shared.TrainingArea)
 local Config = require(Shared.GameConfig)
 local WorldRefs = require(Shared.WorldRefs)
-local clearance = Config.BallDiameter / 2 + 0.17
 local checks, shots, lanes = 0, 0, 0
 local function check(value, message)
 	assert(value, message)
@@ -13,6 +12,7 @@ local function check(value, message)
 end
 
 for world = 1, 2 do
+	local clearance = Config.ballDiameter(world) / 2 + 0.17
 	local map = WorldRefs.world(world)
 	local zone = map and WorldRefs.training(map)
 	for index = 1, 7 do
@@ -39,14 +39,14 @@ for world = 1, 2 do
 			local root = Vector3.new(offset.X, Config.trainingSurface(lane) + 3, offset.Z)
 			check(Area.contains(strip, root), "Any playable strip location is accepted")
 			for cycle = 0, 23 do
-				local shot = Goal.shot(lane, root, 73123, cycle)
+				local shot = Goal.shot(lane, root, 73123, cycle, world)
 				check(shot ~= nil, "Shot exists from every location")
-				local repeatShot = Goal.shot(lane, root, 73123, cycle)
+				local repeatShot = Goal.shot(lane, root, 73123, cycle, world)
 				check((shot.finish - repeatShot.finish).Magnitude < 1e-5, "Cycle target is deterministic")
 				local point = net.CFrame:PointToObjectSpace(shot.finish)
 				check(math.abs(point.X) <= net.Size.X / 2 - clearance, "Ball clears side posts")
 				check(math.abs(point.Y) <= net.Size.Y / 2 - clearance, "Ball clears crossbar and ground edge")
-				local hit = Goal.contact(net, shot.start, shot.finish, index)
+				local hit = Goal.contact(net, shot.start, shot.finish, index, world)
 				check(hit ~= nil, "Shot actually reaches the net")
 				check(
 					math.abs(hit.phase - Motion.hitTime(index, Motion.hitCount(index))) < 0.002,

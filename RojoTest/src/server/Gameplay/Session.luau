@@ -4,6 +4,7 @@
 -- The state is created with the inventory versions the snapshot contract needs:
 -- `inventoryVersion` counts the changes, `sentInventoryVersion` counts what
 -- the client already received.
+local Funnels = require(script.Parent.Funnels)
 local Session = {}
 
 export type Context = {
@@ -51,6 +52,7 @@ function Session.setup(context: Context, player: Player)
 		purchasePolicyReady = false,
 	}
 	context.states[player] = state
+	Funnels.beginTutorial(player, state, profile.SessionLoadCount == 1)
 	Profiles:Attach(player, state, function()
 		context.stopTraining(player)
 		context.FlightStreaming.stop(player)

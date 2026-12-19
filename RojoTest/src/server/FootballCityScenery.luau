@@ -267,7 +267,7 @@ end
 
 local builders = { field, park, street, dock, factory, rooftop, academy, stadium }
 
-function City.apply(world: any)
+function City.apply(world: any, preserveAuthoredEnvironment: boolean?)
 	assert(world.Name == "World1" and world:GetAttribute("WorldLayoutReady"), "Final World1 layout required")
 	local course = Refs.course(world)
 	local k = Scale.factor(world)
@@ -285,16 +285,18 @@ function City.apply(world: any)
 	end
 	for index, theme in Themes do
 		local zone = course.Zones[string.format("Zone%02d", index)]
-		local archive = folder(archives, zone.Name)
-		for _, node in zone.Environment:GetChildren() do
-			if node.Name ~= "Cityscape" then
-				retire(node, archive)
-				task.wait()
+		if not preserveAuthoredEnvironment or course:GetAttribute("FootballCityVersion") ~= VERSION then
+			local archive = folder(archives, zone.Name)
+			for _, node in zone.Environment:GetChildren() do
+				if node.Name ~= "Cityscape" then
+					retire(node, archive)
+					task.wait()
+				end
 			end
 		end
 		for _, node in zone.Geometry:GetChildren() do
 			if node.Name == "BiomeDecorStem" or node.Name == "CactusArm" or node.Name == "CliffShoulder_Surface" then
-				retire(node, archive)
+				retire(node, folder(archives, zone.Name))
 			end
 		end
 		local surface = Refs.field(world, index)

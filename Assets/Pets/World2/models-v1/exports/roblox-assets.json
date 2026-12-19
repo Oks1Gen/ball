@@ -1,0 +1,453 @@
+{
+  "assetId": "82981033015900",
+  "operationId": "03619f70-efd6-423b-bd47-b2b3177f7fb7",
+  "ownerUserId": 11792184677,
+  "universeId": 10770268214,
+  "textureId": "rbxassetid://110853150718009",
+  "models": {
+    "OceanKelpGuppy": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://108206027489715",
+        "size": [
+          2.4630215,
+          2.4051604,
+          2.848556
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8572,
+        "rotationY": 180
+      }
+    ],
+    "OceanShellSnail": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://108045629719679",
+        "size": [
+          1.7953137,
+          2.4840002,
+          2.8655999
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8470,
+        "rotationY": 180
+      }
+    ],
+    "OceanPebbleCrab": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://125105282375430",
+        "size": [
+          3.4748998,
+          1.9866568,
+          1.9362566
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8472,
+        "rotationY": 180
+      }
+    ],
+    "OceanReefTurtle": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://96251045064260",
+        "size": [
+          3.0950992,
+          2.534678,
+          2.5913928
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8470,
+        "rotationY": 180
+      }
+    ],
+    "OceanTideShark": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://110766791495779",
+        "size": [
+          2.6241667,
+          2.5774467,
+          2.7771912
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8476,
+        "rotationY": 180
+      }
+    ],
+    "OceanDeepManta": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://87458006332400",
+        "size": [
+          3.9944534,
+          2.1200991,
+          3.226975
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8470,
+        "rotationY": 180
+      }
+    ],
+    "OceanRoyalOrca": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://90588310421228",
+        "size": [
+          2.9565899,
+          2.7652338,
+          3.0908844
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8472,
+        "rotationY": 180
+      }
+    ],
+    "OceanCrownLeviathan": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://81285067699334",
+        "size": [
+          3.6610084,
+          2.7989995,
+          3.1530952
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8456,
+        "rotationY": 180
+      }
+    ],
+    "OceanCopperPuffer": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://74411913102945",
+        "size": [
+          2.4719803,
+          2.2319918,
+          2.7504478
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8564,
+        "rotationY": 180
+      }
+    ],
+    "OceanTreasureOctopus": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://87630776788978",
+        "size": [
+          2.925492,
+          1.9300317,
+          2.925492
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8480,
+        "rotationY": 180
+      }
+    ],
+    "OceanGildedHermit": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://87166359660693",
+        "size": [
+          3.0888,
+          2.2859998,
+          2.7033534
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8472,
+        "rotationY": 180
+      }
+    ],
+    "OceanRubyKoi": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://99665958797826",
+        "size": [
+          2.9121819,
+          2.40516,
+          2.786715
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8454,
+        "rotationY": 180
+      }
+    ],
+    "OceanLanternShrimp": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://71452021617382",
+        "size": [
+          1.9152002,
+          2.5820999,
+          2.7181587
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8470,
+        "rotationY": 180
+      }
+    ],
+    "OceanInkSquid": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://118781698224461",
+        "size": [
+          3.1900768,
+          2.0135937,
+          2.6335745
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8466,
+        "rotationY": 180
+      }
+    ],
+    "OceanAnglerCub": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://120085889301395",
+        "size": [
+          2.5794828,
+          2.7444444,
+          3.0445771
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8576,
+        "rotationY": 180
+      }
+    ],
+    "OceanAbyssKraken": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://76498061239608",
+        "size": [
+          3.7360001,
+          2.4720869,
+          2.0181508
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8460,
+        "rotationY": 180
+      }
+    ],
+    "OceanAbyssNautilus": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://138781941153251",
+        "size": [
+          2.6928005,
+          2.4135723,
+          3.0149941
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8466,
+        "rotationY": 180
+      }
+    ],
+    "OceanBubbleJelly": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://114282667000884",
+        "size": [
+          1.520676,
+          1.8575997,
+          1.8026999
+        ],
+        "position": [
+          0,
+          -0.0656999,
+          -0.06795
+        ],
+        "triangles": 8470,
+        "rotationY": 180
+      },
+      {
+        "name": "Glass",
+        "meshId": "rbxassetid://115561972973065",
+        "size": [
+          1.8000001,
+          1.8,
+          1.8000001
+        ],
+        "position": [
+          0,
+          0.0944998,
+          0.0693
+        ],
+        "triangles": 588,
+        "rotationY": 180
+      }
+    ],
+    "OceanPearlClam": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://108150378273000",
+        "size": [
+          2.7991581,
+          2.5279198,
+          2.4534178
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8474,
+        "rotationY": 180
+      }
+    ],
+    "OceanPearlNarwhal": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://133877097974840",
+        "size": [
+          2.6767974,
+          2.7625365,
+          3.0862918
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8476,
+        "rotationY": 180
+      }
+    ],
+    "OceanPrismManta": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://108411213943044",
+        "size": [
+          4.2065997,
+          2.4870133,
+          2.6874452
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "triangles": 8592,
+        "rotationY": 180
+      },
+      {
+        "name": "Glass",
+        "meshId": "rbxassetid://133775805780105",
+        "size": [
+          1.8000001,
+          1.8,
+          1.8000001
+        ],
+        "position": [
+          0,
+          -0.1545071,
+          -0.3051226
+        ],
+        "triangles": 588,
+        "rotationY": 180
+      }
+    ],
+    "OceanRoyalMedusa": [
+      {
+        "name": "Body",
+        "meshId": "rbxassetid://86888552764746",
+        "size": [
+          3.9178104,
+          2.7539999,
+          1.7923681
+        ],
+        "position": [
+          0,
+          0,
+          -0.073116
+        ],
+        "triangles": 8466,
+        "rotationY": 180
+      },
+      {
+        "name": "Glass",
+        "meshId": "rbxassetid://114364883872464",
+        "size": [
+          1.8000001,
+          1.8,
+          1.8000001
+        ],
+        "position": [
+          0,
+          -0.2880004,
+          0.0693
+        ],
+        "triangles": 588,
+        "rotationY": 180
+      }
+    ]
+  }
+}

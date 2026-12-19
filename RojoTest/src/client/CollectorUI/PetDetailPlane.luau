@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Input = game:GetService("UserInputService")
@@ -13,7 +14,7 @@ local e = React.createElement
 -- A single client-only UI plane. The invisible support has no rendered edge:
 -- all artwork, text and controls are on the same rounded SurfaceGui face.
 return function(p: any): any
-	local color = p.Color or Color3.fromRGB(43, 176, 255)
+	local color = p.Color or P.Blue
 	local border = p.BorderColor or color:Lerp(Color3.new(1, 1, 1), 0.4)
 	local glow = p.GlowColor or color
 	local anchor: any = React.useRef(nil)

@@ -1,0 +1,268 @@
+{
+  "studioSource": "Workspace.Map",
+  "mode": "Edit",
+  "axis": "Left and right facing down the course",
+  "ocean": {
+    "Zone08": {
+      "atmosphere": true,
+      "models": 7
+    },
+    "Zone07": {
+      "atmosphere": true,
+      "models": 12
+    },
+    "Zone05": {
+      "atmosphere": true,
+      "models": 17
+    },
+    "Zone06": {
+      "atmosphere": true,
+      "models": 5
+    },
+    "Zone01": {
+      "atmosphere": true,
+      "models": 7
+    },
+    "Zone04": {
+      "atmosphere": true,
+      "models": 8
+    },
+    "Zone02": {
+      "atmosphere": true,
+      "models": 13
+    },
+    "Zone03": {
+      "atmosphere": true,
+      "models": 7
+    }
+  },
+  "course": [
+    {
+      "i": 1,
+      "version": 5,
+      "center": "55, 20.618000030517578, -38",
+      "right": {
+        "Floodlight": 2,
+        "AdBoards": 1,
+        "Clubhouse": 1,
+        "VoxelPoplar": 1,
+        "VoxelPine": 1,
+        "FlowerBed": 1,
+        "VoxelBush": 1,
+        "VoxelTree": 5,
+        "CoveredStand": 1,
+        "CornerFlag": 2,
+        "LampPost": 3,
+        "BallCart": 1,
+        "Scoreboard": 1,
+        "ParkBench": 2
+      },
+      "left": {
+        "Floodlight": 2,
+        "Dugout": 2,
+        "AdBoards": 1,
+        "TrainingCones": 1,
+        "VoxelPoplar": 1,
+        "FlowerBed": 2,
+        "LocalClubTower": 1,
+        "VoxelTree": 6,
+        "CornerFlag": 2,
+        "VoxelPine": 1,
+        "LampPost": 3,
+        "Grandstand": 1
+      },
+      "size": "66.95999908447266, 0.04800000041723251, 324"
+    },
+    {
+      "i": 2,
+      "version": 5,
+      "center": "55, 20.618000030517578, -362",
+      "right": {
+        "Floodlight": 2,
+        "AdBoards": 1,
+        "ParkFountain": 1,
+        "ParkPergola": 1,
+        "FlowerBed": 2,
+        "VoxelTree": 6,
+        "ParkBench": 3,
+        "IceCreamCart": 1,
+        "PicnicTable": 2,
+        "VoxelPine": 3,
+        "LampPost": 5,
+        "VoxelPoplar": 2
+      },
+      "left": {
+        "Floodlight": 2,
+        "AdBoards": 1,
+        "Playground": 1,
+        "ParkPavilion": 1,
+        "VoxelPine": 2,
+        "ParkPond": 1,
+        "FlowerBed": 2,
+        "VoxelBush": 5,
+        "VoxelTree": 6,
+        "ParkBench": 4,
+        "VoxelPoplar": 2,
+        "LampPost": 5,
+        "Bleacher": 1
+      },
+      "size": "66.95999908447266, 0.04800000041723251, 324"
+    },
+    {
+      "i": 3,
+      "version": 5,
+      "center": "55, 20.618000030517578, -686",
+      "right": {
+        "ParkBench": 1,
+        "AdBoards": 1,
+        "ParkedCar": 5,
+        "TrashBin": 4,
+        "FireHydrant": 2,
+        "StreetLamp": 5,
+        "CityBuilding": 10,
+        "StreetTree": 5
+      },
+      "left": {
+        "AdBoards": 1,
+        "StreetLamp": 5,
+        "StreetTree": 5,
+        "StreetClubSign": 1,
+        "ParkedCar": 5,
+        "FireHydrant": 2,
+        "ParkBench": 1,
+        "CityBuilding": 10,
+        "TrashBin": 4
+      },
+      "size": "66.95999908447266, 0.04800000041723251, 324"
+    },
+    {
+      "i": 4,
+      "version": 5,
+      "center": "55, 20.618000030517578, -1010",
+      "right": {
+        "Warehouse": 1,
+        "QuayBollards": 1,
+        "AdBoards": 1,
+        "CargoPile": 2,
+        "HarborCrane": 1,
+        "ShippingContainer": 63,
+        "LampPost": 4,
+        "Lifebuoy": 3
+      },
+      "left": {
+        "Warehouse": 1,
+        "QuayBollards": 1,
+        "AdBoards": 1,
+        "CargoPile": 2,
+        "FishStall": 3,
+        "DockSignalTower": 1,
+        "ShippingContainer": 45,
+        "LampPost": 4,
+        "Lifebuoy": 3
+      },
+      "size": "66.95999908447266, 0.04800000041723251, 324"
+    },
+    {
+      "i": 5,
+      "version": 5,
+      "center": "55, 20.618000030517578, -1334",
+      "right": {
+        "PowerHouse": 1,
+        "AdBoards": 1,
+        "Forklift": 1,
+        "Silo": 1,
+        "StorageTank": 2,
+        "SafetyBollards": 1,
+        "FactoryHall": 2,
+        "Scoreboard": 1,
+        "PalletStack": 2
+      },
+      "left": {
+        "Conveyor": 1,
+        "AdBoards": 1,
+        "Forklift": 1,
+        "Silo": 2,
+        "StorageTank": 2,
+        "SafetyBollards": 1,
+        "FactoryHall": 2,
+        "PalletStack": 3,
+        "FactoryStacks": 1
+      },
+      "size": "66.95999908447266, 0.04800000041723251, 324"
+    },
+    {
+      "i": 6,
+      "version": 5,
+      "center": "55, 20.618000030517578, -1658",
+      "right": {
+        "SkylineTower": 4,
+        "SolarPanels": 2,
+        "AdBoards": 1,
+        "AirConditioner": 2,
+        "SkylineBeacon": 1,
+        "Helipad": 1
+      },
+      "left": {
+        "SkylineTower": 5,
+        "WaterTower": 1,
+        "AdBoards": 1,
+        "AirConditioner": 2,
+        "VoxelBush": 2,
+        "SolarPanels": 2,
+        "VoxelTree": 1
+      },
+      "size": "66.95999908447266, 0.04800000041723251, 324"
+    },
+    {
+      "i": 7,
+      "version": 5,
+      "center": "55, 20.618000030517578, -1981.999755859375",
+      "right": {
+        "TrainingHall": 2,
+        "AdBoards": 1,
+        "VoxelPine": 1,
+        "AgilityLadder": 1,
+        "VoxelTree": 4,
+        "CoveredStand": 1,
+        "TrainingEquipment": 7,
+        "BallCart": 1,
+        "FlowerBed": 1
+      },
+      "left": {
+        "TrainingHall": 2,
+        "AdBoards": 1,
+        "VoxelPoplar": 1,
+        "FlowerBed": 1,
+        "AcademyFlag": 3,
+        "VoxelTree": 4,
+        "TrainingEquipment": 5,
+        "VoxelPine": 2,
+        "Scoreboard": 1,
+        "AcademyClubTower": 1
+      },
+      "size": "66.95999908447266, 0.04800000041723251, 324"
+    },
+    {
+      "i": 8,
+      "version": 5,
+      "center": "55, 20.618000030517578, -2305.999755859375",
+      "right": {
+        "Floodlight": 1,
+        "Pyro": 2,
+        "AdBoards": 1,
+        "ChampionshipTrophy": 1,
+        "Grandstand": 2,
+        "Scoreboard": 1
+      },
+      "left": {
+        "ChampionshipTower": 1,
+        "Pyro": 2,
+        "AdBoards": 1,
+        "BigScreen": 1,
+        "ChampionshipTrophy": 1,
+        "Grandstand": 2
+      },
+      "size": "66.95999908447266, 0.04800000041723251, 324"
+    }
+  ]
+}

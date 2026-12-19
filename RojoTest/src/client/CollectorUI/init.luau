@@ -1,8 +1,10 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local Players = game:GetService("Players")
 local React = require(game.ReplicatedStorage.Packages.React)
 local ReactRoblox = require(game.ReplicatedStorage.Packages.ReactRoblox)
-local _Config = require(game.ReplicatedStorage.Shared.GameConfig)
+local PetPreload = require(script.Parent.Modules.PetPreload)
+local MarketplaceCatalog = require(script.Parent.Modules.MarketplaceCatalog)
 local U = require(script.Components)
 local T = require(script.Theme)
 local Screens = require(script.Screens)
@@ -33,6 +35,15 @@ local navigation = {
 	{ "Trails", "Trails" },
 	{ "Inventory", "Ball", "Balls" },
 	{ "Gifts", "Gifts" },
+}
+local landscapePhoneSlots: { [string]: number } = {
+	Shop = 0,
+	Pets = 2,
+	Inventory = 3,
+	Eggs = 4,
+	Trails = 5,
+	Rebirth = 6,
+	Gifts = 7,
 }
 -- The windows of the collector are copies of the Settings and Balls panels:
 -- a translucent slate plate of a fixed size in the 1280x720 design space of
@@ -167,7 +178,7 @@ local function Window(p: WindowProps)
 					Position = UDim2.fromOffset(margin, margin),
 					Size = UDim2.fromOffset(w, h),
 					BackgroundColor3 = T.Body,
-					BackgroundTransparency = 0.3,
+					BackgroundTransparency = 0.15,
 					BorderSizePixel = 0,
 					ZIndex = 1,
 				}, {
@@ -278,6 +289,9 @@ function UI.mount(context: Context)
 		if handle.Pending then
 			return
 		end
+		if command == "Hatch" and type(value) == "string" and handle.Snapshot then
+			PetPreload.egg(handle.Snapshot.data.world or 1, value)
+		end
 		handle.Pending = command
 		handle.PendingAt = os.clock()
 		context.send(command, value, extra)
@@ -305,30 +319,42 @@ function UI.mount(context: Context)
 		gui:SetAttribute("ReducedMotion", reduced)
 		if area.X > 0 then
 			local phone = game:GetService("UserInputService").TouchEnabled and area.Y < 520
-			local size = if phone
-				then math.clamp(math.floor(area.Y * 0.1), 44, 88)
+			local compact = phone and area.X >= area.Y
+			local size = if compact
+				then 44
+				elseif phone then math.clamp(math.floor(area.Y * 0.1), 44, 88)
 				else math.clamp(math.floor(area.Y * 0.095), 52, 104)
 			-- Reserve room for both neighbours at full hover during a fast cursor move.
-			local gap = phone and area.Y < 300 and 4
+			local gap = phone and not compact and area.Y < 300 and 4
 				or math.max(8, math.ceil(size * (MotionConfig.Button.MaximumScale - 1)) + 6)
-			local width = size * 2 + gap
+			local columns = if compact then 4 else 2
+			local width = size * columns + gap * (columns - 1)
 			local banner = math.max(phone and 44 or 36, math.floor(size * 0.62))
 			local captionHeight = math.max(22, math.floor(size * 0.3))
 			local progressClearance = math.ceil(size * 0.18)
+			local rowGap = 4
 			local navItems = {}
 			for i, item in navigation do
 				local shop = i == 1
-				local index = i - 2
-				local x = shop and 0 or index % 2 * (size + gap)
-				local y = shop and 0 or banner + gap + progressClearance + math.floor(index / 2) * (size + gap)
-				local bw, bh = shop and width or size, shop and banner or size
+				local index = if compact then landscapePhoneSlots[item[1]] else i - 2
+				local x = shop and 0 or index % columns * (size + gap)
+				local y = if compact
+					then math.floor(index / columns) * (size + rowGap)
+					elseif shop then 0
+					else banner + gap + progressClearance + math.floor(index / columns) * (size + gap)
+				local bw, bh = shop and (size * 2 + gap) or size, shop and banner or size
+				local artSize = if compact
+					then size - 4
+					else shop and banner + 12 or size * (if item[1] == "Rebirth" then 0.88 else 1.08)
 				navItems[item[1]] = e(U.Button, {
 					Name = "Nav" .. item[1],
 					Position = UDim2.fromOffset(x, y),
 					Size = UDim2.fromOffset(bw, bh),
-					Color = shop and T.Colors.Gold or Color3.fromRGB(77, 80, 76),
-					Studs = shop,
-					Transparency = shop and 0 or 0.3,
+					Color = T.Colors[item[1]],
+					TopColor = if shop then P.Cyan else nil,
+					BottomColor = if shop then P.Pink else nil,
+					Studs = true,
+					Transparency = 0,
 					NoShadow = true,
 					Attention = item[1] == "Rebirth"
 						and handle.Snapshot
@@ -353,15 +379,19 @@ function UI.mount(context: Context)
 												99
 											)
 									) .. "%",
-									TextSize = math.max(18, math.floor(size * 0.36)),
-									Position = UDim2.fromOffset(-8, -size * 0.22),
-									Size = UDim2.fromOffset(size + 16, size * 0.48),
+									TextSize = if compact then 13 else math.max(18, math.floor(size * 0.36)),
+									Position = if compact
+										then UDim2.fromOffset(2, 0)
+										else UDim2.fromOffset(-8, -size * 0.22),
+									Size = if compact
+										then UDim2.fromOffset(size - 4, 15)
+										else UDim2.fromOffset(size + 16, size * 0.48),
 									ZIndex = 45,
 								})
 							or nil,
 						Ready = item[1] == "Gifts" and Presentation.readyGifts(handle.Snapshot) > 0 and e(U.Surface, {
 							Name = "ReadyGifts",
-							Position = UDim2.new(1, -22, 0, -6),
+							Position = if compact then UDim2.new(1, -20, 0, 0) else UDim2.new(1, -22, 0, -6),
 							Size = UDim2.fromOffset(24, 24),
 							Color = T.Colors.Red,
 							Radius = 12,
@@ -378,13 +408,12 @@ function UI.mount(context: Context)
 						}) or nil,
 						Art = e(U.Icon, {
 							Kind = item[2],
-							AnchorPoint = item[1] == "Rebirth" and Vector2.new(0.5, 0.5) or nil,
-							Position = item[1] == "Rebirth" and UDim2.fromScale(0.5, 0.42)
-								or UDim2.fromOffset(shop and -2 or -size * 0.04, shop and -5 or -size * 0.1),
-							Size = UDim2.fromOffset(
-								shop and banner + 12 or size * (if item[1] == "Rebirth" then 0.88 else 1.08),
-								shop and banner + 12 or size * (if item[1] == "Rebirth" then 0.88 else 1.08)
-							),
+							AnchorPoint = not compact and item[1] == "Rebirth" and Vector2.new(0.5, 0.5) or nil,
+							Position = if compact
+								then UDim2.fromOffset(2, 2)
+								elseif item[1] == "Rebirth" then UDim2.fromScale(0.5, 0.42)
+								else UDim2.fromOffset(shop and -2 or -size * 0.04, shop and -5 or -size * 0.1),
+							Size = UDim2.fromOffset(artSize, artSize),
 							ZIndex = 30,
 						}),
 						Caption = e(U.Label, {
@@ -394,16 +423,19 @@ function UI.mount(context: Context)
 							TextSize = shop and math.floor(size * 0.37) or math.max(13, math.floor(size * 0.29)),
 							Position = shop and UDim2.fromOffset(banner + 5, 0)
 								or UDim2.fromOffset(1, size - captionHeight + 1),
-							Size = shop and UDim2.fromOffset(width - banner - 8, banner)
+							Size = shop and UDim2.fromOffset(bw - banner - 8, banner)
 								or UDim2.fromOffset(size - 2, captionHeight),
 							ZIndex = 31,
 						}),
 					},
 				})
 			end
-			local totalH = banner + progressClearance + 3 * (size + gap)
-			local navY = phone and (area.Y < 300 and 0 or 8)
-				or math.max(0, math.floor((area.Y - totalH) / 2 - area.Y * 0.1))
+			local totalH = if compact then 2 * size + rowGap else banner + progressClearance + 3 * (size + gap)
+			-- Roblox's dynamic thumbstick takes the lower portion of the landscape screen.
+			local navY = if compact
+				then math.clamp(math.floor(area.Y / 3 - totalH - 4), 0, 8)
+				elseif phone then (if area.Y < 300 then 0 else 8)
+				else math.max(0, math.floor((area.Y - totalH) / 2 - area.Y * 0.1))
 			children.Navigation = e(Navigation, {
 				Hidden = handle.Hidden or handle.ModalOpen,
 				Reduced = reduced,
@@ -484,10 +516,12 @@ function UI.mount(context: Context)
 					Close = context.close,
 					SelectEgg = function(id)
 						handle.EggId = id
+						PetPreload.egg(data.world or 1, id)
 						context.selectEgg(id)
 						render()
 					end,
 					Hatched = view.Hatched,
+					RepeatHatch = view.RepeatHatch,
 				}
 				local kind = view.Kind
 				local title = kind == "Pets" and "My Pets" or kind
@@ -509,6 +543,8 @@ function UI.mount(context: Context)
 						ZIndex = LAYER_BLOCKER,
 						Modal = true,
 						Active = not immersivePets,
+						-- Active alone still intercepts presses before the 3D pet card's SurfaceGui.
+						Interactable = not immersivePets,
 					})
 				end
 				local function settled()
@@ -601,10 +637,30 @@ function UI.mount(context: Context)
 			root:render(e(App))
 		end
 	end
+	local catalogConnection = MarketplaceCatalog.changed:Connect(function()
+		if handle.Active == "Shop" then
+			render()
+		end
+	end)
 	function handle:update(snapshot)
+		local previous = self.Snapshot
+		local hadPending = self.Pending ~= nil
 		self.Snapshot = snapshot
+		PetPreload.world(snapshot.data.world or 1)
 		self.Pending = nil
-		render()
+		-- A closed collector only displays rebirth progress, gift count and motion settings.
+		if
+			self.View
+			or next(self.Exiting)
+			or hadPending
+			or not previous
+			or previous.rebirthReady ~= snapshot.rebirthReady
+			or math.floor((previous.rebirthProgress or 0) * 100) ~= math.floor((snapshot.rebirthProgress or 0) * 100)
+			or previous.data.settings.effects ~= snapshot.data.settings.effects
+			or Presentation.readyGifts(previous) ~= Presentation.readyGifts(snapshot)
+		then
+			render()
+		end
 	end
 	function handle:request(command, value, extra)
 		request(command, value, extra)
@@ -623,8 +679,15 @@ function UI.mount(context: Context)
 		self.Hidden = hidden
 		render()
 	end
-	function handle:open(kind, eggId)
+	function handle:open(kind, eggId: string?)
+		if kind == "Shop" and self.Active ~= "Shop" then
+			context.send("ShopOpened")
+			MarketplaceCatalog.refresh()
+		end
 		local tab = InventoryTabs.resolve(kind)
+		if tab and tab.Id == "Eggs" and self.Snapshot then
+			PetPreload.egg(self.Snapshot.data.world or 1, eggId or self.EggId)
+		end
 		if tab and tab.Id == "Pets" and (not self.View or self.Active == nil or self.View.Tab ~= "Pets") then
 			petFeedback()
 		end
@@ -687,14 +750,14 @@ function UI.mount(context: Context)
 		self.Pending = nil
 		render()
 	end
-	function handle:hatch(pets)
+	function handle:hatch(pets, repeatHatch: boolean?)
 		if self.View then
 			self.Exiting[self.View.Serial] = self.View
 		end
 		handle.Serial += 1
 		self.Active = "Hatch"
 		self.Pending = nil
-		self.View = { Kind = "Hatch", Serial = self.Serial, Hatched = pets }
+		self.View = { Kind = "Hatch", Serial = self.Serial, Hatched = pets, RepeatHatch = repeatHatch }
 		render()
 	end
 	function handle:destroy()
@@ -702,6 +765,7 @@ function UI.mount(context: Context)
 			return
 		end
 		self.Destroyed = true
+		catalogConnection:Disconnect()
 		self.Pending = nil
 		root:unmount()
 		gui:Destroy()

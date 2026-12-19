@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- Builds the legacy HUD once. The layout module moves the same instances
 -- between the landscape board and the portrait column, so nothing here knows
 -- about the window size.
@@ -9,8 +10,7 @@ local Assets = require(script.Parent.Parent.UIAssets)
 local MarketplaceCatalog = require(script.Parent.Parent.Modules.MarketplaceCatalog)
 
 local Builder = {}
-local C = Color3.fromRGB
-local yellow = C(255, 225, 66)
+local yellow = P.Gold
 local function caption(button: TextButton): TextLabel
 	return assert(Kit.captionOf(button))
 end
@@ -65,7 +65,7 @@ function Builder.build(context: Context): Refs
 		autoItem.y,
 		autoItem.w,
 		autoItem.h,
-		C(204, 37, 62),
+		P.Ruby,
 		29,
 		function()
 			local snapshot = context.snapshot()
@@ -79,9 +79,9 @@ function Builder.build(context: Context): Refs
 	caption(auto).Position = UDim2.fromOffset(3, 5)
 	caption(auto).Size = UDim2.fromOffset(autoItem.w - 6, 32)
 	Kit.icon(auto, "Wins", (autoItem.w - 72) / 2, -28, 72, 72)
-	Kit.text(auto, "Price", "ONLY", 48, 35, 52, 22, 18, yellow)
+	Kit.text(auto, "Price", "", 48, 35, 52, 22, 18, yellow)
 	Kit.icon(auto, "Robux", 103, 36, 21, 21)
-	Kit.text(auto, "Amount", "25", 128, 35, 30, 22, 18, yellow)
+	Kit.text(auto, "Amount", "...", 128, 35, 30, 22, 18, yellow)
 
 	local starterItem = at("StarterPack")
 	local starter = Kit.button(
@@ -92,7 +92,7 @@ function Builder.build(context: Context): Refs
 		starterItem.y,
 		starterItem.w,
 		starterItem.h,
-		C(250, 201, 60),
+		P.Gold,
 		18,
 		function()
 			send("Product", "StarterPack")
@@ -107,7 +107,7 @@ function Builder.build(context: Context): Refs
 	rays.Size = UDim2.fromOffset(195, 195)
 	rays.ImageTransparency = 0.25
 	rays.ZIndex = 1
-	Kit.icon(starter, "Pets", 8, -10, 104, 104, C(173, 107, 248))
+	Kit.icon(starter, "Pets", 8, -10, 104, 104, P.Lilac)
 	Kit.icon(starter, "Skill", -16, -16, 64, 64)
 	Kit.icon(starter, "Rebirth", 76, -20, 58, 58)
 	Kit.text(starter, "Caption2", "STARTER PACK", -5, 74, 129, 20, 13)
@@ -121,7 +121,7 @@ function Builder.build(context: Context): Refs
 		skillItem.y,
 		skillItem.w,
 		skillItem.h,
-		C(164, 233, 35),
+		P.Lime,
 		23,
 		function()
 			send("Product", "DoubleSkill")
@@ -130,9 +130,9 @@ function Builder.build(context: Context): Refs
 	caption(skillOffer).Position = UDim2.fromOffset(3, 12)
 	caption(skillOffer).Size = UDim2.fromOffset(119, 25)
 	Kit.icon(skillOffer, "Skill", 25, -27, 76, 76)
-	Kit.text(skillOffer, "Price", "ONLY", 17, 42, 43, 15, 14, yellow)
+	Kit.text(skillOffer, "Price", "", 17, 42, 43, 15, 14, yellow)
 	Kit.icon(skillOffer, "Robux", 64, 40, 17, 17)
-	Kit.text(skillOffer, "Amount", "5", 85, 42, 20, 15, 14, yellow)
+	Kit.text(skillOffer, "Amount", "...", 85, 42, 20, 15, 14, yellow)
 
 	local winsItem = at("DoubleWins")
 	local winsOffer = Kit.button(
@@ -143,7 +143,7 @@ function Builder.build(context: Context): Refs
 		winsItem.y,
 		winsItem.w,
 		winsItem.h,
-		C(255, 196, 56),
+		P.Gold,
 		23,
 		function()
 			send("Product", "DoubleWins")
@@ -152,9 +152,9 @@ function Builder.build(context: Context): Refs
 	caption(winsOffer).Position = UDim2.fromOffset(3, 9)
 	caption(winsOffer).Size = UDim2.fromOffset(119, 27)
 	Kit.icon(winsOffer, "Wins", 26, -24, 74, 74)
-	Kit.text(winsOffer, "Price", "ONLY", 13, 42, 43, 15, 14, yellow)
+	Kit.text(winsOffer, "Price", "", 13, 42, 43, 15, 14, yellow)
 	Kit.icon(winsOffer, "Robux", 60, 40, 17, 17)
-	Kit.text(winsOffer, "Amount", "59", 81, 42, 30, 15, 14, yellow)
+	Kit.text(winsOffer, "Amount", "...", 81, 42, 30, 15, 14, yellow)
 
 	local throwItem = at("Throw")
 	local throwButton = Kit.button(
@@ -165,12 +165,21 @@ function Builder.build(context: Context): Refs
 		throwItem.y,
 		throwItem.w,
 		throwItem.h,
-		C(112, 237, 10),
+		Color3.new(1, 1, 1),
 		29,
 		function()
 			send("Throw")
 		end
 	)
+
+	local kickGradient = Kit.visualOf(throwButton):FindFirstChildOfClass("UIGradient")
+	if kickGradient then
+		kickGradient.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, P.Honey),
+			ColorSequenceKeypoint.new(0.55, P.Gold),
+			ColorSequenceKeypoint.new(1, P.Tangerine),
+		})
+	end
 
 	local skillTextItem = at("Skill")
 	local skillText = Kit.text(
@@ -182,7 +191,7 @@ function Builder.build(context: Context): Refs
 		skillTextItem.w,
 		skillTextItem.h,
 		skillTextItem.text,
-		yellow
+		P.Orange
 	)
 	skillText.TextXAlignment = Enum.TextXAlignment.Left
 	local skillIconItem = at("SkillIcon")
@@ -207,18 +216,18 @@ function Builder.build(context: Context): Refs
 	levelUpText.Visible = false
 
 	local levelItem = at("LevelBar")
-	local levelBase = Kit.frame(hud, "LevelBar", levelItem.x, levelItem.y, levelItem.w, levelItem.h, C(226, 230, 235))
+	local levelBase = Kit.frame(hud, "LevelBar", levelItem.x, levelItem.y, levelItem.w, levelItem.h, P.Slot)
 	Kit.corner(levelBase, 9)
 	Kit.stroke(levelBase, 3)
-	Kit.pattern(levelBase, C(190, 196, 204))
+	Kit.pattern(levelBase, P.Track)
 	local levelFill = Kit.frame(levelBase, "Progress", 0, 0, 0, levelItem.h, Color3.new(1, 1, 1))
 	levelFill.Size = UDim2.fromScale(0, 1)
 	Kit.corner(levelFill, 8)
 	local fillGradient = Instance.new("UIGradient")
 	fillGradient.Rotation = 90
-	fillGradient.Color = ColorSequence.new(C(0, 214, 255), C(0, 112, 255))
+	fillGradient.Color = ColorSequence.new(P.Cyan, P.Azure)
 	fillGradient.Parent = levelFill
-	Kit.pattern(levelFill, C(64, 179, 223))
+	Kit.pattern(levelFill, P.Blue)
 	local levelTextItem = at("LevelBar/Level")
 	local levelText = Kit.text(
 		levelBase,
@@ -239,16 +248,16 @@ function Builder.build(context: Context): Refs
 
 	for _, offer in
 		{
-			{ label = "+10M", product = "Skill10M", color = C(255, 205, 57) },
-			{ label = "+100M", product = "Skill100M", color = C(250, 98, 100) },
-			{ label = "+1B", product = "Skill1B", color = C(174, 111, 239) },
+			{ product = "Skill10M", color = P.Gold },
+			{ product = "Skill100M", color = P.Red },
+			{ product = "Skill1B", color = P.Lilac },
 		}
 	do
 		local item = at(offer.product)
 		local b = Kit.button(
 			hud,
 			offer.product,
-			offer.label,
+			"+" .. Config.format(assert(Config.Products[offer.product].skill)),
 			item.x,
 			item.y,
 			item.w,
@@ -262,17 +271,7 @@ function Builder.build(context: Context): Refs
 		Kit.icon(b, "Skill", (item.w - 84) / 2, -12, 84, 84)
 		caption(b).ZIndex = 3
 		Kit.icon(b, "Robux", item.w - 54, 44, 22, 22)
-		Kit.text(
-			b,
-			"Price",
-			tostring(Config.Products[offer.product].price),
-			item.w - 30,
-			44,
-			30,
-			23,
-			18,
-			C(142, 255, 51)
-		)
+		Kit.text(b, "Price", "...", item.w - 30, 44, 30, 23, 18, P.Lime)
 	end
 
 	local rebirthIconItem = at("RebirthIcon")
@@ -287,7 +286,7 @@ function Builder.build(context: Context): Refs
 		rebirthItem.w,
 		rebirthItem.h,
 		rebirthItem.text,
-		C(139, 233, 255)
+		P.Ice
 	)
 	rebirthText.TextXAlignment = Enum.TextXAlignment.Left
 
@@ -342,7 +341,7 @@ function Builder.build(context: Context): Refs
 		powerItem.w,
 		powerItem.h,
 		powerItem.text,
-		C(225, 255, 255)
+		P.Pearl
 	)
 	local bestItem = at("Best")
 	local bestText = Kit.text(hud, "Best", "", bestItem.x, bestItem.y, bestItem.w, bestItem.h, bestItem.text)
@@ -394,7 +393,7 @@ function Builder.build(context: Context): Refs
 	}
 end
 
-function Builder.updateCommerce(refs: Refs, data: any)
+function Builder.updateCommerce(refs: Refs, data: any, phoneLandscape: boolean)
 	for _, key in { "AutoThrow", "DoubleSkill", "DoubleWins", "Skill10M", "Skill100M", "Skill1B" } do
 		local node = refs.hud:FindFirstChild(key, true)
 		if not node or not node:IsA("GuiObject") then
@@ -411,19 +410,35 @@ function Builder.updateCommerce(refs: Refs, data: any)
 		local label = MarketplaceCatalog.label(key, data)
 		local numeric = tonumber(label) ~= nil
 		local width = node.Size.X.Offset
-		local y = if key == "AutoThrow" then 35 elseif amountOffer then 41 else 43
+		local compactAuto = key == "AutoThrow" and phoneLandscape
+		local boardUnitsPerPixel = if compactAuto then node.Size.Y.Offset / 44 else 1
+		local left = if compactAuto then 36 * boardUnitsPerPixel else 0
+		local y = if compactAuto
+			then 25 * boardUnitsPerPixel
+			elseif key == "AutoThrow" then 35
+			elseif amountOffer then 41
+			else 43
+		local numericWidth = if compactAuto then 47 * boardUnitsPerPixel else 62
+		local numericStart = math.floor((width + left - numericWidth) / 2)
+		local iconSize = if compactAuto then 12 * boardUnitsPerPixel else 18
 		local autoOwned = key == "AutoThrow" and data.perks.AutoThrow
 		if icon and icon:IsA("GuiObject") then
 			icon.Visible = numeric and not autoOwned
-			icon.Position = UDim2.fromOffset(math.floor((width - 62) / 2), y + 1)
-			icon.Size = UDim2.fromOffset(18, 18)
+			icon.Position = UDim2.fromOffset(numericStart, y + 1)
+			icon.Size = UDim2.fromOffset(iconSize, iconSize)
 		end
 		if text and text:IsA("TextLabel") then
 			text.Text = label
 			text.Visible = not autoOwned
-			text.TextSize = if numeric then 18 else 14
-			text.Position = UDim2.fromOffset(if numeric then math.floor((width - 62) / 2) + 22 else 4, y)
-			text.Size = UDim2.fromOffset(if numeric then 40 else width - 8, 22)
+			text.TextSize = if compactAuto
+				then math.ceil((if numeric then 11 else 10) * boardUnitsPerPixel)
+				elseif numeric then 18
+				else 14
+			text.Position = UDim2.fromOffset(if numeric then numericStart + iconSize + 4 else left + 4, y)
+			text.Size = UDim2.fromOffset(
+				if numeric then numericWidth - iconSize - 4 else width - left - 8,
+				if compactAuto then 15 * boardUnitsPerPixel else 22
+			)
 		end
 	end
 	local starter = refs.hud:FindFirstChild("StarterPack", true)

@@ -8,7 +8,9 @@ local Prompts = {}
 local OceanCatalog = require(game.ReplicatedStorage.Shared.OceanEggCatalog)
 local WorldRefs = require(game.ReplicatedStorage.Shared.WorldRefs)
 local BallPurchases = require(game.ReplicatedStorage.Shared.BallPurchases)
+local BallVisuals = require(game.ReplicatedStorage.Shared.BallVisuals)
 local Tutorial = require(game.ReplicatedStorage.Shared.Core.Tutorial)
+local PremiumOffers = require(game.ReplicatedStorage.Shared.Core.PremiumOffers)
 
 export type Context = {
 	states: { [Player]: any },
@@ -19,9 +21,10 @@ export type Context = {
 	stopTraining: (Player, boolean?) -> (),
 	arenaFor: (Player) -> any,
 	rootFor: (Player) -> (any, any),
+	promptPurchase: (Player, string) -> (),
 }
 
-function Prompts.install(context: Context, map: any, world2: Instance?)
+function Prompts.install(context: Context, map: any, world2: Instance?, world3: Instance?)
 	-- The stand buys or equips on the spot. A new ball gets the unlock reveal
 	-- instead of a text notice; the price check stays in BallPurchases.
 	local function buyBall(player: Player, id: any)
@@ -54,12 +57,11 @@ function Prompts.install(context: Context, map: any, world2: Instance?)
 		end
 		for _, prompt in stand:GetDescendants() do
 			local anchor = prompt.Parent
-			if
-				prompt:IsA("ProximityPrompt")
-				and prompt:GetAttribute("BallId")
-				and anchor
-				and anchor:IsA("BasePart")
-			then
+			local id = prompt:GetAttribute("BallId")
+			if prompt:IsA("ProximityPrompt") and typeof(id) == "string" and anchor and anchor:IsA("BasePart") then
+				if arena.Name == "World2" then
+					prompt.ObjectText = BallVisuals.displayName(id, 2)
+				end
 				prompt.Triggered:Connect(function(player)
 					local root, humanoid = context.rootFor(player)
 					if
@@ -70,7 +72,7 @@ function Prompts.install(context: Context, map: any, world2: Instance?)
 						and humanoid.Health > 0
 						and (root.Position - anchor.Position).Magnitude <= 15
 					then
-						buyBall(player, prompt:GetAttribute("BallId"))
+						buyBall(player, id)
 					end
 				end)
 			end
@@ -101,6 +103,9 @@ function Prompts.install(context: Context, map: any, world2: Instance?)
 		end
 		installBalls(world2)
 	end
+	if world3 then
+		installBalls(world3)
+	end
 	local function eggAnchor(arena: any, id: string): BasePart?
 		local _, anchor = WorldRefs.eggStation(arena, id)
 		return anchor
@@ -121,9 +126,15 @@ function Prompts.install(context: Context, map: any, world2: Instance?)
 			warn("[Ball] " .. arena.Name .. " has no prompt for the egg " .. id)
 			return
 		end
-		local ocean = OceanCatalog.find(id, if arena.Name == "World2" then 2 else 1)
+		local world = if arena == world3 then 3 elseif arena == world2 then 2 else 1
+		local ocean = OceanCatalog.find(id, world)
 		if ocean then
-			prompt.ObjectText = ocean.theme .. " Egg"
+			prompt.ObjectText = ocean.name
+		elseif world == 3 then
+			local egg = context.Config.find(context.Config.eggsForWorld(world), id)
+			if egg then
+				prompt.ObjectText = egg.name
+			end
 		end
 		prompt.Triggered:Connect(function(player)
 			local root, humanoid = context.rootFor(player)
@@ -143,18 +154,54 @@ function Prompts.install(context: Context, map: any, world2: Instance?)
 			end
 		end)
 	end
-	for _, arena in { map, world2 } do
+	for _, arena in { map, world2, world3 } do
 		local scenery = WorldRefs.eggs(arena)
 		if not scenery then
 			warn("[Ball] " .. arena.Name .. " has no EggShop")
 			continue
 		end
 		local ocean = arena == world2
-		for _, egg in context.Config.eggsForWorld(if ocean then 2 else 1) do
+		for _, egg in context.Config.eggsForWorld(if arena == world3 then 3 elseif ocean then 2 else 1) do
 			installEgg(arena, egg.id)
 		end
 		if ocean then
 			installEgg(arena, "AdminEgg")
+		end
+		local world = if arena == world3 then 3 elseif ocean then 2 else 1
+		local function connect(model: Instance?, offer: string)
+			local anchor = model and model:FindFirstChild("PremiumPurchaseAnchor", true)
+			local prompt = anchor and anchor:FindFirstChildWhichIsA("ProximityPrompt")
+			if not anchor or not anchor:IsA("BasePart") or not prompt then
+				return
+			end
+			prompt.Triggered:Connect(function(player)
+				local state = context.states[player]
+				local root, humanoid = context.rootFor(player)
+				if
+					state
+					and state.data.world == world
+					and context.arenaFor(player) == arena
+					and root
+					and humanoid
+					and humanoid.Health > 0
+					and os.clock() >= state.busyUntil
+					and not player:GetAttribute("AdminFlight")
+					and not player:GetAttribute("DevPreviewWorld")
+					and (root.Position - anchor.Position).Magnitude <= prompt.MaxActivationDistance + 2
+				then
+					context.promptPurchase(player, offer)
+				end
+			end)
+		end
+		local lanes = WorldRefs.training(arena)
+		local laneOffer = PremiumOffers.Lanes[world]
+		if lanes and laneOffer then
+			connect(lanes:FindFirstChild("TrainingLane" .. PremiumOffers.LaneIndex), laneOffer.key)
+		end
+		for key, offer in PremiumOffers.Eggs do
+			if offer.world == world then
+				connect(scenery:FindFirstChild(offer.stand), key)
+			end
 		end
 	end
 end

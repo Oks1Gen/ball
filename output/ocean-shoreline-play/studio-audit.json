@@ -1,0 +1,120 @@
+{
+  "zones": [
+    {
+      "same": true,
+      "lamps": 8,
+      "missing": 0,
+      "Right": 5,
+      "Left": 5,
+      "names": {
+        "TidePool": 9,
+        "ShoreBeacon": 8,
+        "ShellTerrace": 1
+      }
+    },
+    {
+      "same": true,
+      "lamps": 8,
+      "missing": 0,
+      "Right": 5,
+      "Left": 5,
+      "names": {
+        "AmberGrove": 6,
+        "KelpArch": 4,
+        "ShoreBeacon": 8
+      }
+    },
+    {
+      "same": true,
+      "lamps": 8,
+      "missing": 0,
+      "Right": 5,
+      "Left": 5,
+      "names": {
+        "ExposedHull": 2,
+        "SalvageLoads": 8,
+        "ShoreBeacon": 8
+      }
+    },
+    {
+      "same": true,
+      "lamps": 8,
+      "missing": 0,
+      "Right": 5,
+      "Left": 5,
+      "names": {
+        "ShoreBeacon": 8,
+        "StoneGuardian": 5,
+        "MosaicCourt": 5
+      }
+    },
+    {
+      "same": true,
+      "lamps": 8,
+      "missing": 0,
+      "Right": 5,
+      "Left": 5,
+      "names": {
+        "JellyLedge": 1,
+        "ShoreBeacon": 8,
+        "SapphireLamps": 5,
+        "JellyGrotto": 4
+      }
+    },
+    {
+      "same": true,
+      "lamps": 8,
+      "missing": 0,
+      "Right": 5,
+      "Left": 5,
+      "names": {
+        "BasaltNeedles": 4,
+        "ShoreBeacon": 8,
+        "TubewormBeds": 5,
+        "TubewormPatch": 1
+      }
+    },
+    {
+      "same": true,
+      "lamps": 8,
+      "missing": 0,
+      "Right": 5,
+      "Left": 5,
+      "names": {
+        "AbyssalOutcrop": 5,
+        "ShoreBeacon": 8,
+        "AmmoniteStrata": 3,
+        "AbyssalVein": 2
+      }
+    },
+    {
+      "same": true,
+      "lamps": 8,
+      "missing": 0,
+      "Right": 5,
+      "Left": 5,
+      "names": {
+        "PearlShelf": 4,
+        "ShoreBeacon": 8,
+        "PearlPocket": 1,
+        "MintGeode": 5
+      }
+    }
+  ],
+  "groups": 144,
+  "gate": true,
+  "samples": 264,
+  "issues": [],
+  "parts": 1508,
+  "internalSupportFailures": [],
+  "legacyStudCoverage": {
+    "compatible": 7300,
+    "covered": 7300,
+    "colorBakedUnions": 405
+  },
+  "fieldWalk": {
+    "zone": "Coral Reef",
+    "studs": 11.06,
+    "grounded": true
+  }
+}

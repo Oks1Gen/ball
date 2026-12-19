@@ -1,12 +1,12 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local Kit = require(script.Parent.HudKit)
 local Motion = require(game.ReplicatedStorage.Shared.UiMotion)
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local Rewards = require(game.ReplicatedStorage.Shared.Core.ReturnRewards)
 local RunService = game:GetService("RunService")
 local Panels = {}
-local C = Color3.fromRGB
-local gold = C(255, 205, 31)
+local gold = P.Gold
 
 local function label(
 	parent: Instance,
@@ -36,7 +36,7 @@ function Panels.offline(modal: Frame, context: any): () -> ()
 	local sentAt = 0
 	local finished = false
 	local claim: TextButton
-	claim = Kit.button(modal, "OfflineClaim", "Claim!", (width - 280) / 2, 410, 280, 100, C(83, 240, 19), 42, function()
+	claim = Kit.button(modal, "OfflineClaim", "Claim!", (width - 280) / 2, 410, 280, 100, P.Lime, 42, function()
 		if sentAt == 0 then
 			sentAt = os.clock()
 			context.send("OfflineClaim")
@@ -85,7 +85,7 @@ function Panels.daily(modal: Frame, context: any): () -> ()
 			0,
 			w,
 			h,
-			if final then C(151, 64, 246) else gold,
+			if final then P.Violet else gold,
 			28,
 			function()
 				local snapshot = context.snapshot()
@@ -102,14 +102,14 @@ function Panels.daily(modal: Frame, context: any): () -> ()
 			if gradient then
 				face.BackgroundColor3 = Color3.new(1, 1, 1)
 				gradient.Color = ColorSequence.new({
-					ColorSequenceKeypoint.new(0, C(181, 30, 255)),
-					ColorSequenceKeypoint.new(0.33, C(32, 154, 255)),
-					ColorSequenceKeypoint.new(0.66, C(122, 255, 20)),
-					ColorSequenceKeypoint.new(1, C(255, 139, 25)),
+					ColorSequenceKeypoint.new(0, P.Lilac),
+					ColorSequenceKeypoint.new(0.33, P.Blue),
+					ColorSequenceKeypoint.new(0.66, P.Lime),
+					ColorSequenceKeypoint.new(1, P.Orange),
 				})
 			end
 		end
-		local badge = Kit.brick(button, "DayBadge", 14, -22, w - 28, 50, C(255, 180, 20), 8)
+		local badge = Kit.brick(button, "DayBadge", 14, -22, w - 28, 50, P.Amber, 8)
 		-- Keep the opaque badge above the body shade, then shade its own silhouette.
 		badge.ZIndex = 8
 		label(badge, "DayLabel", "DAY " .. day, 0, 0, w - 28, 50, 30)
@@ -137,11 +137,11 @@ function Panels.daily(modal: Frame, context: any): () -> ()
 			label(button, "Amount", "+" .. Config.format(value) .. " " .. string.upper(kind), 4, 33, w - 8, 39, 24)
 			Kit.icon(button, kind, (w - 90) / 2, 72, 90, 90).ZIndex = 3
 		end
-		local shade = Kit.frame(button, "ClaimedShade", 0, 0, w, h, C(10, 13, 22))
+		local shade = Kit.frame(button, "ClaimedShade", 0, 0, w, h, P.Deep)
 		shade.BackgroundTransparency = 0.48
 		shade.ZIndex = 7
 		Kit.corner(shade, 7)
-		local badgeShade = Kit.frame(badge, "ClaimedShade", 0, 0, w - 28, 50, C(10, 13, 22))
+		local badgeShade = Kit.frame(badge, "ClaimedShade", 0, 0, w - 28, 50, P.Deep)
 		badgeShade.BackgroundTransparency = shade.BackgroundTransparency
 		badgeShade.ZIndex = 7
 		Kit.corner(badgeShade, 8)
@@ -156,7 +156,7 @@ function Panels.daily(modal: Frame, context: any): () -> ()
 			available = false,
 		})
 	end
-	local hint = label(modal, "DailyHint", "CLAIM YOUR REWARD", 20, 493, 780, 43, 32, C(123, 255, 32))
+	local hint = label(modal, "DailyHint", "CLAIM YOUR REWARD", 20, 493, 780, 43, 32, P.Lime)
 	local connection = RunService.RenderStepped:Connect(function()
 		for _, card in cards do
 			card.pulse.Scale = if card.available and not Motion.reduced(modal)

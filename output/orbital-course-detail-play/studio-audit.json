@@ -1,0 +1,223 @@
+{
+  "scene": {
+    "flags": [],
+    "idempotent": true,
+    "roots": {
+      "1": "FootballCourse",
+      "2": "Lobby",
+      "3": "TrainingArea"
+    },
+    "finishZ": -2459.60009765625,
+    "results": {
+      "Venus": {
+        "rays": 45,
+        "studs": 203,
+        "west": 3,
+        "east": 3,
+        "rails": 10,
+        "corners": 184,
+        "parts": 453
+      },
+      "Jupiter": {
+        "rays": 45,
+        "studs": 182,
+        "west": 3,
+        "east": 3,
+        "rails": 10,
+        "corners": 184,
+        "parts": 698
+      },
+      "Neptune": {
+        "rays": 45,
+        "studs": 226,
+        "west": 3,
+        "east": 3,
+        "rails": 10,
+        "corners": 188,
+        "parts": 623
+      },
+      "Saturn": {
+        "rays": 45,
+        "studs": 220,
+        "west": 4,
+        "east": 3,
+        "rails": 10,
+        "corners": 188,
+        "parts": 450
+      },
+      "Earth": {
+        "rays": 45,
+        "studs": 209,
+        "west": 3,
+        "east": 3,
+        "rails": 10,
+        "corners": 160,
+        "parts": 911
+      },
+      "Mercury": {
+        "rays": 45,
+        "studs": 225,
+        "west": 4,
+        "east": 3,
+        "rails": 10,
+        "corners": 284,
+        "parts": 446
+      },
+      "Mars": {
+        "rays": 45,
+        "studs": 214,
+        "west": 3,
+        "east": 4,
+        "rails": 10,
+        "corners": 184,
+        "parts": 671
+      },
+      "Uranus": {
+        "rays": 45,
+        "studs": 198,
+        "west": 3,
+        "east": 3,
+        "rails": 10,
+        "corners": 184,
+        "parts": 539
+      }
+    }
+  },
+  "totals": {
+    "rays": 360,
+    "studs": 1677,
+    "west": 26,
+    "east": 25,
+    "rails": 80,
+    "corners": 1556,
+    "parts": 4791
+  },
+  "walking": {
+    "ok": true,
+    "data": {
+      "rail": {
+        "1": {
+          "standing": true,
+          "edge": 59.466796875,
+          "side": -1,
+          "blocked": true
+        },
+        "2": {
+          "standing": true,
+          "edge": 59.478515625,
+          "side": 1,
+          "blocked": true
+        }
+      },
+      "seams": {
+        "1": {
+          "height": 26.998023986816406,
+          "crossed": true,
+          "seam": 1
+        },
+        "2": {
+          "height": 26.998023986816406,
+          "crossed": true,
+          "seam": 2
+        },
+        "3": {
+          "height": 26.998023986816406,
+          "crossed": true,
+          "seam": 3
+        },
+        "4": {
+          "height": 26.998023986816406,
+          "crossed": true,
+          "seam": 4
+        },
+        "5": {
+          "height": 26.99802017211914,
+          "crossed": true,
+          "seam": 5
+        },
+        "6": {
+          "height": 26.998023986816406,
+          "crossed": true,
+          "seam": 6
+        },
+        "7": {
+          "height": 26.998023986816406,
+          "crossed": true,
+          "seam": 7
+        }
+      }
+    }
+  },
+  "migration": {
+    "fieldRetained": true,
+    "authoredRetained": true,
+    "previousRemoved": true,
+    "reused": true,
+    "newVersion": 2
+  },
+  "updateLog": {
+    "expanded": {
+      "avatarLoaded": true,
+      "height": 148,
+      "detailFits": true,
+      "expanded": true,
+      "author": "MMA_AMM19  ·  Planetary reference selection and art direction"
+    },
+    "collapsed": {
+      "height": 0,
+      "expanded": false,
+      "scroll": 200
+    },
+    "closed": true
+  },
+  "solar": {
+    "zones": [
+      {
+        "name": "01-neptune",
+        "solar": 1,
+        "streamedModels": 34
+      },
+      {
+        "name": "02-uranus",
+        "solar": 1,
+        "streamedModels": 34
+      },
+      {
+        "name": "03-saturn",
+        "solar": 1,
+        "streamedModels": 35
+      },
+      {
+        "name": "04-jupiter",
+        "solar": 1,
+        "streamedModels": 28
+      },
+      {
+        "name": "05-mars",
+        "solar": 1,
+        "streamedModels": 26
+      },
+      {
+        "name": "06-earth",
+        "solar": 1,
+        "streamedModels": 24
+      },
+      {
+        "name": "07-venus",
+        "solar": 1,
+        "streamedModels": 26
+      },
+      {
+        "name": "08-mercury",
+        "solar": 0.630979061126709,
+        "streamedModels": 24
+      }
+    ],
+    "finishTransparency": 0.001403271802701056
+  },
+  "projectAudit": {
+    "status": "blocked",
+    "instance": "Workspace.Map.World2.TrainingArea.Lanes.TrainingLane5.BiomeReferenceVisuals.CrystalSide1",
+    "reason": "Unclassified invisible part"
+  }
+}

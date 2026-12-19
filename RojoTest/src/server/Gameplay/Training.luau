@@ -7,6 +7,10 @@ local TrainingMotion = require(game.ReplicatedStorage.Shared.TrainingMotion)
 local Area = require(game.ReplicatedStorage.Shared.TrainingArea)
 local Data = require(game.ReplicatedStorage.Shared.Core.ProfileData)
 local Boost = require(game.ReplicatedStorage.Shared.Core.TrainingBoost)
+local Course = require(game.ReplicatedStorage.Shared.Core.CourseProgress)
+local Balance = require(game.ReplicatedStorage.Shared.Core.Balance)
+local PremiumOffers = require(game.ReplicatedStorage.Shared.Core.PremiumOffers)
+local WorldRefs = require(game.ReplicatedStorage.Shared.WorldRefs)
 
 local Tutorial = require(game.ReplicatedStorage.Shared.Core.Tutorial)
 
@@ -14,6 +18,7 @@ local Training = {}
 
 export type Context = {
 	states: { [Player]: any },
+	arenas: { [number]: any },
 	Config: any,
 	effect: RemoteEvent,
 	publish: (Player, string?) -> (),
@@ -28,11 +33,56 @@ export type Context = {
 }
 
 function Training.run(context: Context)
+	for world, prices in Balance.LanePrices do
+		local arena = context.arenas[world]
+		local zone = arena and WorldRefs.training(arena)
+		for index = 2, #prices do
+			local upgrade = PremiumOffers.lane(world, index) ~= nil
+			local lane = zone and zone:FindFirstChild("TrainingLane" .. (if upgrade then index - 1 else index))
+			local pad = lane and lane:FindFirstChild("StartingPad")
+			if not pad or not pad:IsA("BasePart") then
+				continue
+			end
+			local price = prices[index]
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.Name = "UnlockTrainingLane"
+			prompt.ActionText = "Unlock • " .. context.Config.format(price) .. " Wins"
+			prompt.ObjectText = if upgrade then "64x Skill upgrade" else "Training lane " .. index
+			prompt.MaxActivationDistance = 10
+			prompt.RequiresLineOfSight = false
+			prompt:SetAttribute("TrainingWorld", world)
+			prompt:SetAttribute("TrainingIndex", index)
+			prompt:AddTag("TrainingLaneUnlock")
+			prompt.Parent = pad
+			prompt.Triggered:Connect(function(player)
+				local s = context.states[player]
+				local root, hum = context.rootFor(player)
+				if
+					not s
+					or s.data.world ~= world
+					or not root
+					or not hum
+					or hum.Health <= 0
+					or os.clock() < s.busyUntil
+					or (root.Position - pad.Position).Magnitude > 12
+					or player:GetAttribute("AdminFlight")
+					or player:GetAttribute("DevPreviewWorld")
+				then
+					return
+				end
+				local _, notice = Data.unlockLane(s.data, index)
+				if notice then
+					context.publish(player, notice)
+				end
+			end)
+		end
+	end
 	task.spawn(function()
 		while true do
 			task.wait(0.1)
 			for player, s in context.states do
 				if player:GetAttribute("AdminFlight") == true or player:GetAttribute("DevPreviewWorld") ~= nil then
+					context.kickTiming.cancel(player)
 					continue
 				end
 				context.kickTiming.validate(player)
@@ -45,11 +95,21 @@ function Training.run(context: Context)
 						local strip = entry and entry.strip
 						if strip then
 							if Area.contains(strip, pos.Position) then
-								if s.data.rebirths >= def.rebirths then
+								if Balance.trainingLaneUnlocked(s.data, i, def.rebirths) then
 									laneIndex = i
 								else
 									if os.clock() > (s.lockNotice or 0) then
-										context.publish(player, "Need " .. def.rebirths .. " rebirths for this lane")
+										local note = if PremiumOffers.lane(s.data.world, i)
+											then "Unlock this premium lane at its entrance"
+											elseif
+												Balance.LanePrices[s.data.world]
+											then "Unlock this lane at its starting pad"
+											else "Need " .. Balance.laneRebirthRequirement(
+												s.data.world,
+												i,
+												def.rebirths
+											) .. " rebirths for this lane"
+										context.publish(player, note)
 										s.lockNotice = os.clock() + 4
 									end
 								end
@@ -77,8 +137,9 @@ function Training.run(context: Context)
 				local serverNow = workspace:GetServerTimeNow()
 				local contacts = 0
 				while s.lane and s.nextTraining and serverNow >= s.nextTraining and contacts < 8 do
-					local cycleGain = context.Config.Lanes[s.lane].multiplier
+					local gainMultiplier = Balance.trainingLaneMultiplier(s.data, context.Config.Lanes, s.lane)
 						* context.multiplier(s)
+					local cycleGain = gainMultiplier
 						* context.Config.Balance.TrainingSkillPerSecond
 						* context.Config.TrainingCycle
 					local gain, remainder = TrainingMotion.reward(cycleGain, s.lane, s.gainRemainder)
@@ -100,6 +161,7 @@ function Training.run(context: Context)
 					gain = Boost.reward(gain, s.trainingBoostCycle, s.trainingCycle, boostMultiplier)
 					local beforeLevel = context.Config.level(s.data.skill, s.data.rebirths)
 					Data.add(s.data, "skill", gain)
+					Course.add(s.data, TrainingMotion.contactInterval(s.lane, s.trainingHit, s.trainingCycle))
 					Tutorial.train(s.data, gain)
 					local gainedLevels = math.max(0, context.Config.level(s.data.skill, s.data.rebirths) - beforeLevel)
 					s.trainingLevelsGained = (s.trainingLevelsGained or 0) + gainedLevels
@@ -114,6 +176,10 @@ function Training.run(context: Context)
 					contacts += 1
 					s.nextPublish = 0
 					if s.trainingHit > TrainingMotion.hitCount(s.lane) then
+						if Balance.LanePrices[s.data.world] and not PremiumOffers.lane(s.data.world, s.lane) then
+							local key = tostring(s.data.world)
+							s.data.worldPractice[key] = math.max(s.data.worldPractice[key] or 0, s.lane)
+						end
 						s.trainingHit = 1
 						s.trainingCycle += 1
 					end

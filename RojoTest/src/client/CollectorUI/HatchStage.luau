@@ -5,18 +5,21 @@
 local React = require(game.ReplicatedStorage.Packages.React)
 local Run = game:GetService("RunService")
 local UserInput = game:GetService("UserInputService")
-local SoundService = game:GetService("SoundService")
-local Debris = game:GetService("Debris")
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local Sequence = require(game.ReplicatedStorage.Shared.Core.HatchSequence)
-local LevelSound = require(game.ReplicatedStorage.Shared.LevelUpSound)
+local OceanCatalog = require(game.ReplicatedStorage.Shared.OceanEggCatalog)
 local U = require(script.Parent.Components)
 local T = require(script.Parent.Theme)
 local HatchEffects = require(script.Parent.HatchEffects)
+local HatchSound = require(script.Parent.HatchSound)
+local Score = require(script.Parent.HatchScore)
+local Media = require(script.Parent.HatchMedia)
 local Egg = require(script.Parent.HatchEgg)
 local Roulette = require(script.Parent.HatchRoulette)
 local Scenery = require(script.Parent.HatchScenery)
 local Presentation = require(script.Parent.Parent.Modules.UiPresentation)
+local PaidRewards = require(game.ReplicatedStorage.Shared.Core.PaidRewards)
+local Cinema = require(script.Parent.HatchCinema)
 local e = React.createElement
 
 type Pet = {
@@ -25,10 +28,13 @@ type Pet = {
 	name: string,
 	rarity: string,
 	boost: number,
+	eggId: string?,
+	sourceWorld: number?,
 	fresh: boolean?,
 	owned: number?,
 }
 type Props = {
+	Active: boolean?,
 	Width: number,
 	Height: number,
 	Hatched: { Pet },
@@ -39,6 +45,7 @@ type Props = {
 	Request: ((string, any?, any?) -> ())?,
 	Busy: boolean?,
 	PaidRandomRestricted: boolean?,
+	RepeatHatch: boolean?,
 	Variant: number?,
 	-- Offline capture: a fixed clock with synthetic clicks.
 	PreviewTime: number?,
@@ -53,57 +60,21 @@ type EggEntry = {
 	tier: number,
 	track: Egg.Track,
 }
-type Session = { start: number, clicks: { number }, eggs: { EggEntry }, played: { [string]: boolean } }
+type Cue = { at: number, name: string, speed: number?, haptic: string? }
+type Session = {
+	time: number,
+	quick: boolean,
+	clicks: { number },
+	pressed: { number },
+	eggs: { EggEntry },
+	cues: { Cue },
+	nextCue: number,
+	featured: EggEntry?,
+}
 
 -- Effects=false and the capture show the end state of the synthetic clicks.
 local SETTLED = 1000
-local INK = Color3.fromRGB(12, 13, 19)
-
--- Built-in sounds the game already uses; the SkippingSounds group applies the
--- Sound setting.
-local SOUNDS = {
-	Jump = { id = "rbxasset://sounds/action_jump.mp3", volume = 0.14, speed = 1.3 },
-	Land = { id = "rbxasset://sounds/action_jump_land.mp3", volume = 0.3, speed = 1 },
-	Upgrade = { id = "rbxasset://sounds/volume_slider.ogg", volume = 0.4, speed = 1 },
-	Burst = { id = "rbxasset://sounds/impact_explosion_03.mp3", volume = 0.2, speed = 1.3 },
-	Tick = { id = "rbxasset://sounds/volume_slider.ogg", volume = 0.1, speed = 2.2 },
-	Reveal = { id = LevelSound.id, volume = LevelSound.volume, speed = LevelSound.speed },
-	-- A deep boom when the light turns Legendary or Mythic.
-	Epic = { id = "rbxasset://sounds/impact_explosion_03.mp3", volume = 0.3, speed = 0.62 },
-}
--- Vibration on gamepads and phones that support it; one effect per kind.
-local HAPTICS = {
-	Land = Enum.HapticEffectType.GameplayCollision,
-	Upgrade = Enum.HapticEffectType.UINotification,
-	Burst = Enum.HapticEffectType.GameplayExplosion,
-}
-local haptics: { [string]: any } = {}
-local function buzz(name: string)
-	pcall(function()
-		local effect = haptics[name]
-		if effect == nil or effect.Parent == nil then
-			effect = Instance.new("HapticEffect")
-			effect.Type = HAPTICS[name]
-			effect.Parent = workspace
-			haptics[name] = effect
-		end
-		effect:Play()
-	end)
-end
-local function play(name: string, speed: number?)
-	local info = SOUNDS[name]
-	local sound = Instance.new("Sound")
-	sound.SoundId = info.id
-	sound.Volume = info.volume
-	sound.PlaybackSpeed = info.speed * (speed or 1)
-	local group = SoundService:FindFirstChild("SkippingSounds")
-	if group and group:IsA("SoundGroup") then
-		sound.SoundGroup = group
-	end
-	sound.Parent = SoundService
-	sound:Play()
-	Debris:AddItem(sound, 3)
-end
+local INK = T.Outline
 
 local function finishedAt(session: Session): number?
 	local latest = 0
@@ -112,86 +83,73 @@ local function finishedAt(session: Session): number?
 		if fill == nil then
 			return nil
 		end
-		latest = math.max(latest, fill + Sequence.Fill + 0.35)
+		latest = math.max(latest, fill + 0.57)
 	end
 	return latest
 end
 
--- Sounds of everything that happened by `t`, each moment once.
-local function cues(session: Session, t: number)
-	local played = session.played
-	local function cue(key: string, moment: number?, name: string, speed: number?, haptic: string?)
-		if moment and t >= moment and not played[key] then
-			played[key] = true
-			-- A moment that passed long ago (a stalled frame) stays silent.
-			if t - moment < 0.25 then
-				play(name, speed)
-				if haptic then
-					buzz(haptic)
-				end
-			end
+local function schedule(session: Session, click: number)
+	local function cue(moment: number?, name: string, speed: number?, haptic: string?)
+		if moment then
+			table.insert(session.cues, { at = moment, name = name, speed = speed, haptic = haptic })
 		end
 	end
-	for k, click in session.clicks do
-		cue("Jump" .. k, click, "Jump", 0.95 + k * 0.05)
-		cue("Land" .. k, click + Sequence.Jump, "Land", 1, "Land")
+	local index = #session.clicks
+	local lead = session.featured or session.eggs[1]
+	if not lead then
+		return
 	end
-	for i, entry in session.eggs do
-		local track = entry.track
-		for k = 1, #session.clicks do
-			if (track.plan[k] or 1) > (track.plan[k - 1] or 1) then
-				cue(
-					"Up" .. i .. "_" .. k,
-					session.clicks[k] + track.delay + Sequence.Jump,
-					"Upgrade",
-					0.8 + track.plan[k] * 0.15,
-					"Upgrade"
-				)
-			end
-		end
-		local finale = Sequence.finale(session.clicks, track.delay)
-		local last = track.plan[Sequence.Clicks + 1]
-		if finale and last > track.plan[Sequence.Clicks] then
-			cue("Late" .. i, finale + Sequence.FinaleUpgrade, "Upgrade", 0.8 + last * 0.15, "Upgrade")
-		end
-		-- One boom for the whole stage, at the first egg that turns epic.
-		cue("Epic", Sequence.reached(track.plan, session.clicks, track.delay, Sequence.EpicTier), "Epic", 1, "Burst")
-		-- The eggs of a triple burst and tick together: the first egg plays the
-		-- burst, the last one (its frames contain the others') the ticks.
-		if i == 1 then
-			cue("Burst", Egg.burst(track), "Burst", 1, "Burst")
-		end
-		local start = Egg.rouletteStart(track)
-		if start and i == #session.eggs then
-			for n, frame in track.frames do
-				cue("Tick" .. i .. "_" .. n, start + frame.at, "Tick", 1 + (i - 1) * 0.06)
-			end
-		end
-		cue(
-			"Reveal" .. i,
-			Egg.fill(track),
-			if i == 1 then "Reveal" else "Upgrade",
-			if i == 1 then 1 else 1.5,
-			if i == 1 then "Upgrade" else nil
-		)
+	local track = lead.track
+	local land = if session.quick then 0.05 else click + Sequence.Jump + track.delay
+	cue(land, Score.crack(index), 1, "Land")
+	if not session.quick and index < Sequence.Clicks then
+		return
 	end
+	local shaking = Sequence.finale(session.clicks, track.delay)
+	if shaking then
+		local duration = if track.feature
+			then (if track.ocean then Sequence.OceanPause else Sequence.SolarPause)
+			else Sequence.Charge
+		-- The shell rocks faster until it freezes. Leave room for the break.
+		cue(shaking + duration * 0.32, "Crack3", 1)
+		cue(shaking + duration * 0.70, "Crack1", 1)
+	end
+	cue(Egg.burst(track), "Split", 1, "Burst")
+	local start = Egg.rouletteStart(track)
+	if start and #track.frames > 1 then
+		cue(start, "Spin", 1)
+	end
+	cue(Egg.fill(track), "Reward", 1, "Upgrade")
+	for _, other in session.eggs do
+		if lead.track.feature and not other.track.feature then
+			cue(Egg.burst(other.track), "SideSplit", 1)
+			break
+		end
+	end
+	table.sort(session.cues, function(a, b)
+		return a.at < b.at
+	end)
 end
 
 -- The same hatch once more: the egg of the pets, their count and the price,
 -- or nil when the player cannot pay, has no room or the pets came from no egg.
-local function againOf(p: Props, eggs: { EggEntry }): { egg: string, count: number, cost: number }?
+local function againOf(p: Props): { egg: string, count: number, cost: number }?
+	local eggs = p.Hatched
 	local count = #eggs
 	if count ~= 1 and count ~= 3 then
 		return nil
 	end
-	local eggId = Roulette.eggOf(eggs[1].pet)
+	local eggId = Roulette.eggOf(eggs[1])
 	for _, entry in eggs do
-		if Roulette.eggOf(entry.pet) ~= eggId then
+		if Roulette.eggOf(entry) ~= eggId then
 			return nil
 		end
 	end
 	local data = p.Data
 	if not data or data.wins == nil then
+		return nil
+	end
+	if eggs[1].sourceWorld and eggs[1].sourceWorld ~= data.world then
 		return nil
 	end
 	local egg = eggId and Config.find(Config.eggsForWorld(data.world), eggId)
@@ -200,7 +158,11 @@ local function againOf(p: Props, eggs: { EggEntry }): { egg: string, count: numb
 	end
 	local cost = Config.eggCost(egg, data.world) * count
 	local pets = if p.Inventory then #p.Inventory.pets else 0
-	if data.wins < cost or pets + count > 60 then
+	if
+		data.wins < cost
+		or pets + count > 60
+		or not Config.Balance.shopUnlocked(data, Config.eggRequiredDistance(egg.id))
+	then
 		return nil
 	end
 	return { egg = egg.id, count = count, cost = cost }
@@ -213,10 +175,10 @@ local function TapHint(p: { At: ((number) -> any) -> any, Session: Session, Widt
 		return t - (if last then last + Sequence.Jump else 0)
 	end
 	local function alpha(t: number): number
-		if #session.clicks >= Sequence.Clicks then
-			return 1
-		end
-		return 1 - Egg.smooth((t - 0.3) / 0.3)
+		local last = session.clicks[Sequence.Clicks]
+		return if last
+			then math.max(1 - Egg.smooth((t - 0.3) / 0.3), Egg.smooth((t - last - Sequence.Jump) / 0.18))
+			else 1 - Egg.smooth((t - 0.3) / 0.3)
 	end
 	local pips = {}
 	local gap, pip = 10, 14
@@ -230,13 +192,13 @@ local function TapHint(p: { At: ((number) -> any) -> any, Session: Session, Widt
 				p.Height - 16
 			),
 			Size = at(function(t)
-				local click = session.clicks[k]
+				local click = session.pressed[k]
 				local s = pip * (if click and t >= click then Egg.pop((t - click) / 0.2) else 0.8)
 				return UDim2.fromOffset(s, s)
 			end),
 			BackgroundColor3 = at(function(t)
-				local click = session.clicks[k]
-				return if click and t >= click then T.Gold else Color3.fromRGB(122, 130, 138)
+				local click = session.pressed[k]
+				return if click and t >= click then T.Gold else T.Slot
 			end),
 			BackgroundTransparency = at(alpha),
 			BorderSizePixel = 0,
@@ -252,7 +214,10 @@ local function TapHint(p: { At: ((number) -> any) -> any, Session: Session, Widt
 		BackgroundTransparency = 1,
 		Position = UDim2.fromOffset(p.Width / 2, p.Height - 46),
 		Size = UDim2.fromOffset(p.Width - 20, 30),
-		Text = Presentation.hatchHint(),
+		Text = at(function(t)
+			local last = session.pressed[Sequence.Clicks]
+			return if last and t >= last then "Opening…" else Presentation.hatchHint()
+		end),
 		Font = Enum.Font.GothamBlack,
 		TextSize = 22,
 		TextColor3 = Color3.new(1, 1, 1),
@@ -275,78 +240,242 @@ local function TapHint(p: { At: ((number) -> any) -> any, Session: Session, Widt
 	)
 end
 
-return function(p: Props)
+local function controls(p: Props, visible: any)
+	local w, h = p.Width, p.Height
+	local children: { [string]: any } = {}
+	-- Open again: the same egg and count, shown only when the player can pay
+	-- for it and has room for the pets.
+	local again = againOf(p)
+	local request = p.Request
+	local againWidth = 300
+	local rowLeft = math.floor((w - (if again and request then 240 + 16 + againWidth else 240)) / 2)
+	if again and request then
+		children.Again = e("Frame", {
+			Name = "HatchOpenAgain",
+			Size = UDim2.fromOffset(againWidth, 46),
+			Position = UDim2.fromOffset(rowLeft + 240 + 16, h - 78),
+			BackgroundTransparency = 1,
+			Visible = visible,
+			ZIndex = 20,
+		}, {
+			Button = e(U.Button, {
+				Name = "OpenAgain",
+				Text = "Open again / " .. Config.format(again.cost) .. " Wins",
+				Size = UDim2.fromOffset(againWidth, 46),
+				Position = UDim2.fromOffset(0, 0),
+				Color = T.Colors.Eggs,
+				OnActivated = function()
+					request("Hatch", again.egg, again.count)
+				end,
+				Disabled = p.Busy == true,
+			}),
+		})
+	end
+	children.Continue = e("Frame", {
+		Name = "HatchContinue",
+		Size = UDim2.fromOffset(240, 46),
+		Position = UDim2.fromOffset(rowLeft, h - 78),
+		BackgroundTransparency = 1,
+		Visible = visible,
+		ZIndex = 20,
+	}, {
+		Button = e(U.Button, {
+			Name = "Continue",
+			Text = "Continue",
+			Size = UDim2.fromOffset(240, 46),
+			Position = UDim2.fromOffset(0, 0),
+			Color = T.Colors.Pets,
+			OnActivated = p.Close,
+			Disabled = false,
+		}),
+	})
+	return children
+end
+
+local function classic(p: Props)
 	local fixed = p.PreviewTime ~= nil or p.Reduced == true
-	local session: Session = React.useMemo(function()
-		local random = if fixed then Random.new(7) else Random.new()
-		local function roll(): number
-			return random:NextNumber()
-		end
-		local clicks = if fixed then table.clone(Sequence.PreviewClicks) else {}
-		local eggs: { EggEntry } = {}
-		for i, pet in p.Hatched do
-			local pool, final, eggId = Roulette.pool(pet, p.EggId or "Common")
-			if p.Reduced or p.PaidRandomRestricted then
-				-- Guaranteed regional rewards never suggest other random outcomes.
-				pool, final = { pool[final] }, 1
+	local world = p.Data and p.Data.world or 1
+	local ocean = world == 2
+	local atlasReady, setAtlasReady = React.useState(Media.atlasReady)
+	local hasAtlas = atlasReady or Media.atlasReady()
+	React.useEffect(function()
+		return Media.preloadAtlas(setAtlasReady)
+	end, {})
+	local session: Session = React.useMemo(
+		function()
+			local random = if fixed then Random.new(7) else Random.new()
+			local function roll(): number
+				return random:NextNumber()
 			end
-			local tier = Sequence.tierOf(pet.rarity)
-			local frames, stop = Sequence.roulette(#pool, final, Sequence.Spin + (i - 1) * Sequence.Stagger, roll)
-			eggs[i] = {
-				pet = pet,
-				pool = pool,
-				final = final,
-				eggId = eggId,
-				tier = tier,
-				track = {
-					clicks = clicks,
-					plan = Sequence.plan(tier, roll),
-					delay = (i - 1) * Sequence.EggDelay,
-					frames = frames,
-					stop = stop,
-				},
+			local hasFeature = false
+			for _, pet in p.Hatched do
+				hasFeature = hasFeature or Sequence.tierOf(pet.rarity) >= Sequence.EpicTier
+			end
+			local quick = p.RepeatHatch == true and not hasFeature
+			local clicks = if quick then { 0 } elseif fixed then table.clone(Sequence.PreviewClicks) else {}
+			local eggs: { EggEntry } = {}
+			local featured: EggEntry?
+			local featureCount = 0
+			for i, pet in p.Hatched do
+				local pool, final, eggId = Roulette.pool(pet, p.EggId or "Common")
+				local admin = PaidRewards.isPaid(pet.id)
+				local guaranteed = admin or p.PaidRandomRestricted == true or #pool == 1
+				if quick or p.Reduced or p.PaidRandomRestricted or admin then
+					-- Guaranteed regional rewards never suggest other random outcomes.
+					pool, final = { pool[final] }, 1
+				end
+				local tier = Sequence.tierOf(pet.rarity)
+				local feature = tier >= Sequence.EpicTier
+				local ceremony: Sequence.Ceremony = if quick
+					then "quick"
+					elseif feature then (if ocean then "ocean" else "solar")
+					else "standard"
+				local delay = if feature then featureCount * Sequence.EggDelay else 0
+				local baseSpin = if quick
+					then Sequence.QuickSpin
+					elseif ocean and #pool == 1 then Sequence.OceanStop
+					else Sequence.Spin
+				local frames, stop = Sequence.roulette(#pool, final, baseSpin, roll)
+				if feature then
+					featureCount += 1
+				end
+				eggs[i] = {
+					pet = pet,
+					pool = pool,
+					final = final,
+					eggId = eggId,
+					tier = tier,
+					track = {
+						clicks = clicks,
+						plan = Sequence.plan(tier, roll),
+						delay = delay,
+						frames = frames,
+						stop = stop,
+						ceremony = ceremony,
+						feature = feature,
+						ocean = ocean,
+						guaranteed = guaranteed,
+					},
+				}
+				if feature and (not featured or tier > featured.tier) then
+					featured = eggs[i]
+				end
+			end
+			local prepared: Session = {
+				time = 0,
+				quick = quick,
+				clicks = clicks,
+				pressed = table.clone(clicks),
+				eggs = eggs,
+				cues = {},
+				nextCue = 1,
+				featured = featured,
 			}
-		end
-		return { start = os.clock(), clicks = clicks, eggs = eggs, played = {} }
-	end, { p.Hatched, p.PreviewTime ~= nil, p.Reduced == true } :: { any })
+			return prepared
+		end,
+		{
+			p.Hatched,
+			p.EggId or "",
+			p.PreviewTime ~= nil,
+			p.Reduced == true,
+			p.PaidRandomRestricted == true,
+			world,
+			p.RepeatHatch == true,
+		} :: { any }
+	)
 	local function now(): number
 		if p.PreviewTime ~= nil then
 			return p.PreviewTime
 		end
-		return if p.Reduced then SETTLED else os.clock() - session.start
+		return if p.Reduced then SETTLED else session.time
 	end
+	local eggUpdates = React.useMemo(function()
+		return {} :: { [(number) -> ()]: boolean }
+	end, {})
+	local subscribe = React.useCallback(function(update: (number) -> ())
+		eggUpdates[update] = true
+		return function()
+			eggUpdates[update] = nil
+		end
+	end, { eggUpdates })
 	local time, setTime = React.useBinding(0)
+	local revealTime, setRevealTime = React.useBinding(-1)
+	local hover, setHover = React.useBinding(0)
+	local sound = React.useRef(nil :: typeof(HatchSound.new())?)
 	React.useEffect(function()
-		if fixed then
+		if fixed or p.Active == false then
 			return
 		end
+		setHover(0)
 		setTime(now())
-		local connection
-		connection = Run.RenderStepped:Connect(function()
-			local t = os.clock() - session.start
-			setTime(t)
-			cues(session, t)
-			local finished = finishedAt(session)
-			-- The light keeps turning a little after the reveal, then the clock rests.
-			if finished and t > finished + 1.5 then
-				connection:Disconnect()
+		setRevealTime(-1)
+		local audio = HatchSound.new()
+		sound.current = audio
+		if session.quick then
+			table.clear(session.cues)
+			session.nextCue = 1
+			schedule(session, 0)
+		end
+		local holding, idleTime, credit = false, 0, 0
+		local connection = Run.PreRender:Connect(function(delta)
+			if holding then
+				idleTime += math.min(delta, 0.1)
+				credit += delta
+				if credit >= 1 / 30 - 0.0001 then
+					credit = math.clamp(credit - 1 / 30, 0, 1 / 30)
+					setHover(idleTime)
+				end
+				return
 			end
+			local t = session.time + Sequence.visualDelta(delta)
+			session.time = t
+			for update in eggUpdates do
+				update(t)
+			end
+			setTime(t)
+			-- Leave the hidden burst and roulette bindings idle during the clicks.
+			-- The burst flash begins a fraction of a second before the shell breaks.
+			for _, entry in session.eggs do
+				local burst = Egg.burst(entry.track)
+				if burst and t >= burst - 0.08 then
+					setRevealTime(t)
+					break
+				end
+			end
+			local event = session.cues[session.nextCue]
+			while event and event.at <= t do
+				audio.play(event.name, event.speed, event.haptic)
+				session.nextCue += 1
+				event = session.cues[session.nextCue]
+			end
+			local finished = finishedAt(session)
+			-- Freeze the roulette, labels and cues. Only the granted portraits float.
+			holding = finished ~= nil and t > finished + 1.5
 		end)
 		return function()
 			connection:Disconnect()
+			sound.current = nil
+			audio.destroy()
 		end
-	end, { session } :: { any })
+	end, { session, p.Active ~= false } :: { any })
 	local function tap()
-		if fixed then
+		if fixed or session.quick then
 			return
 		end
-		local startAt = Sequence.accept(session.clicks, now())
+		local pressedAt = now()
+		local startAt = Sequence.accept(session.clicks, pressedAt)
 		if startAt then
 			table.insert(session.clicks, startAt)
+			table.insert(session.pressed, pressedAt)
+			local audio = sound.current
+			if audio then
+				audio.play("Press")
+			end
+			schedule(session, startAt)
 		end
 	end
 	React.useEffect(function()
-		if fixed then
+		if fixed or session.quick then
 			return
 		end
 		local connection = UserInput.InputBegan:Connect(function(input, processed)
@@ -367,20 +496,25 @@ return function(p: Props)
 		end
 		return time:map(fn)
 	end
+	local function atReveal(fn: (number) -> any): any
+		if fixed then
+			return fn(now())
+		end
+		return revealTime:map(fn)
+	end
 
 	local w, h = p.Width, p.Height
 	local count = math.max(1, #session.eggs)
 	-- The eggs of a triple stand side by side on their own pedestals, close
 	-- enough to share the plaza on a wide screen.
-	local spacing = math.min((w - 16) / count, h * 0.52)
+	local spacing = math.min((w - 16) / count, h * (if count == 1 then 0.69 else 0.52))
 	local eggSize =
-		math.round(math.min(spacing * (if count == 1 then 0.9 else 0.72), h * (if count == 1 then 0.6 else 0.42)))
+		math.round(math.min(spacing * (if count == 1 then 0.9 else 0.72), h * (if count == 1 then 0.61 else 0.42)))
 	local groundY = math.round(h * (if count == 1 then 0.72 else 0.7))
 	local spots: { Scenery.Spot } = {}
 	for i = 1, count do
 		spots[i] = { x = math.round(w / 2 + (i - (count + 1) / 2) * spacing), y = groundY, size = eggSize }
 	end
-	local world = p.Data and p.Data.world or 1
 	-- The garden follows the light of every egg; effects off keeps it still.
 	local lights: { Scenery.Light }? = nil
 	if not p.Reduced then
@@ -406,38 +540,59 @@ return function(p: Props)
 		lights = list
 	end
 	local children: { [string]: any } = {
-		Scenery = e(Scenery.View, { At = at, Now = now, Width = w, Height = h, Spots = spots, Lights = lights }),
+		Scenery = e(Scenery.View, {
+			At = at,
+			Now = now,
+			Width = w,
+			Height = h,
+			Spots = spots,
+			Lights = lights,
+			Ocean = ocean,
+			Subscribe = subscribe,
+			PreviewTime = p.PreviewTime,
+		}),
 	}
+	local overlays: { [string]: any } = {}
 	for i, entry in session.eggs do
 		local foot = Vector2.new(spots[i].x, groundY)
 		local eggCenter = foot - Vector2.new(0, math.round(eggSize * Egg.Foot))
-		local egg = Config.find(Config.Eggs, entry.eggId) or Config.Eggs[1]
+		local egg = Config.find(Config.eggsForWorld(world), entry.eggId) or Config.Eggs[1]
+		local catalog = OceanCatalog.find(entry.eggId, world)
+		local shellColor = if catalog then catalog.color else egg.color
+		local track = entry.track
 		if not p.Reduced then
 			children["Egg" .. i] = e(Egg.View, {
 				At = at,
 				Now = now,
-				Track = entry.track,
+				Subscribe = subscribe,
+				Track = track,
 				Center = eggCenter,
 				Size = eggSize,
-				EggId = egg.id,
+				EggId = entry.eggId,
 				World = world,
-				ShellColor = egg.color,
+				Single = count == 1,
+				ShellColor = shellColor,
+				JellyCracks = catalog ~= nil and (catalog.theme == "Jelly" or catalog.theme == "Pearl"),
 			})
 			children["Effects" .. i] = e(HatchEffects, {
-				At = at,
+				At = atReveal,
+				ChargeAt = at,
 				Center = eggCenter,
-				Size = eggSize * (if count == 1 then 1.1 else 0.95),
+				Size = eggSize,
+				Track = track,
 				Age = function(t: number): number
-					local burst = Egg.burst(entry.track)
+					local burst = Egg.burst(track)
 					return if burst then t - burst else -math.huge
 				end,
-				ShellColor = egg.color,
 				Color = Egg.TierColors[entry.tier],
+				Single = count == 1,
 			})
 		end
 		children["Pet" .. i] = e(Roulette.View, {
-			At = at,
-			Track = entry.track,
+			At = atReveal,
+			Hover = if fixed then nil else hover,
+			Side = i - (count + 1) / 2,
+			Track = track,
 			Pool = entry.pool,
 			Final = entry.final,
 			Pet = entry.pet,
@@ -445,11 +600,14 @@ return function(p: Props)
 			Foot = foot,
 			Size = eggSize,
 			Width = spacing - 8,
+			Height = h,
 			Single = count == 1,
+			Reduced = p.Reduced == true,
+			HasAtlas = hasAtlas,
 		})
-		if i == 1 and not fixed then
+		if i == 1 and not fixed and not session.quick then
 			-- The egg itself is a button too, so the tutorial can point at it.
-			children.EggTap = e("TextButton", {
+			overlays.EggTap = e("TextButton", {
 				Name = "HatchTap",
 				Text = "",
 				AutoButtonColor = false,
@@ -465,31 +623,69 @@ return function(p: Props)
 			})
 		end
 	end
-	if not p.Reduced then
-		children.Hint = e(TapHint, { At = at, Session = session, Width = w, Height = h })
+	if not p.Reduced and not session.quick then
+		overlays.Hint = e(TapHint, { At = at, Session = session, Width = w, Height = h })
 	end
 	-- Landings, upgrades and the burst knock the whole scene; the buttons
 	-- below stay still.
-	local amplitude = h * 0.014
-	children = {
-		Shake = e("Frame", {
-			Name = "HatchShake",
-			BackgroundTransparency = 1,
-			Size = UDim2.fromScale(1, 1),
-			Position = if p.Reduced
-				then UDim2.new()
-				else at(function(t)
-					local strength = 0
-					for _, entry in session.eggs do
-						local track = entry.track
-						strength = math.max(strength, Sequence.shake(track.plan, track.clicks, t, track.delay))
+	local amplitude = h * 0.009
+	local function computeShot(t: number): (number, number, number)
+		local hero = session.featured
+		if not hero then
+			return 0, 0, 1
+		end
+		local track = hero.track
+		local finale = Sequence.finale(track.clicks, track.delay)
+		local burst = Egg.burst(track)
+		if not finale or not burst or t < finale or t > burst + 0.6 then
+			return 0, 0, 1
+		end
+		local shot = Sequence.shot(t - finale, track.ceremony)
+		local follow = shot.lift * (1 - Egg.smooth((t - burst) / 0.60))
+		local near = shot.near * (1 - shot.retreat)
+		local pan = shot.pan * eggSize * (if count == 1 then 1 else 0.65)
+		return pan, follow * eggSize * 0.13, if count == 1 then 1 + 0.13 * near + 0.10 * follow else 1
+	end
+	local cameraTime, cameraX, cameraY, cameraScale = -math.huge, 0, 0, 1
+	local function cameraShot(t: number): (number, number, number)
+		if t ~= cameraTime then
+			cameraTime = t
+			cameraX, cameraY, cameraScale = computeShot(t)
+		end
+		return cameraX, cameraY, cameraScale
+	end
+	if not p.Reduced then
+		children.CameraZoom = e("UIScale", {
+			Scale = at(function(t)
+				local _, _, scale = cameraShot(t)
+				return scale
+			end),
+		})
+	end
+	overlays.Shake = e("Frame", {
+		Name = "HatchShake",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = if p.Reduced
+			then UDim2.fromScale(0.5, 0.5)
+			else at(function(t)
+				local strength, age = 0, 0
+				for _, entry in session.eggs do
+					local track = entry.track
+					local power, elapsed = Sequence.shake(track.plan, track.clicks, t, track.delay, track.ceremony)
+					if power > strength then
+						strength, age = power, elapsed
 					end
-					local a = amplitude * strength
-					return UDim2.fromOffset(math.sin(t * 83) * a, math.cos(t * 67) * a * 0.7)
-				end),
-		}, children),
-	}
-	if not fixed then
+				end
+				local a = amplitude * strength * Egg.smooth(age / 0.07)
+				local x, y = cameraShot(t)
+				return UDim2.new(0.5, x + math.sin(age * 23) * a, 0.5, y + math.cos(age * 19) * a * 0.7)
+			end),
+		ZIndex = 1,
+	}, children)
+	children = overlays
+	if not fixed and not session.quick then
 		children.TapArea = e("TextButton", {
 			Name = "HatchTapArea",
 			Text = "",
@@ -503,59 +699,26 @@ return function(p: Props)
 			[React.Event.Activated] = tap,
 		})
 	end
-	-- Open again: the same egg and count, shown only when the player can pay
-	-- for it and has room for the pets.
-	local again = againOf(p, session.eggs)
-	local request = p.Request
-	local againWidth = 300
-	local rowLeft = math.floor((w - (if again and request then 240 + 16 + againWidth else 240)) / 2)
 	local function finished(t: number): boolean
 		local moment = finishedAt(session)
 		return moment ~= nil and t >= moment
 	end
-	if again and request then
-		children.Again = e("Frame", {
-			Name = "HatchOpenAgain",
-			Size = UDim2.fromOffset(againWidth, 46),
-			Position = UDim2.fromOffset(rowLeft + 240 + 16, h - 78),
-			BackgroundTransparency = 1,
-			Visible = at(finished),
-			ZIndex = 20,
-		}, {
-			Button = e(U.Button, {
-				Name = "OpenAgain",
-				Text = "Open again / " .. Config.format(again.cost) .. " Wins",
-				Size = UDim2.fromOffset(againWidth, 46),
-				Position = UDim2.fromOffset(0, 0),
-				Color = T.Colors.Eggs,
-				OnActivated = function()
-					request("Hatch", again.egg, again.count)
-				end,
-				Disabled = p.Busy == true,
-			}),
-		})
+	for key, child in controls(p, at(finished)) do
+		children[key] = child
 	end
-	children.Continue = e("Frame", {
-		Name = "HatchContinue",
-		Size = UDim2.fromOffset(240, 46),
-		Position = UDim2.fromOffset(rowLeft, h - 78),
-		BackgroundTransparency = 1,
-		Visible = at(finished),
-		ZIndex = 20,
-	}, {
-		Button = e(U.Button, {
-			Name = "Continue",
-			Text = "Continue",
-			Size = UDim2.fromOffset(240, 46),
-			Position = UDim2.fromOffset(0, 0),
-			Color = T.Colors.Pets,
-			OnActivated = p.Close,
-			Disabled = false,
-		}),
-	})
 	return e(
 		"Frame",
 		{ Name = "HatchPresentation", Size = UDim2.fromOffset(w, h), BackgroundTransparency = 1 },
 		children
 	)
+end
+
+return function(p: Props)
+	local scene = React.useMemo(function()
+		return Cinema.selection(p)
+	end, { p.Hatched, p.EggId or false, p.Data and p.Data.world or 1, p.PaidRandomRestricted == true } :: { any })
+	if scene then
+		return e(Cinema.View, { Stage = p, Scene = scene, Controls = controls })
+	end
+	return e(classic, p)
 end

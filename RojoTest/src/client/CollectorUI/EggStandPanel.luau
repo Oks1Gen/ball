@@ -2,12 +2,15 @@
 -- Proximity-only egg catalogue. Uses the same surfaces and button motion as Pets.
 local React = require(game.ReplicatedStorage.Packages.React)
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
+local Offers = require(game.ReplicatedStorage.Shared.Core.PremiumOffers)
 local OceanCatalog = require(game.ReplicatedStorage.Shared.OceanEggCatalog)
 local Marketplace = require(script.Parent.Parent.Modules.MarketplaceCatalog)
-local PetArt = require(script.Parent.Parent.Modules.PetCardArt)
+local PetPreload = require(script.Parent.Parent.Modules.PetPreload)
+local HatchSet = require(script.Parent.HatchSet)
+local HatchThemes = require(script.Parent.HatchThemes)
+local PetTile = require(script.Parent.EggPetCard)
 local U = require(script.Parent.Components)
 local T = require(script.Parent.Theme)
-local Art = require(script.Parent.Art)
 local Run = game:GetService("RunService")
 local e = React.createElement
 local Panel = {}
@@ -16,15 +19,22 @@ local WIDTH = COLUMNS * CARD + (COLUMNS - 1) * GAP + PAD * 2
 local LEFT, ACTION_W, ACTION_H = 24, 176, 88
 local ACTION_X = LEFT + WIDTH + 24
 local KEY_SIZE = 136
-local BLACK, WHITE = Color3.new(0, 0, 0), Color3.new(1, 1, 1)
 Panel.Center = Vector2.new(ACTION_X + ACTION_W + 28 + KEY_SIZE / 2, 254)
 Panel.Canvas = Vector2.new(Panel.Center.X + KEY_SIZE / 2 + 30, 2 * Panel.Center.Y)
 
-local function pool(id: string, restricted: boolean?): { any }
+local function pool(id: string, world: number, restricted: boolean?): { any }
 	if id == "AdminEgg" then
-		return { Config.AdminPet }
+		return Config.PremiumEggPets
 	end
-	local items = Config.eggPets(id)
+	local bundle = Offers.Eggs[id]
+	if bundle then
+		local pets = {}
+		for _, petId in bundle.pets do
+			table.insert(pets, Config.PremiumPets[petId])
+		end
+		return pets
+	end
+	local items = Config.eggPets(id, world)
 	return if restricted then { items[1] } else items
 end
 
@@ -67,113 +77,6 @@ local function Price(p)
 			TextSize = p.TextSize or 25,
 			ZIndex = 31,
 		}),
-	})
-end
-
-local function PetTile(p)
-	local item = p.Item
-	local image = PetArt.outlinedImage(item.id)
-	local ref: any = React.useRef(nil)
-	local rays: any = React.useRef(nil)
-	local failed, setFailed = React.useState(false)
-	React.useEffect(function()
-		local picture = ref.current
-		if not picture then
-			return function() end
-		end
-		Art.bind(picture)
-		local alive = true
-		task.delay(4, function()
-			if alive and picture.Parent and not picture.IsLoaded and picture.ImageContent.Object == nil then
-				setFailed(true)
-			end
-		end)
-		return function()
-			alive = false
-		end
-	end, { image or "" })
-	React.useEffect(function()
-		local picture, glow = ref.current, rays.current
-		if p.Reduced then
-			if picture then
-				picture.Position = UDim2.fromOffset(8, 5)
-				picture.Rotation = 0
-			end
-			if glow then
-				glow.Rotation = 0
-			end
-			return function() end
-		end
-		local phase = (string.byte(item.id) or 0) * 0.23
-		local start = os.clock()
-		local connection = Run.RenderStepped:Connect(function()
-			local t = os.clock() - start + phase
-			if picture then
-				picture.Position = UDim2.fromOffset(8, 5 + math.sin(t * 1.7) * 3)
-				picture.Rotation = math.sin(t * 0.9) * 2
-			end
-			if glow then
-				glow.Rotation = (t * 8) % 360
-			end
-		end)
-		return function()
-			connection:Disconnect()
-		end
-	end, { p.Reduced == true, failed })
-	local tint = if p.Known then WHITE else BLACK
-	return e(U.Surface, {
-		Name = "EggPreviewPet" .. item.id,
-		Color = T.Rarity[item.rarity] or T.Slot,
-		Radius = 12,
-		Outline = T.Stroke,
-		NoShadow = true,
-		Studs = false,
-		Position = p.Position,
-		Size = UDim2.fromOffset(CARD, CARD),
-		ZIndex = 12,
-		Children = {
-			Rays = e("ImageLabel", {
-				ref = rays,
-				Name = "Rays",
-				BackgroundTransparency = 1,
-				Size = UDim2.fromScale(1, 1),
-				Image = Art.Sunburst,
-				ImageTransparency = 0.7,
-				ScaleType = Enum.ScaleType.Crop,
-				ZIndex = 13,
-			}, { Corner = U.corner(12) }),
-			Pet = if image and not failed
-				then e("ImageLabel", {
-					ref = ref,
-					Name = "PetCardArt",
-					BackgroundTransparency = 1,
-					Position = UDim2.fromOffset(8, 5),
-					Size = UDim2.fromOffset(CARD - 16, CARD - 27),
-					Image = image,
-					ImageColor3 = tint,
-					ScaleType = Enum.ScaleType.Fit,
-					ZIndex = 15,
-				})
-				else e(U.PetView, {
-					Def = item,
-					Key = item.id,
-					Position = UDim2.fromOffset(8, 5),
-					Size = UDim2.fromOffset(CARD - 16, CARD - 27),
-					ImageColor3 = tint,
-					FitToView = true,
-					Animated = true,
-					ReducedMotion = p.Reduced,
-					ZIndex = 15,
-				}),
-			Chance = label({
-				Name = "Chance",
-				Text = p.Chance,
-				Position = UDim2.fromOffset(0, CARD - 34),
-				Size = UDim2.fromOffset(CARD, 34),
-				TextSize = 29,
-				ZIndex = 20,
-			}, 3),
-		},
 	})
 end
 
@@ -253,24 +156,47 @@ end
 
 function Panel.View(p: any): any
 	local id = p.Egg
-	local admin = id == "AdminEgg"
-	local items = pool(id, p.PaidRandomRestricted)
+	local bundle = Offers.Eggs[id]
+	local paid = id == "AdminEgg" or bundle ~= nil
+	local items = pool(id, p.World, p.PaidRandomRestricted)
+	React.useEffect(function()
+		if paid then
+			for _, item in items do
+				PetPreload.reward(item.visual or item.id)
+			end
+		else
+			PetPreload.egg(p.World, id)
+			local theme = HatchThemes.get(p.World, id)
+			if theme then
+				task.defer(HatchSet.warm, theme)
+			end
+		end
+	end, { p.World, id })
 	local rows = math.ceil(#items / COLUMNS)
 	local height = TOP + rows * CARD + (rows - 1) * GAP + PAD
 	local ocean = OceanCatalog.find(id, p.World)
-	local egg = if not admin then Config.find(Config.Eggs, id) else nil
-	local title = p.Title or (ocean and ocean.theme .. " Egg") or (egg and egg.name) or "Admin Egg"
-	local currency = if admin then "Robux" else "Wins"
+	local egg = if not paid then Config.find(Config.eggsForWorld(p.World), id) else nil
+	local title = p.Title or (bundle and bundle.name) or (ocean and ocean.name) or (egg and egg.name) or "Premium Egg"
+	local currency = if paid then "Robux" else "Wins"
 	local cost = if egg then Config.eggCost(egg, p.World) else 0
-	local price = if admin then Marketplace.label("AdminEgg") else Config.format(cost)
+	local distance = if egg then Config.eggRequiredDistance(egg.id) else 0
+	local unlocked = distance == 0 or (p.Data and Config.Balance.shopUnlocked(p.Data, distance))
+	local price = if paid then Marketplace.label(id) else Config.format(cost)
+	-- Studio can inspect the configured base while sales are off. Checkout
+	-- always uses the player's current Marketplace quote, never this label.
+	local caption = if paid
+			and Run:IsStudio()
+			and price == "Off Sale"
+		then "Base " .. tostring(Config.Products[id].price)
+		else price
 	local keyboard, gamepad = p.Input == "Keyboard", p.Input == "Gamepad"
 	local singleKey = if keyboard then "E" elseif gamepad then "Y" else nil
-	local singleDisabled = if admin
-		then not Marketplace.available("AdminEgg")
-		else not p.PurchasePolicyReady or p.Pets + 1 > 60
+	local singleDisabled = if paid
+		then not Marketplace.available(id) and price ~= "Retry"
+		else not p.PurchasePolicyReady or not unlocked or p.Pets + 1 > 60
 	local function hatchOne()
-		if admin then
-			p.BuyAdmin()
+		if paid then
+			p.BuyEgg(id)
 		else
 			p.Hatch(id, 1)
 		end
@@ -289,8 +215,10 @@ function Panel.View(p: any): any
 		local rowInset = (COLUMNS - countInRow) * (CARD + GAP) / 2
 		tiles[item.id] = e(PetTile, {
 			Item = item,
-			Known = p.Discovered[item.id] == true,
-			Chance = string.format("%g%%", math.floor((item.weight or 1) / total * 10000 + 0.5) / 100),
+			Side = CARD,
+			Chance = if paid
+				then "100%"
+				else string.format("%g%%", math.floor((item.weight or 1) / total * 10000 + 0.5) / 100),
 			Position = UDim2.fromOffset(PAD + rowInset + column * (CARD + GAP), TOP + row * (CARD + GAP)),
 			Reduced = p.Reduced,
 		})
@@ -328,11 +256,16 @@ function Panel.View(p: any): any
 					Size = UDim2.fromOffset(176, 36),
 					NoShadow = true,
 					Studs = false,
-					Children = { Value = e(Price, { Currency = currency, Text = price, Size = UDim2.fromScale(1, 1) }) },
+					Children = {
+						Value = e(Price, { Currency = currency, Text = caption, Size = UDim2.fromScale(1, 1) }),
+					},
 				}),
 				Progress = label({
 					Name = "Discovered",
-					Text = string.format("%d / %d Found", known, #items),
+					Text = if bundle
+						then "All " .. #items .. " included"
+						elseif paid then "Both pets included"
+						else string.format("%d / %d Found", known, #items),
 					Position = UDim2.fromOffset(WIDTH - PAD - 190, 25),
 					Size = UDim2.fromOffset(190, 36),
 					TextSize = 24,
@@ -344,7 +277,11 @@ function Panel.View(p: any): any
 		Center = e(CenterButton, { Key = singleKey, Disabled = singleDisabled, OnActivated = hatchOne }),
 		Hatch = e(HatchButton, {
 			Name = "EggPreviewHatch",
-			Text = if p.PaidRandomRestricted and not admin then "Get Pet" else "Hatch 1",
+			Text = if paid
+				then "Buy Egg"
+				elseif not unlocked then Config.format(distance) .. " m kick"
+				elseif p.PaidRandomRestricted then "Get Pet"
+				else "Hatch 1",
 			Key = singleKey,
 			Currency = currency,
 			Price = price,
@@ -353,7 +290,7 @@ function Panel.View(p: any): any
 			Disabled = singleDisabled,
 			OnActivated = hatchOne,
 		}),
-		Multi = not admin and e(HatchButton, {
+		Multi = not paid and e(HatchButton, {
 			Name = "EggPreviewHatch3",
 			Text = if p.PaidRandomRestricted then "Get 3 Pets" else "Hatch 3",
 			Key = if keyboard then "R" elseif gamepad then "X" else nil,
@@ -361,7 +298,7 @@ function Panel.View(p: any): any
 			Price = Config.format(cost * 3),
 			Color = T.Colors.Gold,
 			Position = UDim2.fromOffset(Panel.Center.X - ACTION_W / 2, Panel.Center.Y + KEY_SIZE / 2 + 23),
-			Disabled = not p.PurchasePolicyReady or p.Pets + 3 > 60,
+			Disabled = not p.PurchasePolicyReady or not unlocked or p.Pets + 3 > 60,
 			OnActivated = function()
 				p.Hatch(id, 3)
 			end,

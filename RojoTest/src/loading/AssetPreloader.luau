@@ -3,6 +3,8 @@ local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Preloader = {}
+local STARTUP_IMAGES =
+	{ "Shop", "Pets", "Rebirth", "Egg", "Trails", "Ball", "Gifts", "Wins", "Skill", "Settings", "UpdateLog", "Daily" }
 
 export type Entry = { id: string, instance: Instance }
 type Cancelled = () -> boolean
@@ -25,8 +27,8 @@ end
 function Preloader.collect(player: Player, icon: string, cancelled: Cancelled): { Entry }
 	local entries: { Entry } = {}
 	local seen: { [string]: boolean } = {}
-	local function add(class: string, property: string, value: string)
-		if value == "" or value == "rbxassetid://0" then
+	local function add(class: string, property: string, value: string?)
+		if not value or value == "" or value == "rbxassetid://0" then
 			return
 		end
 		local assetId = value:match("^rbxassetid://(%d+)$") or value:match("[?&]id=(%d+)")
@@ -51,80 +53,20 @@ function Preloader.collect(player: Player, icon: string, cancelled: Cancelled): 
 	end
 	local configModule = Preloader.waitFor(shared, "GameConfig", cancelled)
 	local assetsModule = Preloader.waitFor(client, "UIAssets", cancelled)
-	local templates = Preloader.waitFor(shared, "PetTemplates", cancelled)
-	if cancelled() or not configModule or not assetsModule or not templates then
+	if cancelled() or not configModule or not assetsModule then
 		return entries
 	end
 	local config = require(ReplicatedStorage.Shared.GameConfig)
 	-- UIAssets is a runtime PlayerScripts clone; its path is deliberately dynamic.
 	local loadModule = require :: (ModuleScript) -> any
 	local assets = loadModule(assetsModule :: ModuleScript)
-	for _, id in assets.Images do
-		add("ImageLabel", "Image", id)
+	for _, kind in STARTUP_IMAGES do
+		add("ImageLabel", "Image", assets.Images[kind])
 	end
-	add("ImageLabel", "Image", assets.Burst)
 	add("ImageLabel", "Image", icon)
 	add("ImageLabel", "Image", config.StudTexture)
 	add("Sound", "SoundId", config.Music)
-	local notificationModule = Preloader.waitFor(shared, "NotificationSounds", cancelled)
-	local zoneModule = Preloader.waitFor(shared, "ZoneTransitionSound", cancelled)
-	if notificationModule and zoneModule then
-		for _, sound in require(ReplicatedStorage.Shared.NotificationSounds) do
-			add("Sound", "SoundId", sound.id)
-		end
-		add("Sound", "SoundId", require(ReplicatedStorage.Shared.ZoneTransitionSound).id)
-	end
-	-- Snapshot only content currently replicated to this client, including the
-	-- pet/ball templates. Future streamed regions load through Roblox normally.
-	local function scan(node: Instance)
-		if node:IsA("ImageLabel") or node:IsA("ImageButton") then
-			add("ImageLabel", "Image", node.Image)
-		elseif
-			node:IsA("Decal")
-			or node:IsA("Texture")
-			or node:IsA("ParticleEmitter")
-			or node:IsA("Beam")
-			or node:IsA("Trail")
-		then
-			add("ImageLabel", "Image", node.Texture)
-		elseif node:IsA("Sound") then
-			add("Sound", "SoundId", node.SoundId)
-		elseif node:IsA("Animation") then
-			add("Animation", "AnimationId", node.AnimationId)
-		elseif node:IsA("MeshPart") then
-			add("SpecialMesh", "MeshId", node.MeshId)
-			add("ImageLabel", "Image", node.TextureID)
-		elseif node:IsA("SpecialMesh") then
-			add("SpecialMesh", "MeshId", node.MeshId)
-			add("ImageLabel", "Image", node.TextureId)
-		elseif node:IsA("Sky") then
-			for _, property in
-				{
-					"SkyboxBk",
-					"SkyboxDn",
-					"SkyboxFt",
-					"SkyboxLf",
-					"SkyboxRt",
-					"SkyboxUp",
-					"SunTextureId",
-					"MoonTextureId",
-				}
-			do
-				add("ImageLabel", "Image", (node :: any)[property])
-			end
-		end
-	end
-	for _, container in { workspace, shared, game:GetService("Lighting"), game:GetService("SoundService"), player } do
-		for index, node in container:GetDescendants() do
-			if cancelled() then
-				return entries
-			end
-			scan(node)
-			if index % 400 == 0 then
-				RunService.Heartbeat:Wait()
-			end
-		end
-	end
+	-- Let streaming and normal rendering request scene, pet and shop assets on demand.
 	return entries
 end
 
@@ -138,7 +80,7 @@ function Preloader.load(entries: { Entry }, cancelled: Cancelled, changed: (numb
 	local loaded, failed, completed, nextIndex = 0, 0, 0, 1
 	local total = #entries
 	local stopped = false
-	local deadline = os.clock() + 45
+	local deadline = os.clock() + 6
 	changed(0, total, 0)
 	for _ = 1, math.min(6, total) do
 		task.spawn(function()

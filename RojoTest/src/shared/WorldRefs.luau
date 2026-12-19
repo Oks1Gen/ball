@@ -25,6 +25,24 @@ function Refs.field(world: any, index: number): any
 	return if zones then zone and zone:FindFirstChild("Field") else course and course:FindFirstChild("Field_" .. index)
 end
 
+function Refs.reefGoal(world: any): Model?
+	local zone = Refs.zone(world, 8)
+	local environment = zone and zone:FindFirstChild("Environment")
+	local goal = environment and environment:FindFirstChild("ReefGoal")
+	return if goal and goal:IsA("Model") then goal else nil
+end
+
+function Refs.shotPortalSurface(world: any): BasePart?
+	local goal = Refs.reefGoal(world)
+	if world and world.Name == "World2" then
+		local zone = Refs.zone(world, 8)
+		local environment = zone and zone:FindFirstChild("Environment")
+		goal = environment and environment:FindFirstChild("OrbitalGate")
+	end
+	local surface = goal and (goal:FindFirstChild("WaterSurface") or goal:FindFirstChild("PortalSurface"))
+	return if surface and surface:IsA("BasePart") then surface else nil
+end
+
 function Refs.portal(world: any): Model?
 	local lobby = world and world:FindFirstChild("Lobby")
 	local environment = lobby and lobby:FindFirstChild("Environment")
@@ -75,8 +93,9 @@ function Refs.eggStation(world: Instance?, id: string): (Instance?, BasePart?, M
 		return nil, nil, nil
 	end
 	local scenery = Refs.eggs(world)
+	local ocean = world.Name == "World2"
 	local fifth = id == "SolarCrown" or id == "AdminEgg"
-	if fifth and id ~= (if world.Name == "World2" then "AdminEgg" else "SolarCrown") then
+	if (fifth and id ~= (if ocean then "AdminEgg" else "SolarCrown")) or id == "Pearl" then
 		return nil, nil, nil
 	end
 	local stand: Instance? = if fifth then Refs.volcanic(world) else scenery and scenery:FindFirstChild("Egg_" .. id)
@@ -106,6 +125,18 @@ function Refs.kickZoneFloor(world: any): any
 	local lobby = world and world:FindFirstChild("Lobby")
 	local launch = lobby and lobby:FindFirstChild("KickZone")
 	return (launch and launch:FindFirstChild("KickZoneFloor")) or (lobby and lobby:FindFirstChild("KickZoneFloor"))
+end
+
+function Refs.kickZoneSurface(world: any): (number?, number?)
+	local floor = Refs.kickZoneFloor(world)
+	if not floor then
+		return nil, nil
+	end
+	local floorTop = floor.Position.Y + floor.Size.Y / 2
+	local checker = floor.Parent:FindFirstChild("KickZoneChecker")
+	local tile = checker and checker:FindFirstChild("CheckerTile", true)
+	local top = if tile and tile:IsA("BasePart") then tile.Position.Y + tile.Size.Y / 2 else floorTop
+	return math.max(floorTop, top), floorTop
 end
 
 function Refs.spawn(world: any): any

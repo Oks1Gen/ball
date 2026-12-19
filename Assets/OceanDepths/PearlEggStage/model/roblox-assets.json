@@ -1,0 +1,60 @@
+{
+  "assetId": "124326936430433",
+  "operationId": "71484c6d-95ec-4cca-8c0a-b5b7d6e20ac1",
+  "ownerUserId": 11792184677,
+  "universeId": 10770268214,
+  "source": "pearl-egg-stage.glb",
+  "template": "RojoTest/src/server/PearlEggStageTemplate.rbxmx",
+  "meshes": {
+    "BluePlinth": {
+      "mesh": "rbxassetid://122566565335432"
+    },
+    "BlueStuds": {
+      "mesh": "rbxassetid://111276829756516"
+    },
+    "FrontNacre": {
+      "mesh": "rbxassetid://100125025693440",
+      "texture": "rbxassetid://137566890806212"
+    },
+    "FrontRim": {
+      "mesh": "rbxassetid://80648505751886"
+    },
+    "FrontShell": {
+      "mesh": "rbxassetid://120454485385689",
+      "texture": "rbxassetid://135620423956033"
+    },
+    "GoldPlinth": {
+      "mesh": "rbxassetid://128907917195943"
+    },
+    "GoldStuds": {
+      "mesh": "rbxassetid://127322416935103"
+    },
+    "HingeCollarLeft": {
+      "mesh": "rbxassetid://80971699583150"
+    },
+    "HingeCollarRight": {
+      "mesh": "rbxassetid://92952683829890"
+    },
+    "HingePin": {
+      "mesh": "rbxassetid://98675313663373"
+    },
+    "PearlEgg": {
+      "mesh": "rbxassetid://72121805999527",
+      "texture": "rbxassetid://91991279340957"
+    },
+    "RearNacre": {
+      "mesh": "rbxassetid://129424496267637",
+      "texture": "rbxassetid://137566890806212"
+    },
+    "RearRim": {
+      "mesh": "rbxassetid://114896508314712"
+    },
+    "RearShell": {
+      "mesh": "rbxassetid://102095106148504",
+      "texture": "rbxassetid://135620423956033"
+    },
+    "ShellFoot": {
+      "mesh": "rbxassetid://105725450495855"
+    }
+  }
+}

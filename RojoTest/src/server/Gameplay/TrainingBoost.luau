@@ -30,7 +30,7 @@ function Boost.claim(context: any, player: Player, seed: number, offer: number):
 		definition.product
 		or not entry
 		or not Area.contains(entry.strip, root.Position)
-		or s.data.rebirths < Config.Lanes[s.lane].rebirths
+		or not Config.Balance.trainingLaneUnlocked(s.data, s.lane, Config.Lanes[s.lane].rebirths)
 		or not Goal.net(entry.lane)
 		or not Rules.inWindow(s.trainingStarted, offer, now, player:GetNetworkPing() + 0.04)
 	then

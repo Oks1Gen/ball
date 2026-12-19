@@ -1,13 +1,19 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local React = require(game.ReplicatedStorage.Packages.React)
 local ReactRoblox = require(game.ReplicatedStorage.Packages.ReactRoblox)
-local Ripple = require(game.ReplicatedStorage.Packages.Ripple)
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local B = Config.Balance
 local V = require(game.ReplicatedStorage.Shared.Core.PetVariants)
+local Progress = require(game.ReplicatedStorage.Shared.Core.PetProgress)
 local State = require(game.ReplicatedStorage.Shared.Core.PetWorkshopState)
 local U = require(script.Parent.Parent.CollectorUI.Components)
+local PetName = require(script.Parent.Parent.CollectorUI.PetName)
 local T = require(script.Parent.Parent.CollectorUI.Theme)
+local Roulette = require(script.Parent.PetWorkshopRoulette)
+local WorkshopAudio = require(script.Parent.Parent.Modules.WorkshopAudio)
+local Reveal = require(script.Parent.PetWorkshopReveal)
+local MutationCard = require(script.Parent.MutationCard)
 local e = React.createElement
 local View = {}
 local event = Instance.new("BindableEvent")
@@ -19,21 +25,162 @@ local palette = {
 	Diamond = T.Colors.Blue,
 	Rainbow = T.Colors.Purple,
 	Fail = T.Colors.Red,
-	Wind = T.Colors.Blue,
-	Frost = Color3.fromRGB(134, 240, 255),
-	Flame = Color3.fromRGB(255, 133, 47),
+	Wind = Color3.fromRGB(100, 255, 209),
+	Frost = P.Ice,
+	Flame = P.Orange,
 	Storm = T.Colors.Purple,
 	Cosmic = T.Gold,
 }
-local function text(value: string, x: number, y: number, w: number, h: number, size: number, color: Color3?): any
-	return e(U.Label, {
+local function skyScene()
+	local c = Color3.fromRGB
+	local pieces: any = {}
+	local function pane(
+		key: string,
+		x: number,
+		y: number,
+		w: number,
+		h: number,
+		r: number,
+		z: number,
+		from: Color3,
+		to: Color3,
+		alpha: number?
+	)
+		pieces[key] = e("Frame", {
+			AnchorPoint = Vector2.one * 0.5,
+			Position = UDim2.fromOffset(x, y),
+			Size = UDim2.fromOffset(w, h),
+			ZIndex = z,
+			BackgroundColor3 = Color3.new(1, 1, 1),
+			BorderSizePixel = 0,
+			BackgroundTransparency = alpha or 0,
+		}, {
+			Round = e("UICorner", { CornerRadius = UDim.new(0, r) }),
+			Tint = e("UIGradient", { Rotation = 78, Color = ColorSequence.new(from, to) }),
+		})
+	end
+	local white = Color3.new(1, 1, 1)
+	for _, x in { 120, 768 } do
+		pane("Arc" .. x, x, 120, 326, 326, 163, 1, c(104, 107, 223), c(220, 237, 255))
+		pane("Opal" .. x, x, 120, 318, 318, 159, 2, white, c(183, 153, 249))
+		pane("Gold" .. x, x, 120, 286, 286, 143, 3, c(255, 221, 127), c(236, 135, 49))
+		pane("Sky" .. x, x, 120, 273, 273, 137, 4, c(30, 143, 255), c(142, 247, 254))
+	end
+	for i = 1, 28 do
+		local d = 66 + ((i * 43) % 96)
+		pane("Cloud" .. i, i * 37 - 70, 423 + 24 * math.sin(i * 1.9), d, d, d / 2, 5, white, c(159, 180, 255))
+	end
+	pane("Floor", 444, 495, 888, 100, 0, 6, c(179, 231, 255), c(111, 107, 231))
+	for i = 1, 3 do
+		pane("Reflection" .. i, 444, 454 + i * 17, 740 - i * 130, 3, 2, 7, white, white, 0.43)
+	end
+	for i = 1, 16 do
+		local d = 16 + i * 13 % 60
+		pane("Mist" .. i, 30 + i * 53, 528 + 16 * math.cos(i * 2), d, d, d / 2, 8, c(255, 249, 255), c(164, 179, 255))
+	end
+	for i, point in
+		{
+			{ 238, 77, 32 },
+			{ 627, 136, 18 },
+			{ 271, 365, 20 },
+			{ 604, 400, 34 },
+			{ 285, 33, 16 },
+			{ 646, 49, 22 },
+			{
+				47,
+				40,
+				12,
+			},
+			{
+				798,
+				28,
+				21,
+			},
+		}
+	do
+		local x, y, d = point[1], point[2], point[3]
+		pane("Bubble" .. i, x, y, d, d, d / 2, 9, c(251, 241, 255), c(242, 136, 252), 0.26)
+		pane("Lens" .. i, x, y, d - 4, d - 4, d / 2, 10, c(98, 169, 255), c(126, 242, 255), 0.17)
+		pane("Spot" .. i, x - d * 0.19, y - d * 0.21, d * 0.25, d * 0.20, 6, 11, white, white)
+	end
+	pieces.Sky = e("UIGradient", {
+		Rotation = 90,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, c(28, 127, 255)),
+			ColorSequenceKeypoint.new(0.48, c(80, 202, 255)),
+			ColorSequenceKeypoint.new(0.78, c(231, 251, 255)),
+			ColorSequenceKeypoint.new(1, c(164, 144, 250)),
+		}),
+	})
+	return e("Frame", {
+		Name = "WorkshopSky",
+		Position = UDim2.fromOffset(-12, -42),
+		Size = UDim2.fromOffset(888, 540),
+		BackgroundColor3 = white,
+		ClipsDescendants = true,
+		BorderSizePixel = 0,
+		ZIndex = 0,
+	}, pieces)
+end
+
+local function pearlCase()
+	local c = Color3.fromRGB
+	return e("Frame", {
+		Name = "OpalCase",
+		Position = UDim2.fromOffset(0, 22),
+		Size = UDim2.fromOffset(224, 400),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BorderSizePixel = 0,
+		ZIndex = 1,
+	}, {
+		Corner = e("UICorner", { CornerRadius = UDim.new(0, 23) }),
+		Shadow = e("UIStroke", { Thickness = 3, Color = c(13, 25, 81) }),
+		Opal = e("UIGradient", {
+			Rotation = 37,
+			Color = ColorSequence.new({
+				ColorSequenceKeypoint.new(0, c(134, 177, 255)),
+				ColorSequenceKeypoint.new(0.11, c(252, 255, 255)),
+				ColorSequenceKeypoint.new(0.25, c(137, 231, 255)),
+				ColorSequenceKeypoint.new(0.37, c(255, 224, 255)),
+				ColorSequenceKeypoint.new(0.52, c(178, 155, 255)),
+				ColorSequenceKeypoint.new(0.7, c(255, 250, 199)),
+				ColorSequenceKeypoint.new(0.87, c(164, 246, 255)),
+				ColorSequenceKeypoint.new(1, c(148, 130, 245)),
+			}),
+		}),
+		Bevel = e(
+			"Frame",
+			{ Position = UDim2.fromOffset(2, 2), Size = UDim2.new(1, -4, 1, -5), BackgroundTransparency = 1 },
+			{
+				Corner = e("UICorner", { CornerRadius = UDim.new(0, 21) }),
+				Edge = e("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 1.6, Transparency = 0.18 }),
+			}
+		),
+	})
+end
+
+local function text(
+	value: string,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	size: number,
+	color: Color3?,
+	scaled: boolean?,
+	pet: any?,
+	static: boolean?
+): any
+	return e(if pet then PetName else U.Label, {
+		Form = pet and V.form(pet),
+		StaticEffects = static,
 		Text = value,
 		Position = UDim2.fromOffset(x, y),
 		Size = UDim2.fromOffset(w, h),
 		TextSize = size,
 		Color = color,
 		Wrap = true,
-		Scaled = true,
+		Scaled = scaled ~= false,
 		MinTextSize = 12,
 	})
 end
@@ -60,16 +207,26 @@ local function button(
 		NoShadow = true,
 	})
 end
-local function portrait(pet: any, x: number, y: number, w: number, h: number, animated: boolean?): any
+local function portrait(
+	pet: any,
+	x: number,
+	y: number,
+	w: number,
+	h: number,
+	animated: boolean?,
+	staticEffects: boolean?
+): any
 	local definition = pet and Config.pet(pet.id)
 	return definition
-			and e(U.PetPortrait, {
+			and e(if MutationCard.style(pet) then MutationCard.portrait else U.PetPortrait, {
 				Def = definition,
 				Pet = pet,
 				Key = pet.uid .. ":" .. tostring(pet.craftRevision or 0),
 				Position = UDim2.fromOffset(x, y),
 				Size = UDim2.fromOffset(w, h),
 				Animated = animated ~= false,
+				ReducedMotion = staticEffects,
+				StaticEffects = staticEffects,
 				FitToView = true,
 			})
 		or text("?", x, y, w, h, 80)
@@ -91,18 +248,19 @@ function View.mount(parent: Frame, context: any): () -> ()
 	host.Size = UDim2.new(1, -36, 1, -64)
 	host.BackgroundTransparency = 1
 	host.Parent = parent
+	local audio = WorkshopAudio.mount(parent)
 	local root = ReactRoblox.createRoot(host)
 	local alive = true
 	local function App(p: any): any
-		local mode, setMode = React.useState("Fusion")
+		local mode, setMode = React.useState(if context.initialMode == "Mutation" then "Mutation" else "Fusion")
 		local selected, setSelected = React.useState({} :: { string })
 		local query, setQuery = React.useState("")
 		local firstRow, setFirstRow = React.useState(0)
 		local confirm, setConfirm = React.useState(false)
 		local pending, setPending = React.useState(false)
 		local shown, setShown = React.useState(nil :: any)
-		local spinning, setSpinning = React.useState(false)
-		local offset, updateOffset = React.useBinding(0)
+		local revealed, setRevealed = React.useState(nil :: any)
+		local rewardMotion = React.useRef(nil :: ((number, number, boolean, boolean) -> ())?)
 		local data = p.Snapshot.data
 		local inventory = State.inventory(p.Snapshot)
 		local pets, equipped = inventory.pets, inventory.equipped
@@ -140,28 +298,6 @@ function View.mount(parent: Frame, context: any): () -> ()
 				rejection:Disconnect()
 			end
 		end, {})
-		React.useEffect(function(): (() -> ())?
-			if not shown then
-				return nil
-			end
-			local reduced = data.settings.effects == false
-			setSpinning(true)
-			local motion = Ripple.createMotion(0, { start = true })
-			local disconnect = motion:onChange(updateOffset)
-			motion:tween(-23 * 88, { duration = if reduced then 0.1 else 3.2, easing = "quartOut" })
-			local active = true
-			task.delay(if reduced then 0.15 else 3.3, function()
-				if active then
-					setSpinning(false)
-					context.feedback(shown.result.outcome ~= "Fail", shown.result.outcome)
-				end
-			end)
-			return function()
-				active = false
-				disconnect()
-				motion:destroy()
-			end
-		end, { shown })
 		React.useEffect(function()
 			setPending(false)
 			setConfirm(false)
@@ -183,107 +319,110 @@ function View.mount(parent: Frame, context: any): () -> ()
 		local children: any = {}
 		if shown then
 			local result = shown.result
-			local possible: any = {}
-			if result.kind == "Fusion" then
-				possible = V.odds(V.form(result.source), result.count)
-			else
-				local total = 0
-				for _, m in B.Mutations do
-					total += m.weight
-				end
-				for _, m in B.Mutations do
-					table.insert(possible, { id = m.id, chance = m.weight / total })
-				end
-			end
-			local reel: any = {}
-			for i = 1, 26 do
-				local id = if i == 24 then result.outcome else V.roll(possible, Random.new(i):NextNumber())
-				reel[tostring(i)] = e(U.Surface, {
-					Name = "Reel" .. i,
-					Position = UDim2.fromOffset(8, (i - 1) * 88),
-					Size = UDim2.fromOffset(444, 80),
-					Color = palette[id],
-					Quiet = true,
-					Children = { Title = text(string.upper(id), 8, 8, 428, 60, 38) },
-				})
-			end
+			local spinning = revealed ~= shown
+			local subject = result.pet or result.source
+			local definition = subject and Config.pet(subject.id)
+			local shade = if spinning then Color3.fromRGB(125, 170, 255) else palette[result.outcome]
+			children.Sky = skyScene()
+			children.Case = pearlCase()
 			children.Left = e(U.Surface, {
 				Name = "ResultPet",
-				Size = UDim2.fromOffset(354, 418),
-				Color = T.Recess,
-				Quiet = true,
+				Position = UDim2.fromOffset(8, 30),
+				Size = UDim2.fromOffset(208, 384),
+				ZIndex = 2,
+				Color = Color3.new(1, 1, 1),
+				TopColor = Color3.fromRGB(39, 70, 161):Lerp(
+					if result.outcome == "Cosmic" and not spinning then Color3.fromRGB(152, 72, 255) else shade,
+					0.43
+				),
+				BottomColor = Color3.fromRGB(18, 20, 50),
+				Studs = false,
+				Radius = 16,
+				BorderColor = Color3.fromRGB(20, 36, 95),
+				Outline = 2,
 				Children = {
-					Rays = if not spinning and result.pet
-						then e(U.Icon, {
-							Kind = "Sunburst",
-							Position = UDim2.fromOffset(18, 6),
-							Size = UDim2.fromOffset(318, 260),
-							ZIndex = 10,
-						})
-						else nil,
-					Pet = portrait(if spinning then nil else result.pet, 20, 18, 314, 242),
+					Pet = e("Frame", {
+						Size = UDim2.fromOffset(354, 265),
+						Position = UDim2.fromOffset(-8, 7),
+						BackgroundTransparency = 1,
+					}, {
+						Scale = e("UIScale", { Scale = 224 / 354 }),
+						Show = if definition
+							then e(Reveal, {
+								key = tostring(shown.at),
+								Def = definition,
+								Pet = subject,
+								Reduced = data.settings.effects == false,
+								Outcome = result.outcome,
+								Color = palette[result.outcome],
+								Revealed = not spinning,
+								Bind = function(draw: ((number, number, boolean, boolean) -> ())?)
+									rewardMotion.current = draw
+								end,
+							})
+							else portrait(nil, 20, 18, 314, 242, false),
+					}),
 					Title = text(
-						if spinning then "Crafting..." else result.outcome,
-						12,
-						264,
-						330,
-						40,
-						30,
-						palette[result.outcome]
+						if spinning
+							then (if result.kind == "Fusion" then "Crafting..." else "Spinning...")
+							else result.outcome,
+						8,
+						194,
+						192,
+						48,
+						32,
+						if spinning then T.Text else palette[result.outcome]
 					),
 					Name = text(
 						if spinning
 							then "Revealing your pet..."
 							elseif result.pet then V.name(result.pet)
 							else "Selected pets consumed",
-						12,
-						308,
-						330,
+						8,
+						239,
+						192,
 						34,
-						19
+						16,
+						nil,
+						true
 					),
 					Boost = text(
-						if not spinning and result.pet then "×" .. Config.formatBoost(result.pet.boost) else "",
-						12,
-						350,
-						330,
+						if not spinning and result.pet
+							then "×" .. Config.formatBoost(Progress.boost(result.pet))
+							else "",
+						8,
+						279,
+						192,
 						42,
 						30,
 						T.Colors.Green
 					),
 				},
 			})
-			children.Reel = e("Frame", {
-				Name = "Roulette",
-				Position = UDim2.fromOffset(376, 12),
-				Size = UDim2.fromOffset(460, 316),
-				BackgroundColor3 = T.Recess,
-				ClipsDescendants = true,
-			}, {
-				Strip = e("Frame", {
-					Name = "Strip",
-					Position = offset:map(function(y: number)
-						return UDim2.fromOffset(0, y + 114)
-					end),
-					Size = UDim2.fromOffset(460, 26 * 88),
-					BackgroundTransparency = 1,
-				}, reel),
+			children.Reel = e(Roulette, {
+				key = tostring(shown.at),
+				Audio = audio,
+				Volume = data.settings.sound / 100,
+				Result = result,
+				Palette = palette,
+				Reduced = data.settings.effects == false,
+				Shake = data.settings.shake ~= false,
+				DrawReward = function(age: number, impact: number, reduced: boolean, shake: boolean)
+					local draw = rewardMotion.current
+					if draw then
+						draw(age, impact, reduced, shake)
+					end
+				end,
+				Reveal = function()
+					setRevealed(shown)
+					local played = audio.reveal(result.kind, result.outcome, data.settings.sound / 100)
+					context.feedback(result.outcome ~= "Fail", result.outcome, played)
+				end,
 			})
-			children.Pointer = e(U.Surface, {
-				Name = "SelectionFrame",
-				NoShadow = true,
-				Position = UDim2.fromOffset(374, 124),
-				Size = UDim2.fromOffset(464, 84),
-				Color = Color3.new(1, 1, 1),
-				Transparency = 1,
-				BorderColor = Color3.new(1, 1, 1),
-				Outline = 4,
-				Quiet = true,
-				Children = { Left = text(">", 0, 15, 30, 50, 40), Right = text("<", 434, 15, 30, 50, 40) },
-			})
-			children.Continue = button("ContinueCraft", "Continue", 440, 364, 332, function()
+			children.Continue = button("ContinueCraft", "Continue", 17, 362, 190, function()
 				View.dismiss()
 				setShown(nil)
+				setRevealed(nil)
 			end, T.Colors.Green, spinning)
 			return e("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, children)
 		end
@@ -326,6 +465,7 @@ function View.mount(parent: Frame, context: any): () -> ()
 				if
 					pet.uid ~= primary.uid
 					and not pet.mutation
+					and not pet.locked
 					and V.same(primary, pet)
 					and not table.find(equipped, pet.uid)
 				then
@@ -343,11 +483,21 @@ function View.mount(parent: Frame, context: any): () -> ()
 			end
 			count += 1
 			local index = count
+			local style = MutationCard.style(pet)
+			local status = State.reason(pet, equipped, mode)
+			local form = V.form(pet)
+			local row = math.floor((index - 1) / 4)
+			local inView = row >= firstRow - 1 and row <= firstRow + 3
+			local variant = if form == "Normal"
+				then pet.mutation or ""
+				elseif pet.mutation then form .. " " .. pet.mutation
+				else form
 			cards[pet.uid] = e(U.Tile, {
 				Name = "Select_" .. pet.uid,
 				Position = UDim2.fromOffset(6 + (index - 1) % 4 * 124, 6 + math.floor((index - 1) / 4) * 136),
 				Size = UDim2.fromOffset(112, 124),
-				Color = palette[V.form(pet)],
+				Color = if style then style.base else palette[form],
+				BorderColor = style and style.accent,
 				Quiet = true,
 				Studs = false,
 				Selected = table.find(ids, pet.uid) ~= nil,
@@ -370,20 +520,19 @@ function View.mount(parent: Frame, context: any): () -> ()
 					setSelected(nextIds)
 				end,
 				Children = {
-					Pet = if math.floor((index - 1) / 4) >= firstRow - 1
-							and math.floor((index - 1) / 4) <= firstRow + 3
-						then portrait(pet, 6, 2, 100, 80, false)
-						else nil,
-					Name = text(pet.name, 2, 78, 108, 22, 13),
-					Variant = text(
-						State.reason(pet, equipped, mode)
-							or ((if V.form(pet) == "Normal" then "" else V.form(pet) .. " ") .. (pet.mutation or "")),
-						2,
-						100,
-						108,
-						20,
-						12
-					),
+					Sky = MutationCard.backdrop(pet),
+					Pet = if inView then portrait(pet, 6, 2, 100, 80, false, data.settings.effects == false) else nil,
+					Name = text(pet.name, 2, if style and status then 72 else 78, 108, 22, 13),
+					Status = style and status and text(status, 2, 106, 108, 16, 12),
+					Variant = if style
+						then MutationCard.badge(
+							style,
+							variant,
+							status ~= nil,
+							form,
+							not inView or data.settings.effects == false
+						)
+						else text(status or variant, 2, 100, 108, 20, 12),
 				},
 			})
 		end
@@ -420,11 +569,24 @@ function View.mount(parent: Frame, context: any): () -> ()
 					else "") .. "\n"
 			end
 		end
+		local fusion = mode == "Fusion"
+		local showFusionWarning = fusion and not reason and not restricted
 		local right: any = {
-			Pet = portrait(primary, 86, 0, 156, 115),
-			Name = text(if primary then V.name(primary) else "Select a pet", 8, 110, 310, 32, 20),
+			Pet = portrait(primary, 86, 0, 156, if fusion then 83 else 115, true, data.settings.effects == false),
+			Name = text(
+				if primary then V.name(primary) else "Select a pet",
+				8,
+				if fusion then 78 else 110,
+				310,
+				32,
+				20,
+				nil,
+				nil,
+				primary,
+				data.settings.effects == false
+			),
 			Slots = text(
-				if mode == "Fusion"
+				if fusion
 					then tostring(#ids)
 						.. " / "
 						.. B.FusionCount
@@ -433,37 +595,58 @@ function View.mount(parent: Frame, context: any): () -> ()
 						.. "% success"
 					else "Current: " .. (if primary then primary.mutation or "None" else "None"),
 				8,
-				148,
+				if fusion then 110 else 148,
 				310,
-				28,
+				if fusion then 32 else 28,
 				18,
 				T.Gold
 			),
 			Odds = text(
 				if primary or mode == "Mutation" then oddsText else "Choose matching pets to see all odds",
 				8,
-				218,
+				if fusion then 188 else 218,
 				310,
 				76,
 				15
 			),
-			Risk = text(
-				if reason == "Equipped"
-					then "This pet is equipped. Unequip it here before crafting."
-					elseif reason == "Max form" then "Rainbow is the highest form. You can still spin a mutation."
-					elseif reason == "Paid pet" then "Paid pets are protected and cannot be crafted or mutated."
-					elseif restricted then "Random crafting unavailable for this account"
-					elseif
-						mode == "Fusion"
-					then "Selected pets are consumed, even on failure. Primary mutation survives success."
-					else "Every spin replaces the old mutation, even if worse. Form stays unchanged.",
-				8,
-				298,
-				310,
-				54,
-				15,
-				T.Gold
-			),
+			Risk = if showFusionWarning
+				then e(U.Label, {
+					Name = "FusionWarning",
+					Text = "Lose selected pets\neven on failure.",
+					Position = UDim2.fromOffset(8, 264),
+					Size = UDim2.fromOffset(310, 65),
+					TextSize = 32,
+					Color = T.Gold,
+					Wrap = true,
+					Small = true,
+				})
+				else text(
+					if reason == "Equipped"
+						then "This pet is equipped. Unequip it here before crafting."
+						elseif reason == "Max form" then "Rainbow is the highest form. You can still spin a mutation."
+						elseif reason == "Paid pet" then "Paid pets are protected and cannot be crafted or mutated."
+						elseif reason == "Locked" then "Unlock this pet in My Pets before crafting."
+						elseif restricted then "Random crafting unavailable for this account"
+						else "Every spin replaces the old mutation, even if worse. Form stays unchanged.",
+					8,
+					if fusion then 280 else 298,
+					310,
+					if fusion then 80 else 54,
+					15,
+					T.Gold
+				),
+			MutationNote = if showFusionWarning
+				then e(U.Label, {
+					Name = "FusionMutationNote",
+					Text = "On success, keep the\nprimary mutation.",
+					Position = UDim2.fromOffset(8, 329),
+					Size = UDim2.fromOffset(310, 41),
+					TextSize = 20,
+					Color = T.Muted,
+					Wrap = true,
+					Small = true,
+				})
+				else nil,
 			Action = button(
 				"CraftAction",
 				if pending
@@ -471,10 +654,10 @@ function View.mount(parent: Frame, context: any): () -> ()
 					elseif reason == "Equipped" then "Unequip to craft"
 					elseif reason then reason
 					elseif confirm then "Confirm"
-					elseif mode == "Fusion" then "Craft!"
+					elseif fusion then "Craft!"
 					else "Spin · " .. B.MutationCost .. " Shards",
 				12,
-				362,
+				if fusion then 372 else 362,
 				300,
 				function()
 					if not primary then
@@ -493,7 +676,7 @@ function View.mount(parent: Frame, context: any): () -> ()
 						return
 					end
 					setPending(true)
-					if mode == "Fusion" then
+					if fusion then
 						context.send("FusePets", primary.craftRevision or 0, ids)
 					else
 						context.send("MutatePet", primary.uid, primary.craftRevision or 0)
@@ -507,13 +690,13 @@ function View.mount(parent: Frame, context: any): () -> ()
 					or (mode == "Mutation" and (data.petMaterial or 0) < B.MutationCost)
 			),
 		}
-		if mode == "Fusion" then
+		if fusion then
 			for slot = 1, B.FusionCount do
 				right["Slot" .. slot] = button(
 					"MaterialSlot" .. slot,
 					if ids[slot] then tostring(slot) else "+",
 					14 + (slot - 1) * 61,
-					176,
+					143,
 					52,
 					function()
 						local nextIds = table.clone(ids)

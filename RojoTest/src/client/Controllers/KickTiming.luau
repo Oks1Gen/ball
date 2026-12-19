@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Input = game:GetService("UserInputService")
@@ -13,9 +14,18 @@ local Style = require(script.Parent.Parent.UiStyle)
 local Insets = require(script.Parent.Parent.Modules.GuiInsets)
 local U = require(script.Parent.Parent.CollectorUI.Components)
 local AccuracyMeter = require(script.Parent.KickAccuracyMeter)
-local PerfectFeedback = require(script.Parent.PerfectKickFeedback)
 local e = React.createElement
 local KickTiming = {}
+local leaveKeys = {
+	[Enum.KeyCode.W] = true,
+	[Enum.KeyCode.A] = true,
+	[Enum.KeyCode.S] = true,
+	[Enum.KeyCode.D] = true,
+	[Enum.KeyCode.Up] = true,
+	[Enum.KeyCode.Down] = true,
+	[Enum.KeyCode.Left] = true,
+	[Enum.KeyCode.Right] = true,
+}
 
 function KickTiming.mount(context: any)
 	local player = Players.LocalPlayer
@@ -54,6 +64,8 @@ function KickTiming.mount(context: any)
 	local alive = true
 	local revision = 0
 	local startedRequest = 0
+	local requestId = 0
+	local moveArmed = false
 	local resultAt = -math.huge
 	local resultQuality = 0
 	local resultPower = 1
@@ -64,17 +76,16 @@ function KickTiming.mount(context: any)
 		local snapshot = context.snapshot()
 		return not snapshot or snapshot.data.settings.effects ~= false
 	end
-	local perfectFeedback = PerfectFeedback.mount({
-		effects = effects,
-		shake = function()
-			local snapshot = context.snapshot()
-			return not snapshot or snapshot.data.settings.shake ~= false
-		end,
-	})
+	local ramp = { P.Mint, P.Spring, P.Citron, P.Yellow, P.Orange, P.Coral }
+	local stops = {}
+	for i, tint in ramp do
+		table.insert(stops, ColorSequenceKeypoint.new((i - 1) / (#ramp - 1), tint))
+	end
+	local gradient = ColorSequence.new(stops)
 	local function color(h: number): Color3
-		return if h >= 0.5
-			then Style.Gold:Lerp(Style.Colors.Green, (h - 0.5) * 2)
-			else Style.Colors.Red:Lerp(Style.Gold, h * 2)
+		local t = (1 - math.clamp(h, 0, 1)) * (#ramp - 1)
+		local i = math.min(math.floor(t) + 1, #ramp - 1)
+		return ramp[i]:Lerp(ramp[i + 1], t - (i - 1))
 	end
 	local function render()
 		local area = Insets.area(workspace.CurrentCamera.ViewportSize, probe)
@@ -95,7 +106,7 @@ function KickTiming.mount(context: any)
 			Flash = e("Frame", {
 				Name = "TimingFlash",
 				Size = UDim2.fromScale(1, 1),
-				BackgroundColor3 = Style.Colors.Green,
+				BackgroundColor3 = P.Mint,
 				BackgroundTransparency = flash:map(function(value: number)
 					return 1 - value * 0.12
 				end),
@@ -208,11 +219,7 @@ function KickTiming.mount(context: any)
 						}),
 						Gradient = e("UIGradient", {
 							Rotation = 90,
-							Color = ColorSequence.new({
-								ColorSequenceKeypoint.new(0, Style.Colors.Green),
-								ColorSequenceKeypoint.new(0.5, Style.Gold),
-								ColorSequenceKeypoint.new(1, Style.Colors.Red),
-							}),
+							Color = gradient,
 						}),
 						Perfect = e("Frame", {
 							Name = "PerfectZone",
@@ -250,7 +257,7 @@ function KickTiming.mount(context: any)
 						Position = UDim2.fromOffset(12, 81),
 						Size = UDim2.fromOffset(54, 26),
 						TextSize = 22,
-						Color = Style.Colors.Green,
+						Color = P.Mint,
 						ZIndex = 5,
 					}),
 					Middle = not accuracy and e(U.Label, {
@@ -258,7 +265,7 @@ function KickTiming.mount(context: any)
 						Position = UDim2.fromOffset(12, 174),
 						Size = UDim2.fromOffset(54, 26),
 						TextSize = 22,
-						Color = Style.Gold,
+						Color = color(0.5),
 						ZIndex = 5,
 					}),
 					Bottom = not accuracy and e(U.Label, {
@@ -266,7 +273,7 @@ function KickTiming.mount(context: any)
 						Position = UDim2.fromOffset(8, 270),
 						Size = UDim2.fromOffset(60, 26),
 						TextSize = 20,
-						Color = Style.Colors.Red,
+						Color = P.Coral,
 						ZIndex = 5,
 					}),
 					Hint = e(U.Label, {
@@ -312,16 +319,21 @@ function KickTiming.mount(context: any)
 			end)
 		end
 	end
-	local function cancel()
-		perfectFeedback.stop()
-		if pending or waiting or submitted then
-			context.send("KickCancel")
+	local function cancel(fromServer: boolean?)
+		if fromServer ~= true and (pending or waiting or submitted) then
+			context.send("KickCancel", requestId)
 		end
+		context.cancelScene()
 		pending, waiting, submitted, advancing = nil, false, false, false
 		resultVisible = false
 		resultQuality = 0
 		setFlash(0)
-		show(false)
+		if shown then
+			shown = false
+			revision += 1
+			motion:setPosition(0)
+			render()
+		end
 	end
 	local function release()
 		if not pending or submitted or advancing or Input:GetFocusedTextBox() or GuiService.MenuIsOpen then
@@ -354,23 +366,34 @@ function KickTiming.mount(context: any)
 		render()
 		context.send("KickRelease", pending.token, now)
 	end
-	local function request()
-		if pending then
-			release()
+	local function enter(byEntry: boolean?)
+		if pending or waiting or submitted or not context.canStart() then
 			return
 		end
-		if waiting or submitted or not context.canStart() then
-			return
+		if shown then
+			shown = false
+			revision += 1
+			motion:setPosition(0)
+			render()
 		end
 		waiting = true
+		requestId += 1
+		moveArmed = false
 		accuracy = false
 		accuracyMotion:setPosition(0)
 		resultVisible = false
 		startedRequest = os.clock()
 		setHeight(0)
 		setPower(0.5)
-		show(true)
-		context.send("Throw")
+		context.beginScene()
+		context.send("Throw", requestId, if byEntry then true else nil)
+	end
+	local function request()
+		if pending then
+			release()
+		else
+			enter()
+		end
 	end
 	Actions:BindActionAtPriority("KickTimingConfirm", function(_, state)
 		if not (pending or waiting or submitted) then
@@ -382,7 +405,11 @@ function KickTiming.mount(context: any)
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.ContextActionPriority.High.Value + 10, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
 	local began = Input.InputBegan:Connect(function(input: InputObject, processed: boolean)
-		if input.KeyCode == Enum.KeyCode.Escape and (pending or waiting) then
+		if
+			(pending or waiting)
+			and not submitted
+			and (input.KeyCode == Enum.KeyCode.Escape or (not processed and leaveKeys[input.KeyCode]))
+		then
 			cancel()
 			return
 		end
@@ -402,8 +429,19 @@ function KickTiming.mount(context: any)
 		if (pending or waiting or submitted) and not context.canContinue() then
 			cancel()
 		end
+		if (pending or waiting) and not submitted and os.clock() - startedRequest > 0.25 then
+			local moving = context.moving()
+			if not moving then
+				moveArmed = true
+			elseif moveArmed then
+				cancel()
+			end
+		end
 		if pending and not submitted and not advancing then
 			local elapsed = workspace:GetServerTimeNow() - pending.startedAt
+			if not shown and elapsed >= 0 then
+				show(true)
+			end
 			if accuracy then
 				local h = Timing.accuracyHeight(elapsed)
 				setAccuracyHeight(h)
@@ -430,29 +468,40 @@ function KickTiming.mount(context: any)
 	render()
 	return {
 		request = request,
+		enter = enter,
 		cancel = cancel,
+		rejected = function(id: number?)
+			if id == nil or id == requestId then
+				cancel(true)
+			end
+		end,
 		active = function()
 			return pending ~= nil or waiting or submitted
 		end,
 		ready = function(info: any)
+			if info.requestId ~= requestId then
+				return
+			end
 			if not waiting or not context.canContinue() then
-				context.send("KickCancel")
+				context.send("KickCancel", requestId)
 				return
 			end
 			waiting = false
 			pending = info
+			context.readyScene(info)
 			render()
 		end,
 		accuracyReady = function(info: any)
+			if info.requestId ~= requestId then
+				return
+			end
 			if not pending or not advancing or not context.canContinue() then
-				context.send("KickCancel")
+				context.send("KickCancel", requestId)
 				return
 			end
 			pending = info
 			lockedPower = info.power
-			if info.perfectPower then
-				perfectFeedback.confirm()
-			end
+			context.accuracyScene(info)
 			setPower(lockedPower)
 			setAccuracyHeight(0)
 			setAccuracyPower(0.5)
@@ -465,7 +514,6 @@ function KickTiming.mount(context: any)
 			end
 		end,
 		accepted = function(multiplier: number)
-			perfectFeedback.stop()
 			pending, waiting, submitted, advancing = nil, false, false, false
 			if shown then
 				resultPower = multiplier
@@ -483,7 +531,7 @@ function KickTiming.mount(context: any)
 		end,
 		destroy = function()
 			alive = false
-			perfectFeedback.destroy()
+			cancel()
 			Actions:UnbindAction("KickTimingConfirm")
 			began:Disconnect()
 			unfocused:Disconnect()

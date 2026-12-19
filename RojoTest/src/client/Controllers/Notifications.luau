@@ -33,6 +33,11 @@ export type Context = {
 }
 
 type Toast = {
+	shown: any,
+	setShown: (string) -> (),
+	record: boolean?,
+	distance: number?,
+	started: number?,
 	id: number,
 	text: string,
 	category: string,
@@ -113,8 +118,9 @@ function Notifications.mount(context: Context)
 	end
 
 	local function plate(toast: Toast)
-		local color = if toast.category == "Error"
-			then Style.Colors.Red
+		local color = if toast.record
+			then Style.Gold
+			elseif toast.category == "Error" then Style.Colors.Red
 			elseif toast.category == "Success" then Style.Colors.Green
 			else Style.Colors.Blue
 		local icon = if toast.category == "Error"
@@ -160,12 +166,13 @@ function Notifications.mount(context: Context)
 					}),
 					Message = e(U.Label, {
 						Name = "Message",
-						Text = toast.text,
+						Text = toast.shown,
+						Scaled = toast.gain ~= nil,
 						AnchorPoint = Vector2.new(0, 0.5),
 						Position = UDim2.new(0, PAD + ICON + SPACING, 0.5, 0),
 						Size = UDim2.fromOffset(caption, HEIGHT - 8),
 						TextSize = TEXT_SIZE,
-						Color = if toast.gain ~= nil then Style.Gold else Style.Text,
+						Color = if toast.gain ~= nil and not toast.record then Style.Gold else Style.Text,
 						Align = Enum.TextXAlignment.Left,
 					}),
 				},
@@ -188,7 +195,10 @@ function Notifications.mount(context: Context)
 		revision += 1
 		local scale, setScale = React.createBinding(0)
 		local slot, setSlot = React.createBinding(0)
+		local shown, setShown = React.createBinding(text)
 		local toast: Toast = {
+			shown = shown,
+			setShown = setShown,
 			id = revision,
 			text = text,
 			category = category,
@@ -220,7 +230,15 @@ function Notifications.mount(context: Context)
 		toast.expires = os.clock() + (if reduced() then 0 else LEAVE_TIME)
 	end
 
-	local function show(raw: string?, kind: string?, wins: number?, distance: number?)
+	local function resultText(wins: number, distance: number, record: boolean?): string
+		return (if record then "★ NEW BEST!  " else "")
+			.. "+"
+			.. Config.format(wins)
+			.. " Wins • "
+			.. Config.format(distance)
+			.. " m"
+	end
+	local function show(raw: string?, kind: string?, wins: number?, distance: number?, record: boolean?)
 		if not alive or raw == nil or raw == "" then
 			return
 		end
@@ -233,15 +251,24 @@ function Notifications.mount(context: Context)
 		local category = kind or classify(raw)
 		local text = raw
 		if distance then
-			text = "+" .. Config.format(wins or 0) .. " Wins • " .. Config.format(distance) .. " m"
+			text = resultText(wins or 0, distance, record)
 		end
 		-- Kick results that arrive while one is shown merge into it; a repeated
 		-- message only stays longer.
 		local newest = toasts[1]
-		if newest and not newest.leaving and newest.gain ~= nil and wins ~= nil then
+		if
+			newest
+			and not newest.leaving
+			and newest.gain ~= nil
+			and wins ~= nil
+			and not record
+			and not newest.record
+		then
 			newest.gain = (newest.gain :: number) + wins
 			newest.count += 1
+			newest.started = nil
 			newest.text = "+" .. Config.format(newest.gain :: number) .. " Wins • " .. newest.count .. " kicks"
+			newest.setShown(newest.text)
 			newest.expires = now + LIFETIME
 			render()
 			return
@@ -251,6 +278,14 @@ function Notifications.mount(context: Context)
 			return
 		end
 		local toast = newToast(text, category, wins)
+		if distance and wins then
+			toast.record = record
+			if not reduced() then
+				toast.started = now
+				toast.distance = distance
+				toast.setShown(resultText(0, 0, record))
+			end
+		end
 		table.insert(toasts, 1, toast)
 		while #toasts > MAX_STACK + 1 do
 			local dropped = table.remove(toasts)
@@ -289,6 +324,20 @@ function Notifications.mount(context: Context)
 		local changed = false
 		for index = #toasts, 1, -1 do
 			local toast = toasts[index]
+			if toast.started and toast.distance and toast.gain then
+				local t = if quick then 1 else math.clamp((now - toast.started) / 0.78, 0, 1)
+				local f = 1 - (1 - t) ^ 3
+				toast.setShown(
+					if t == 1
+						then toast.text
+						else resultText(math.floor(toast.gain * f), math.floor(toast.distance * f), toast.record)
+				)
+				if t == 1 then
+					toast.started = nil
+				elseif toast.record then
+					toast.setScale(1 + 0.12 * math.sin(math.pi * t) ^ 6)
+				end
+			end
 			if not toast.leaving and now >= toast.expires then
 				leave(toast)
 			end
@@ -320,6 +369,9 @@ function Notifications.mount(context: Context)
 	return {
 		show = show,
 		frame = frame,
+		setHidden = function(value: boolean)
+			gui.Enabled = not value
+		end,
 		setReduced = function(value: boolean)
 			gui:SetAttribute("ReducedMotion", value)
 		end,

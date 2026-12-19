@@ -115,8 +115,8 @@ function UpgradeNotices.mount(context: any)
 				Scale = e("UIScale", { Scale = factor }),
 				Plate = e(U.Surface, {
 					-- Match the plain translucent window body in HudPanels.shell.
-					Color = Color3.fromRGB(55, 63, 79),
-					Transparency = 0.3,
+					Color = Style.Panel,
+					Transparency = 0.15,
 					Quiet = true,
 					Studs = false,
 					NoShadow = true,

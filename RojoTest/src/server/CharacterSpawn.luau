@@ -8,14 +8,20 @@ local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local SpawnProtocol = require(game.ReplicatedStorage.Shared.SpawnProtocol)
 local CharacterSpawn = {}
 
-function CharacterSpawn.start(map: Instance, world2: Instance?)
+function CharacterSpawn.open(): RemoteEvent
 	Players.CharacterAutoLoads = false
-	local function arenaFor(player: Player): Instance
-		return if world2 and player:GetAttribute("SkippingWorld") == 2 then world2 else map
-	end
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = SpawnProtocol.Remote
 	remote.Parent = ReplicatedStorage
+	return remote
+end
+
+function CharacterSpawn.start(remote: RemoteEvent, map: Instance, world2: Instance?, world3: Instance?)
+	local arenas: { [number]: Instance? } = { [1] = map, [2] = world2, [3] = world3 }
+	local function arenaFor(player: Player): Instance
+		local index = player:GetAttribute("SkippingWorld")
+		return (typeof(index) == "number" and arenas[index]) or map
+	end
 	local pending: { [Player]: Model } = {}
 	remote.OnServerEvent:Connect(function(player, character, ...)
 		if
@@ -66,7 +72,7 @@ function CharacterSpawn.start(map: Instance, world2: Instance?)
 		root.AssemblyLinearVelocity = Vector3.zero
 		root.AssemblyAngularVelocity = Vector3.zero
 		pending[player] = character
-		character:SetAttribute(SpawnProtocol.World, if arena == world2 then 2 else 1)
+		character:SetAttribute(SpawnProtocol.World, if arena == world3 then 3 elseif arena == world2 then 2 else 1)
 		character:SetAttribute(SpawnProtocol.Positioned, true)
 		task.delay(60, function()
 			if pending[player] == character and player.Parent then

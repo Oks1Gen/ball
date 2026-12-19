@@ -1,114 +1,138 @@
 --!strict
--- Shared by visible portraits/followers. Native vertex colours need recolouring,
--- not a texture tint. Entries exist only while models using them are alive.
-local Cache = {}
-local entries: { [string]: any } = {}
-local colors = { Golden = Color3.fromRGB(255, 202, 45), Diamond = Color3.fromRGB(100, 228, 255) }
-function Cache.apply(model: Model, form: string)
-	if form == "Normal" then
-		return
+local P = require(game.ReplicatedStorage.Shared.Palette)
+local dress = require(script.Parent.PetMutationSkin)
+-- All changes are local to the visual clone. The source meshes and their
+-- baked face textures don't need to be readable by EditableMesh.
+local Skins = {}
+local white = Color3.new(1, 1, 1)
+local colors: { [string]: Color3 } = {
+	Golden = P.Gold,
+	Diamond = P.Blue,
+	Rainbow = P.Pink,
+}
+local mutations: { [string]: Color3 } = {
+	Wind = P.Foam,
+	Frost = P.Ice,
+	Flame = P.Orange,
+	Storm = P.Lilac,
+	Cosmic = P.Honey,
+}
+
+local function bands(values: { Color3 }): ColorSequence
+	local points = {}
+	for i, color in values do
+		table.insert(points, ColorSequenceKeypoint.new((i - 1) / (#values - 1), color))
 	end
-	for _, part in model:GetDescendants() do
-		if not part:IsA("MeshPart") or part.MeshId == "" then
-			continue
+	return ColorSequence.new(points)
+end
+Skins.spectrum = bands({
+	P.Red,
+	P.Orange,
+	P.Honey,
+	P.Mint,
+	P.Cyan,
+	P.Lilac,
+	P.Pink,
+})
+local gradients: { [string]: ColorSequence } = {
+	Golden = bands({
+		P.Tangerine,
+		P.Gold,
+		P.Cream,
+		P.Amber,
+		P.Orange,
+		P.Honey,
+	}),
+	Diamond = bands({
+		P.Indigo,
+		P.Blue,
+		P.Cyan,
+		P.Ice,
+		P.Azure,
+		P.Violet,
+	}),
+	Rainbow = Skins.spectrum,
+}
+
+function Skins.body(model: Model): BasePart?
+	local body = model:FindFirstChild("Body", true) or model:FindFirstChild("SunforgePhoenix", true)
+	return if body and body:IsA("BasePart") then body else model:FindFirstChildWhichIsA("BasePart", true)
+end
+
+function Skins.color(form: string, time: number?): Color3?
+	if form == "Rainbow" and time then
+		return Color3.fromHSV((time * 0.19 + 0.87) % 1, 0.87, 1)
+	end
+	return colors[form]
+end
+
+-- ViewportFrames don't render Highlight or particles. A translucent copy of
+-- just the body lays colour over dark albedo instead of multiplying it away.
+local function glaze(body: MeshPart, color: Color3)
+	local coat = body:Clone()
+	coat:ClearAllChildren()
+	coat.Name = "FormGlaze"
+	coat.TextureID = ""
+	coat.Color = color
+	coat.Material = Enum.Material.SmoothPlastic
+	coat.Reflectance = 0
+	coat.Transparency = 0.63
+	coat.CastShadow = false
+	coat.Size = body.Size * 1.004
+	coat.Parent = body.Parent
+end
+
+function Skins.apply(model: Model, pet: any, portrait: boolean)
+	local form = pet.form
+	local color = colors[form]
+	local mutation = mutations[pet.mutation]
+	local body = Skins.body(model)
+	if color and body and not mutation then
+		local tone = if portrait and form == "Rainbow" then white else color
+		body.Material = if form == "Golden" then Enum.Material.Metal else Enum.Material.SmoothPlastic
+		body.Reflectance = if form == "Diamond" then 0.19 else 0.09
+		body.Color = tone:Lerp(white, if portrait then 0.45 else 0.22)
+		if form == "Diamond" then
+			body.Color = P.Azure
 		end
-		local key = part.MeshId .. ":" .. form
-		local entry = entries[key]
-		if not entry then
-			entry = { refs = 0, ready = false, signal = Instance.new("BindableEvent") }
-			entries[key] = entry
-			task.spawn(function()
-				local ok, err = pcall(function()
-					local mesh = game:GetService("AssetService"):CreateEditableMeshAsync(Content.fromUri(part.MeshId))
-					assert(mesh, "Vertex-colour memory budget unavailable")
-					entry.mesh = mesh
-					local heights: { [number]: number } = {}
-					if form == "Rainbow" then
-						local center, size = mesh:GetCenter(), mesh:GetSize()
-						for index, face in mesh:GetFaces() do
-							local vertices = mesh:GetFaceVertices(face)
-							for corner, id in mesh:GetFaceColors(face) do
-								heights[id] = math.clamp(
-									(mesh:GetPosition(vertices[corner]).Y - center.Y) / math.max(0.01, size.Y) + 0.5,
-									0,
-									1
-								)
-							end
-							if index % 1000 == 0 then
-								task.wait()
-							end
-						end
-					end
-					local recolored = false
-					for _, id in mesh:GetColors() do
-						local original = assert(mesh:GetColor(id))
-						local _, s, v = original:ToHSV()
-						-- Keep black mouths, white eye highlights and neutral face details.
-						if s > 0.12 and v > 0.3 then
-							local target = colors[form] or Color3.fromHSV((heights[id] or 0) * 0.8, 0.65, 1)
-							mesh:SetColor(id, target:Lerp(Color3.new(0, 0, 0), math.clamp(1 - v, 0, 0.35)))
-							recolored = true
-						end
-					end
-					if recolored then
-						entry.part = game:GetService("AssetService"):CreateMeshPartAsync(Content.fromObject(mesh))
-					else
-						mesh:Destroy()
-						entry.mesh = nil
-					end
-				end)
-				if not ok then
-					warn("[PetVariant] " .. key .. ": " .. tostring(err))
-				end
-				entry.ready = true
-				entry.signal:Fire()
-			end)
+		if portrait and body:IsA("MeshPart") then
+			glaze(body, if form == "Golden" then P.Honey else tone)
 		end
-		entry.refs += 1
-		local alive = true
-		local function release()
-			if not alive then
-				return
-			end
-			alive = false
-			entry.refs -= 1
-			if entry.refs == 0 and entry.ready then
-				if entry.part then
-					entry.part:Destroy()
+		-- Simple fallback pets are assembled from separate coloured parts.
+		if not body:IsA("MeshPart") then
+			for _, p in model:GetChildren() do
+				if p:IsA("BasePart") and (p.Name == "Ear" or p.Name == "Wing" or p.Name == "Foot") then
+					p.Color = tone
 				end
-				if entry.mesh then
-					entry.mesh:Destroy()
-				end
-				entry.signal:Destroy()
-				entries[key] = nil
 			end
 		end
-		model.Destroying:Once(release)
-		task.spawn(function()
-			if not entry.ready then
-				entry.signal.Event:Wait()
-			end
-			if alive and entry.part then
-				local size, cf, texture = part.Size, part.CFrame, part.TextureID
-				part:ApplyMesh(entry.part)
-				part.Size, part.CFrame, part.TextureID = size, cf, texture
-				part.Color = Color3.new(1, 1, 1)
-				local surface = part:FindFirstChildOfClass("SurfaceAppearance")
-				if surface then
-					surface.Color = Color3.new(1, 1, 1)
-				end
-			end
-			if not alive and entry.refs == 0 and entries[key] == entry then
-				if entry.part then
-					entry.part:Destroy()
-				end
-				if entry.mesh then
-					entry.mesh:Destroy()
-				end
-				entry.signal:Destroy()
-				entries[key] = nil
-			end
-		end)
+	end
+	if body and (color or mutation) then
+		dress(model, body, pet, color, portrait)
+	end
+	if not portrait and (color or mutation) then
+		-- A single Highlight avoids depth conflicts on a mutated form.
+		local rim = Instance.new("Highlight")
+		rim.Name = if color then "FormOutline" else "MutationOutline"
+		rim.DepthMode = Enum.HighlightDepthMode.Occluded
+		rim.FillColor = color or mutation
+		rim.OutlineColor = mutation or rim.FillColor
+		rim.FillTransparency = if color then 0.68 else 0.92
+		rim.OutlineTransparency = if color then 0 else 0.15
+		rim.Parent = model
 	end
 end
-return Cache
+
+function Skins.portrait(view: ViewportFrame, form: string): UIGradient?
+	local sequence = gradients[form]
+	if not sequence then
+		return nil
+	end
+	local gradient = Instance.new("UIGradient")
+	gradient.Name = "FormSheen"
+	gradient.Color = sequence
+	gradient.Rotation = if form == "Rainbow" then 67 else 32
+	gradient.Parent = view
+	return gradient
+end
+return Skins

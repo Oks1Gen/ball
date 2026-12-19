@@ -4,6 +4,7 @@ local SoundService = game:GetService("SoundService")
 local Math = require(game.ReplicatedStorage.Shared.Core.OceanAtmosphere)
 local Bank = require(game.ReplicatedStorage.Shared.OceanSoundBank)
 local Refs = require(game.ReplicatedStorage.Shared.WorldRefs)
+local Bioluminescence = require(script.Parent.OceanBioluminescence)
 local Controller: any = {}
 
 function Controller:Init()
@@ -11,11 +12,13 @@ function Controller:Init()
 	self.entries = {}
 	self.waterSurfaces = {}
 	self.audio = {}
+	self.audioDirty = true
 	self.clock = 0
 	self.blend = 0
 	self.budget = 0
 	self.fieldPosition = nil
 	self.fieldLength = nil
+	self.bioluminescence = Bioluminescence.new()
 	self.stats = { emitters = 0, particles = 0, caustics = 0, playing = 0 }
 end
 
@@ -52,22 +55,36 @@ function Controller:Scan(world)
 							emitters = {},
 							index = root:GetAttribute("ZoneIndex") or 1,
 						}
-					if not old[p] then
-						for _, n in p:GetDescendants() do
-							if n:IsA("Texture") then
-								table.insert(entry.textures, n)
-							end
-							if n:IsA("ParticleEmitter") then
-								table.insert(entry.emitters, n)
-							end
+					table.clear(entry.emitters)
+					if not entry.receiver then
+						table.clear(entry.textures)
+					end
+					for _, n in p:GetDescendants() do
+						if n:IsA("Texture") and not entry.receiver then
+							table.insert(entry.textures, n)
+						elseif n:IsA("ParticleEmitter") then
+							table.insert(entry.emitters, n)
 						end
 					end
 					table.insert(self.entries, entry)
+					old[p] = nil
 				end
 			end
 		end
 	end
+	for _, entry in old do
+		if entry.receiver then
+			for _, texture in entry.textures do
+				texture:Destroy()
+			end
+		end
+	end
 	local backdrop = environment and environment:FindFirstChild("OpenWater")
+	for texture in self.waterSurfaces do
+		if not backdrop or not texture:IsDescendantOf(backdrop) then
+			self.waterSurfaces[texture] = nil
+		end
+	end
 	if backdrop then
 		for _, n in backdrop:GetDescendants() do
 			if n:IsA("Texture") and n.Name == "SurfaceRipples" and not self.waterSurfaces[n] then
@@ -75,6 +92,7 @@ function Controller:Scan(world)
 			end
 		end
 	end
+	self.audioDirty = true
 end
 
 local function newSound(parent, name, entry, bus, spatial)
@@ -112,32 +130,34 @@ function Controller:Audio(active, weights, dt)
 			table.insert(self.audio, { sound = sound, role = role, index = 0, volume = Bank[role].volume, nextAt = 0 })
 		end
 	end
-	local known = {}
-	local retained = {}
-	for _, e in self.audio do
-		if e.sound.Parent then
-			known[e.sound.Parent] = true
-			table.insert(retained, e)
-		else
-			e.sound:Destroy()
+	if self.audioDirty then
+		self.audioDirty = false
+		local known = {}
+		for i = #self.audio, 1, -1 do
+			local e = self.audio[i]
+			if e.sound.Parent then
+				known[e.sound.Parent] = true
+			else
+				e.sound:Destroy()
+				table.remove(self.audio, i)
+			end
 		end
-	end
-	self.audio = retained
-	for _, e in self.entries do
-		if e.part.Name == "LocalSoundOrigin" and not known[e.part] then
-			local role = ({ "Current", "Bubbles", "Wreck", "Deep", "Current", "Vent", "Deep", "Current" })[e.index]
-			local sound = newSound(e.part, "OceanLocalAudio", Bank[role], bus, true)
-			local reverb = Instance.new("ReverbSoundEffect")
-			reverb.DecayTime = if e.index >= 4 then 2.4 else 1.4
-			reverb.WetLevel = -20
-			reverb.Parent = sound
-			table.insert(self.audio, {
-				sound = sound,
-				role = role,
-				index = e.index,
-				volume = Bank[role].volume,
-				nextAt = self.clock + 3 + e.index,
-			})
+		for _, e in self.entries do
+			if e.part.Name == "LocalSoundOrigin" and e.part.Parent and not known[e.part] then
+				local role = ({ "Current", "Bubbles", "Wreck", "Deep", "Current", "Vent", "Deep", "Current" })[e.index]
+				local sound = newSound(e.part, "OceanLocalAudio", Bank[role], bus, true)
+				local reverb = Instance.new("ReverbSoundEffect")
+				reverb.DecayTime = if e.index >= 4 then 2.4 else 1.4
+				reverb.WetLevel = -20
+				reverb.Parent = sound
+				table.insert(self.audio, {
+					sound = sound,
+					role = role,
+					index = e.index,
+					volume = Bank[role].volume,
+					nextAt = self.clock + 3 + e.index,
+				})
+			end
 		end
 	end
 	local playing = 0
@@ -154,7 +174,7 @@ function Controller:Audio(active, weights, dt)
 			if e.sound.Volume > 0.002 and not e.sound.IsPlaying then
 				e.sound:Play()
 			end
-			if e.sound.Volume < 0.001 then
+			if e.sound.Volume < 0.001 and e.sound.IsPlaying then
 				e.sound:Stop()
 			end
 		elseif active and self.blend > 0.5 and weight > 0.2 and self.clock >= e.nextAt and bus.Volume > 0 then
@@ -229,24 +249,30 @@ function Controller:Step(dt)
 	local weights = Math.zoneWeights(progress)
 	local hud = player.PlayerGui:FindFirstChild("SkippingHUD")
 	local effects = not hud or hud:GetAttribute("ReducedMotion") ~= true
+	local eye = camera.CFrame.Position
+	local viewingOcean = math.abs(eye.X - origin.X) < 310 and eye.Z < origin.Z + 570 and eye.Z > origin.Z - 2800
+	Bioluminescence.update(self.bioluminescence, world, eye, viewingOcean, not effects, self.clock)
 	local flow = Math.current(self.clock)
 	-- Camera-local far enclosure remains available when Streaming omits distant end walls.
 	if not self.horizon then
+		-- Keep the backdrop inside the renderer's far range, including at oblique angles.
+		local radius = 450
+		local diameter = radius * 2
 		self.horizon = Instance.new("Model")
 		self.horizon.Name = "UnderwaterHorizon"
 		for _, axis in { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis } do
 			for _, side in { -1, 1 } do
 				local p = Instance.new("Part")
 				p.Name = "FogBoundary"
-				p.Size = Vector3.one * 1400
+				p.Size = Vector3.one * diameter
 				if axis.X ~= 0 then
-					p.Size = Vector3.new(0.1, 1400, 1400)
+					p.Size = Vector3.new(0.1, diameter, diameter)
 				elseif axis.Y ~= 0 then
-					p.Size = Vector3.new(1400, 0.1, 1400)
+					p.Size = Vector3.new(diameter, 0.1, diameter)
 				else
-					p.Size = Vector3.new(1400, 1400, 0.1)
+					p.Size = Vector3.new(diameter, diameter, 0.1)
 				end
-				p.CFrame = CFrame.new(axis * side * 700)
+				p.CFrame = CFrame.new(axis * side * radius)
 				p.Anchored = true
 				p.CanCollide = false
 				p.CanTouch = false
@@ -260,11 +286,15 @@ function Controller:Step(dt)
 	end
 	local course = Refs.course(world)
 	self.horizon.Parent = if active and course then course:FindFirstChild("Environment") else nil
-	if active then
-		self.horizon:PivotTo(CFrame.new(camera.CFrame.Position))
+	if active and self.horizon:GetPivot().Position ~= eye then
+		self.horizon:PivotTo(CFrame.new(eye))
 	end
-	for _, p in self.horizon:GetChildren() do
-		p.Color = game.Lighting.FogColor
+	local fogColor = game.Lighting.FogColor
+	if fogColor ~= self.horizonColor then
+		self.horizonColor = fogColor
+		for _, p in self.horizon:GetChildren() do
+			p.Color = fogColor
+		end
 	end
 	for t, original in self.waterSurfaces do
 		if t.Parent then
@@ -305,29 +335,37 @@ function Controller:Step(dt)
 			end
 			local bright = if e.index <= 4 then 1 else if e.index == 8 then 0.55 else 0.2
 			for i, t in e.textures do
-				t.OffsetStudsU = self.clock * (if i == 1 then 0.35 else -0.22) + part.Position.X * 0.01
-				t.OffsetStudsV = self.clock * (if i == 1 then -0.23 else 0.17) + part.Position.Z * 0.01
-				t.Transparency = if visible
-					then 1 - (0.10 + math.sin(self.clock * 0.7 + part.Position.Z * 0.03) * 0.025) * bright / (if i
-							== 1
-						then 1
-						else 1.5)
-					else 1
+				if visible then
+					t.OffsetStudsU = self.clock * (if i == 1 then 0.35 else -0.22) + part.Position.X * 0.01
+					t.OffsetStudsV = self.clock * (if i == 1 then -0.23 else 0.17) + part.Position.Z * 0.01
+					t.Transparency = 1
+						- (0.10 + math.sin(self.clock * 0.7 + part.Position.Z * 0.03) * 0.025)
+							* bright
+							/ (if i == 1 then 1 else 1.5)
+				elseif t.Transparency ~= 1 then
+					t.Transparency = 1
+				end
 			end
 			if visible then
 				caustics += 1
 			end
 		end
 		for _, emitter in e.emitters do
-			emitter.Enabled = visible
-			emitter.Acceleration = if e.kind == "Bubbles"
-				then Vector3.new(flow.X * 0.12, 0.25, flow.Z * 0.12)
-				else flow * 0.14
+			if not emitter.Parent then
+				continue
+			end
+			if emitter.Enabled ~= visible then
+				emitter.Enabled = visible
+				if not visible then
+					emitter:Clear()
+				end
+			end
 			if visible then
+				emitter.Acceleration = if e.kind == "Bubbles"
+					then Vector3.new(flow.X * 0.12, 0.25, flow.Z * 0.12)
+					else flow * 0.14
 				emitters += 1
 				particles += emitter.Rate * emitter.Lifetime.Max
-			else
-				emitter:Clear()
 			end
 		end
 	end
@@ -336,6 +374,7 @@ function Controller:Step(dt)
 end
 
 function Controller:Destroy()
+	Bioluminescence.destroy(self.bioluminescence)
 	for _, e in self.entries do
 		if e.receiver then
 			for _, t in e.textures do
@@ -371,6 +410,7 @@ function Controller:Destroy()
 		self.horizon:Destroy()
 		self.horizon = nil
 	end
+	self.horizonColor = nil
 	self.audio = {}
 	self.music = nil
 	self.musicEQ = nil

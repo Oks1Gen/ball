@@ -1,46 +1,47 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- The single source of truth for the look of the whole interface.
 -- The reference for the style is the "Rebirth" and "Balls" panels: brick
 -- plates, fat white text with a dark outline and chunky ink borders.
--- The same numbers live in docs/ui-style.md.
+-- Color samples and their roles are documented in docs/ui-style.md.
 local C = Color3.fromRGB
 local Style = {}
 
 -- Ink is the colour of every border and of every text outline.
-Style.Ink = C(12, 13, 19)
+Style.Ink = P.Ink
 -- The body of a window is translucent: the world stays visible behind it.
-Style.Panel = C(62, 65, 71)
-Style.PanelDeep = C(39, 41, 48)
-Style.Slot = C(122, 130, 138)
+Style.Panel = P.Panel
+Style.PanelDeep = P.Deep
+Style.Slot = P.Slot
 Style.Text = C(255, 255, 255)
-Style.Muted = C(206, 220, 240)
-Style.Gold = C(255, 221, 38)
+Style.Muted = P.Pearl
+Style.Gold = P.Gold
 
 Style.Colors = {
-	Pets = C(27, 183, 247),
-	Eggs = C(171, 71, 255),
-	Trails = C(14, 206, 229),
-	Shop = C(255, 45, 137),
-	Inventory = C(240, 140, 40),
-	Rebirth = C(255, 60, 120),
-	Gifts = C(255, 196, 56),
-	Hatch = C(255, 196, 56),
-	Green = C(85, 233, 19),
-	Blue = C(22, 160, 248),
-	Red = C(252, 24, 68),
-	Purple = C(189, 128, 238),
-	Gold = C(255, 225, 66),
-	Slate = C(115, 127, 143),
+	Pets = P.Lagoon,
+	Eggs = P.Lilac,
+	Trails = P.Cyan,
+	Shop = P.Pink,
+	Inventory = P.Amber,
+	Rebirth = P.Rose,
+	Gifts = P.Gold,
+	Hatch = P.Gold,
+	Green = P.Lime,
+	Blue = P.Blue,
+	Red = P.Red,
+	Purple = P.Lilac,
+	Gold = P.Gold,
+	Slate = P.Steel,
 }
 
 Style.Rarity = {
-	Common = C(139, 162, 190),
-	Uncommon = C(87, 220, 129),
-	Rare = C(43, 176, 255),
-	Epic = C(181, 100, 255),
-	Legendary = C(255, 197, 61),
-	Mythic = C(255, 75, 158),
-	Secret = C(255, 205, 60),
+	Common = P.Stone,
+	Uncommon = P.Lime,
+	Rare = P.Blue,
+	Epic = P.Lilac,
+	Legendary = P.Amber,
+	Mythic = P.Red,
+	Secret = P.Plasma,
 }
 
 -- Shape of the plates.

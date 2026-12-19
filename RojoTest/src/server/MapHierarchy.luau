@@ -94,12 +94,15 @@ function Hierarchy.migrate()
 end
 
 function Hierarchy.offset(world: Instance, delta: Vector3)
-	for _, node in world:GetDescendants() do
-		if node:IsA("BasePart") then
-			node.CFrame += delta
-		elseif node:IsA("Model") then
-			node.WorldPivot += delta
-		end
+	if world:IsA("Model") then
+		world:PivotTo(world:GetPivot() + delta)
+		return
+	end
+	if world:IsA("BasePart") then
+		world.CFrame += delta
+	end
+	for _, child in world:GetChildren() do
+		Hierarchy.offset(child, delta)
 	end
 end
 

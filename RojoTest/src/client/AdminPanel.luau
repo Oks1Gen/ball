@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- The admin panel only exists for an authorized player.
 -- Nothing is created, no log listener is attached and no input is captured
 -- until a snapshot says `isAdmin`, and every subscription is released when the
@@ -15,6 +16,7 @@ local Kit = require(script.Parent.Controllers.HudKit)
 local Style = require(script.Parent.UiStyle)
 local GuiInsets = require(script.Parent.Modules.GuiInsets)
 local Net = require(game.ReplicatedStorage.Shared.Net)
+local SuperKick = require(game.ReplicatedStorage.Shared.Core.SuperKick)
 local FlightController = require(script.Parent.Controllers.AdminFlightController)
 
 local Panel = {}
@@ -24,6 +26,14 @@ local TIMEOUT = 10
 -- The launcher lives in BallTopbar; this GUI owns the authorized window
 -- and the test-mode indicator. F2 continues to open the same window.
 local LAYER_WINDOW = 20
+local tabsList = {
+	"Проверки",
+	"Прогресс",
+	"Петы / яйца",
+	"Карта",
+	"Мячи / трейлы",
+	"Суперудары",
+}
 
 -- The light of a brick: the gradient multiplies the fill of the plate, so the
 -- bright end keeps the colour of the plate and the dark end deepens it.
@@ -176,6 +186,9 @@ function Panel.mount(context: Context)
 		if mode and mode:IsA("TextLabel") then
 			mode.Text = if tab == "Карта"
 				then "Просмотр карты · перемещение и свободный полёт"
+				elseif
+					tab == "Суперудары"
+				then "Проверка катсцен · без наград и рекордов"
 				else "Изменения сохраняются в прогресс"
 		end
 		summary.Text = string.format(
@@ -191,6 +204,9 @@ function Panel.mount(context: Context)
 	local function applyResult(result: any, command: string)
 		if result.status then
 			status = result.status
+			if result.ok and command == "NextSuperKick" and status.nextSuperKick == "Striker10" then
+				require(script.Parent.Striker10).prepare()
+			end
 		end
 		if result.rows then
 			rows = result.rows
@@ -202,7 +218,13 @@ function Panel.mount(context: Context)
 		end
 		if window and window.Parent then
 			showStatus(result.message or "Готово.", result.ok and Style.Colors.Green or Style.Colors.Red)
-			if command == "Diagnostics" or command == "Logs" or command == "ResetProgress" or command == "Flight" then
+			if
+				command == "Diagnostics"
+				or command == "Logs"
+				or command == "ResetProgress"
+				or command == "Flight"
+				or (result.ok and tab == "Суперудары" and (command == "NextSuperKick" or command == "Status"))
+			then
 				renderPage()
 			end
 		end
@@ -321,6 +343,65 @@ function Panel.mount(context: Context)
 		return y + 36
 	end
 
+	local function superKicks(y: number): number
+		local inset = MotionConfig.Spacing.ScrollInset
+		local w = bodyWidth - inset * 2
+		local active = SuperKick.scene(status.nextSuperKick)
+		y = label(
+			if active
+				then "Следующий ручной удар  ·  " .. active.title
+				else "Выбери катсцену для следующего удара",
+			y
+		)
+		for i, scene in SuperKick.Scenes do
+			local selected = scene == active
+			local card = brick(body, scene.id, inset, y + 6, w, 98, if selected then P.Sea else P.Galaxy)
+			local number = brick(card, "Number", 14, 14, 70, 70, P.Ruby)
+			Kit.text(number, "Index", string.format("%02d", i), 0, 0, 70, 70, 30, white)
+			local actionWidth = math.min(214, math.floor(w * 0.30))
+			local textWidth = w - actionWidth - 136
+			Kit.text(card, "Title", scene.title, 104, 13, textWidth, 36, 25, white).TextXAlignment =
+				Enum.TextXAlignment.Left
+			Kit.text(card, "Scene", scene.subtitle, 104, 51, textWidth, 30, 19, Style.Gold).TextXAlignment =
+				Enum.TextXAlignment.Left
+			brickButton(
+				card,
+				"Select",
+				if selected then "Отменить" else "Выбрать",
+				w - actionWidth - 18,
+				22,
+				actionWidth,
+				50,
+				if selected then Style.Colors.Red else Style.Colors.Green,
+				20,
+				function()
+					request("NextSuperKick", if selected then false else scene.id)
+				end
+			)
+			y += 118
+		end
+		local hint = Kit.text(
+			body,
+			"Instructions",
+			"В KICK ZONE нажми E и пройди POWER и ACCURACY. Автоудары не расходуют выбор.",
+			inset,
+			y,
+			w,
+			52,
+			17,
+			white
+		)
+		hint.TextXAlignment = Enum.TextXAlignment.Left
+		hint.TextWrapped = true
+		showStatus(
+			if active
+				then "Катсцена включена на один удар."
+				else "Обычный шанс суперудара — 1 из 100.",
+			Style.Muted
+		)
+		return y + 60
+	end
+
 	renderPage = function()
 		if not body or not body.Parent then
 			return
@@ -329,7 +410,9 @@ function Panel.mount(context: Context)
 			child:Destroy()
 		end
 		local y = 4
-		if tab == "Проверки" then
+		if tab == "Суперудары" then
+			y = superKicks(y)
+		elseif tab == "Проверки" then
 			y = grid({
 				{ label = "Запустить проверки", command = "Diagnostics", color = Style.Colors.Green },
 				{ label = "Обновить данные", command = "Status" },
@@ -494,7 +577,7 @@ function Panel.mount(context: Context)
 			end
 			y += math.ceil(#eggs / eggColumns) * (38 + eggGap)
 			y = label(egg.name .. " · " .. Config.format(egg.cost) .. " Wins", y + 4)
-			local pool = Config.eggPets(egg.id)
+			local pool = Config.eggPets(egg.id, status.world)
 			local total = 0
 			for _, pet in pool do
 				total += pet.weight
@@ -577,6 +660,12 @@ function Panel.mount(context: Context)
 					color = Style.Colors.Green,
 				},
 				{
+					label = "Мир 3 · Orbital Station",
+					command = "Teleport",
+					value = "World3",
+					color = Style.Colors.Green,
+				},
+				{
 					label = if status.flight then "Полёт / Noclip: ВКЛ" else "Полёт / Noclip: ВЫКЛ",
 					command = "Flight",
 					value = status.flight ~= true,
@@ -594,6 +683,26 @@ function Panel.mount(context: Context)
 				16,
 				Style.Muted
 			)
+			local portalScript = script.Parent:FindFirstChild("StudioPortalReference")
+			local preview = portalScript and portalScript:FindFirstChild("Play")
+			if preview and preview:IsA("BindableEvent") then
+				brickButton(
+					body,
+					"PortalReference",
+					"Референс портала · F4",
+					16,
+					y + 33,
+					bodyWidth - 32,
+					42,
+					Style.Colors.Green,
+					18,
+					function()
+						context.closePanel()
+						preview:Fire()
+					end
+				)
+				y += 50
+			end
 			y = label("Локации мира 1", y + 36)
 			local items = {}
 			for i, biome in Config.Biomes do
@@ -744,22 +853,22 @@ function Panel.mount(context: Context)
 		tabs.BorderSizePixel = 0
 		tabs.ScrollBarThickness = 3
 		tabs.ScrollingDirection = Enum.ScrollingDirection.X
-		tabs.CanvasSize = UDim2.fromOffset(920, 0)
+		local gap = 10
+		local tabWidth = math.max(142, math.floor((width - 40 + gap) / #tabsList) - gap)
+		tabs.CanvasSize = UDim2.fromOffset((tabWidth + gap) * #tabsList - gap + 8, 0)
 		tabs.Parent = window
-		for i, name in
-			{ "Проверки", "Прогресс", "Петы / яйца", "Карта", "Мячи / трейлы" }
-		do
+		for i, name in tabsList do
 			local selected = name == tab
 			local tabButton = brickButton(
 				tabs,
 				"Tab" .. i,
 				name,
-				(i - 1) * 184,
-				0,
-				154,
+				4 + (i - 1) * (tabWidth + gap),
+				3,
+				tabWidth,
 				36,
 				selected and Style.Colors.Purple or Style.Colors.Slate,
-				18,
+				17,
 				function()
 					tab = name
 					confirmingReset = false

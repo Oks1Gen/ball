@@ -1,0 +1,56 @@
+[
+  {
+    "id": "HelioGriffin",
+    "triangles": {
+      "Body": 8046,
+      "Glow": 2156,
+      "Aura": 2254
+    },
+    "bodyWidth": 1.8
+  },
+  {
+    "id": "CitrinePangolin",
+    "triangles": {
+      "Body": 9044,
+      "Glow": 228,
+      "Aura": 1516
+    },
+    "bodyWidth": 1.8
+  },
+  {
+    "id": "MoonlaceSeaBunny",
+    "triangles": {
+      "Body": 9980,
+      "Glow": 1242,
+      "Aura": 3714
+    },
+    "bodyWidth": 1.8
+  },
+  {
+    "id": "TideglassOtter",
+    "triangles": {
+      "Body": 9404,
+      "Glow": 196,
+      "Aura": 2760
+    },
+    "bodyWidth": 1.8
+  },
+  {
+    "id": "UmbraFennec",
+    "triangles": {
+      "Body": 7176,
+      "Glow": 1004,
+      "Aura": 2126
+    },
+    "bodyWidth": 1.8
+  },
+  {
+    "id": "PulsarBeetle",
+    "triangles": {
+      "Body": 6682,
+      "Glow": 1590,
+      "Aura": 1508
+    },
+    "bodyWidth": 1.8
+  }
+]

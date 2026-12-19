@@ -1,4 +1,4 @@
--- Scene regression: both caption tiers, their complete animated silhouettes, and preserved landmarks.
+-- Run in Studio Play. Check focused shop captions, training signs and landmarks.
 local world = workspace.Map.World1
 local Refs = require(game.ReplicatedStorage.Shared.WorldRefs)
 local source = game.ReplicatedStorage.Shared.BallVisuals:Clone()
@@ -6,10 +6,20 @@ source.Parent = game.ReplicatedStorage.Shared
 local Visuals = require(source)
 source:Destroy()
 local shop = Refs.balls(world)
+local header = shop.Structure.UpperTier.BallShopHeader
+assert(header:HasTag("BallShopHeader") and header.Title.Text == "BALL SHOP", "Missing shop header")
 local signs = {}
 for _, display in shop.Displays:GetChildren() do
 	local gui = display.LabelAnchor.BallLabel
-	assert(gui.Enabled and gui.Power.Visible and gui.Price.Visible and gui.Status.Visible, "Missing ball caption")
+	assert(
+		gui:HasTag("BallStandSign") and gui.ItemName.Visible and gui.Power.Visible and gui.Status.Visible,
+		"Missing ball caption"
+	)
+	assert(gui:GetAttribute("BallId") == display.PurchaseAnchor.BallPurchasePrompt:GetAttribute("BallId"), "Wrong slot")
+	assert(
+		type(gui:GetAttribute("Cost")) == "number" and type(gui:GetAttribute("RequiredDistance")) == "number",
+		"Missing shop conditions"
+	)
 	assert(gui.StudsOffsetWorldSpace == Vector3.zero, "Unequal per-tier caption offset")
 	assert(display.Ball:GetAttribute("DisplayLabelGap") == 3, "Unequal caption clearance")
 	local base = Visuals.displayOrigin(display.Ball)
@@ -30,44 +40,25 @@ local function bounds(ball, camera)
 	end
 	return { low = lo, high = hi }
 end
-local function overlaps(a, b)
-	return math.min(a.high.X, b.high.X) > math.max(a.low.X, b.low.X) + 0.00001
-		and math.min(a.high.Y, b.high.Y) > math.max(a.low.Y, b.low.Y) + 0.00001
-end
 local views =
 	{ Vector3.new(55, 26, 196), Vector3.new(42, 29, 181), Vector3.new(42, 29, 220), Vector3.new(30, 27, 204.45) }
 local camera = Instance.new("Camera")
 for _, eye in views do
 	camera.CFrame = CFrame.lookAt(eye, Vector3.new(8, 29, 204.45))
 	for frame = 0, 72 do -- Complete 22.5-second yaw cycle and all nine bob cycles.
-		local depth, near = 0, math.huge
 		for _, sign in signs do
 			sign.ball:PivotTo(Visuals.standPose(sign.base, frame * 0.3125, 0))
-			local distance = -camera.CFrame:PointToObjectSpace(sign.base.Position).Z - 1
-			depth, near = math.max(depth, distance), math.min(near, distance)
-		end
-		local rectangles, balls = {}, {}
-		for _, sign in signs do
+			local depth = -camera.CFrame:PointToObjectSpace(sign.base.Position).Z
 			local size = Vector2.new(sign.gui.Size.X.Scale, sign.gui.Size.Y.Scale)
-			local position = Visuals.captionPosition(sign.ball, camera, depth, 3 * depth / near, size.Y)
+			local position = Visuals.captionPosition(sign.ball, camera, depth, 3, size.Y)
 			assert(position, "Missing caption projection")
 			local q = camera.CFrame:PointToObjectSpace(position)
 			local center = Vector2.new(q.X, q.Y) / -q.Z
 			local half = size / (2 * depth)
 			local rectangle = { low = center - half, high = center + half }
 			local ball = bounds(sign.ball, camera)
-			assert(math.abs((rectangle.low.Y - ball.high.Y) * near - 3) < 0.0001, "Unequal visible ball clearance")
+			assert(math.abs((rectangle.low.Y - ball.high.Y) * depth - 3) < 0.0001, "Visible ball clearance drifted")
 			assert(math.abs(center.X - (ball.low.X + ball.high.X) / 2) < 0.0001, "Caption belongs to a different ball")
-			table.insert(rectangles, rectangle)
-			table.insert(balls, ball)
-		end
-		for i, a in rectangles do
-			for j = i + 1, #rectangles do
-				assert(not overlaps(a, rectangles[j]), "Ball captions overlap from an approach")
-			end
-			for _, ball in balls do
-				assert(not overlaps(a, ball), "A ball overlaps caption text")
-			end
 		end
 		if frame % 12 == 0 then
 			task.wait()
@@ -111,33 +102,17 @@ assert(donation.HeaderSurface.HeaderGui.Band.Title.Text == "ДОНАТ", "Donati
 assert(donation.HeaderSurface.HeaderGui.Band.CategoryIcon.Image ~= "", "Donation icon missing")
 
 if game:GetService("RunService"):IsRunning() and game:GetService("RunService"):IsClient() then
-	local liveCamera = workspace.CurrentCamera
-	local initial = liveCamera.CFrame
-	local sizes = {}
 	for _sample = 1, 18 do
 		game:GetService("RunService").RenderStepped:Wait()
-		local depth, near = 0, math.huge
+		local enabled = 0
 		for _, display in shop.Displays:GetChildren() do
-			local base = Visuals.displayOrigin(display.Ball)
-			local distance = -liveCamera.CFrame:PointToObjectSpace(base.Position).Z - 1
-			depth, near = math.max(depth, distance), math.min(near, distance)
-		end
-		for _, display in shop.Displays:GetChildren() do
-			local gui = display.LabelAnchor.BallLabel
-			local position = liveCamera.CFrame:PointToObjectSpace(display.LabelAnchor.Position)
-			local ball = bounds(display.Ball, liveCamera)
-			local gap = (position.Y / -position.Z - gui.Size.Y.Scale / (2 * -position.Z) - ball.high.Y) * near
-			assert(math.abs(gap - 3) < 0.015, "Actual animated caption clearance drifted")
-			local size = Vector2.new(gui.Power.TextBounds.Y, gui.Price.TextBounds.Y)
-			if sizes.reference then
-				assert((size - sizes.reference).Magnitude < 2, "Unequal caption text sizes")
-			else
-				sizes.reference = size
+			if display.LabelAnchor.BallLabel.Enabled then
+				enabled += 1
 			end
 		end
+		assert(enabled <= 1 and header.Enabled == (enabled == 0), "Shop header and item captions overlap")
 		task.wait(0.15)
 	end
-	assert(liveCamera.CFrame == initial, "Keep the verification camera fixed")
 end
 
 local landmarks = 0

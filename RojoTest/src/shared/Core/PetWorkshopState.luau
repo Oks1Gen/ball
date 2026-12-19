@@ -1,12 +1,16 @@
 --!strict
 -- Client view rules use the same split snapshot contract as the live HUD.
 local V = require("./PetVariants")
+local PaidRewards = require("./PaidRewards")
 local State = {}
 function State.inventory(snapshot: any): any
 	return snapshot.inventory or { pets = {}, equipped = {} }
 end
 function State.reason(pet: any, equipped: { string }, mode: string): string?
-	if pet.id == "AdminDragon" then
+	if pet.locked then
+		return "Locked"
+	end
+	if PaidRewards.isPaid(pet.id) then
 		return "Paid pet"
 	end
 	if mode == "Fusion" then

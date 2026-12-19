@@ -1,20 +1,26 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local React = require(game.ReplicatedStorage.Packages.React)
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local BallCardArt = require(script.Parent.Parent.Modules.BallCardArt)
+local BallVisuals = require(game.ReplicatedStorage.Shared.BallVisuals)
 local Spacing = require(game.ReplicatedStorage.Shared.UiSpacing)
 local U = require(script.Parent.Components)
+local PetName = require(script.Parent.PetName)
 local T = require(script.Parent.Theme)
 local Art = require(script.Parent.Art)
 local PetCardArt = require(script.Parent.Parent.Modules.PetCardArt)
+local MutationCard = require(script.Parent.Parent.Controllers.MutationCard)
 local Variants = require(game.ReplicatedStorage.Shared.Core.PetVariants)
+local PaidRewards = require(game.ReplicatedStorage.Shared.Core.PaidRewards)
 local Controls = require(script.Parent.PetControls)
 local PetDetailPlane = require(script.Parent.PetDetailPlane)
 local e = React.createElement
-local C = Color3.fromRGB
 local Pages = {}
-local CYAN = C(125, 223, 255)
-local GREEN = C(79, 255, 34)
+local Progress = require(game.ReplicatedStorage.Shared.Core.PetProgress)
+local PetIndex = require(script.Parent.PetIndex)
+local CYAN = P.Ice
+local GREEN = P.Lime
 
 local function label(text: string, x: number, y: number, w: number, h: number, size: number, color: Color3?): any
 	return e(U.Label, {
@@ -25,6 +31,60 @@ local function label(text: string, x: number, y: number, w: number, h: number, s
 		Color = color,
 		Scaled = true,
 		MinTextSize = 12,
+	})
+end
+local function detailLabel(text: string, x: number, y: number, w: number, h: number, size: number, color: Color3?): any
+	return e(U.Label, {
+		Text = text,
+		Position = UDim2.fromOffset(x, y),
+		Size = UDim2.fromOffset(w, h),
+		Scaled = true,
+		TextSize = size,
+		MaxTextSize = size * 2,
+		Color = color,
+		ZIndex = 18,
+	})
+end
+local function Synergy(p: any)
+	local glow = React.useRef(nil :: UIStroke?)
+	React.useEffect(function()
+		local stroke = glow.current
+		if not stroke or not p.Id or p.Reduced then
+			return
+		end
+		local tween = game:GetService("TweenService"):Create(
+			stroke,
+			TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+			{ Transparency = 0.68 }
+		)
+		tween:Play()
+		return function()
+			tween:Cancel()
+			stroke.Transparency = 0
+		end
+	end, { p.Id or "", p.Reduced == true })
+	local tint = if p.Id
+		then Color3.fromRGB(table.unpack(Progress.Synergies[p.Id].rgb))
+		else Color3.fromRGB(142, 170, 215)
+	return e("Frame", {
+		Name = "TeamSynergy",
+		Position = UDim2.fromOffset(184, 6),
+		Size = UDim2.fromOffset(p.W - 196, 38),
+		BackgroundColor3 = T.Outline:Lerp(tint, 0.19),
+	}, {
+		Round = U.corner(13),
+		Glow = e("UIStroke", { ref = glow, Color = tint, Thickness = p.Id and 3 or 1 }),
+		Text = label(
+			if p.Id
+				then p.Id .. "  3/3   •   " .. Progress.Synergies[p.Id].label
+				else "Match 3 mutations for a team bonus",
+			6,
+			1,
+			p.W - 208,
+			36,
+			19,
+			tint
+		),
 	})
 end
 local function button(
@@ -89,6 +149,26 @@ local function checkMark(w: number): any
 		{ Kind = "Check", Position = UDim2.fromOffset(w - 32, -2), Size = UDim2.fromOffset(34, 34), ZIndex = 36 }
 	)
 end
+local function OceanBallView(p: any): any
+	local ref = React.useRef(nil :: Frame?)
+	React.useLayoutEffect(function()
+		local container = assert(ref.current, "Ball portrait must be mounted")
+		local portrait = BallVisuals.preview(container, p.Id, 2)
+		portrait.Size, portrait.Position = UDim2.fromScale(1, 1), UDim2.new()
+		portrait.Name = "BallPortrait"
+		return function()
+			portrait:Destroy()
+		end
+	end, { p.Id })
+	return e("Frame", {
+		ref = ref,
+		Position = p.Position,
+		Size = p.Size,
+		BackgroundTransparency = 1,
+		ZIndex = 15,
+	})
+end
+
 local function BallView(p: any): any
 	local ref: any = React.useRef(nil)
 	React.useEffect(function()
@@ -111,7 +191,9 @@ end
 
 function Pages.Balls(p: any): any
 	local w, h = p.Width, p.Height
-	local selected = Config.find(Config.Stones, p.BallId or p.Data.stone) or Config.Stones[1]
+	local preview = if p.Data.world == 2 then OceanBallView else BallView
+	local balls = Config.stonesForWorld(p.Data.world)
+	local selected = Config.find(balls, p.BallId or p.Data.stone) or balls[1]
 	local detailW = p.Phone and 132 or 180
 	local gridX = detailW + 16
 	local gridW = w - gridX
@@ -122,7 +204,7 @@ function Pages.Balls(p: any): any
 	local cardH = cardW
 	local cards: any = {}
 	local owned = 0
-	for i, item in Config.Stones do
+	for i, item in balls do
 		local has = p.Data.stones[item.id] == true
 		if has then
 			owned += 1
@@ -134,8 +216,8 @@ function Pages.Balls(p: any): any
 				16 + math.floor((i - 1) / cols) * (cardH + gap)
 			),
 			Size = UDim2.fromOffset(cardW, cardH),
-			Color = has and C(124, 133, 138) or C(70, 76, 85),
-			BorderColor = C(182, 190, 195),
+			Color = has and P.Steel or P.Slot,
+			BorderColor = P.Paving,
 			SelectionColor = CYAN,
 			Selected = selected.id == item.id,
 			Quiet = true,
@@ -145,7 +227,7 @@ function Pages.Balls(p: any): any
 			end,
 			Children = {
 				Preview = e(
-					BallView,
+					preview,
 					{ Id = item.id, Position = UDim2.fromOffset(5, 2), Size = UDim2.fromOffset(cardW - 10, cardH - 24) }
 				),
 				Power = power(item.trainingBonus, cardW, cardH - 29, p.Phone and 17 or 22, true),
@@ -160,10 +242,19 @@ function Pages.Balls(p: any): any
 	local equipped = p.Data.stone == selected.id
 	local has = p.Data.stones[selected.id] == true
 	local afford = p.Data.wins >= selected.cost
+	local unlocked = Config.Balance.shopUnlocked(p.Data, selected.requiredDistance)
+	local buyText = if unlocked then "Buy" else Config.format(selected.requiredDistance) .. " m kick"
 	local tutorialContinue = p.Data.tutorialStage == 2 and selected.id ~= "Pebble" and equipped
 	local detail: any = {
-		Name = label(selected.name, 6, 6, detailW - 12, p.Phone and 30 or 46, p.Phone and 19 or 26),
-		Portrait = e(BallView, {
+		Name = label(
+			BallVisuals.displayName(selected.id, p.Data.world),
+			6,
+			6,
+			detailW - 12,
+			p.Phone and 30 or 46,
+			p.Phone and 19 or 26
+		),
+		Portrait = e(preview, {
 			Id = selected.id,
 			Position = UDim2.fromOffset(8, p.Phone and 35 or 58),
 			Size = UDim2.fromOffset(detailW - 16, math.max(32, panelH - (p.Phone and 135 or 175))),
@@ -180,7 +271,7 @@ function Pages.Balls(p: any): any
 		),
 		Equip = button(
 			"EquipBall",
-			tutorialContinue and "Continue" or equipped and "Equipped" or has and "Equip" or "Buy",
+			tutorialContinue and "Continue" or equipped and "Equipped" or has and "Equip" or buyText,
 			8,
 			panelH - 40,
 			detailW - 16,
@@ -189,14 +280,14 @@ function Pages.Balls(p: any): any
 				p.Request("Stone", selected.id)
 			end,
 			T.Colors.Green,
-			p.Busy or (equipped and not tutorialContinue) or (not has and not afford)
+			p.Busy or (equipped and not tutorialContinue) or (not has and (not afford or not unlocked))
 		),
 	}
 	-- All actions retain a 44 px touch target.
 	if p.Phone then
 		detail.Equip = button(
 			"EquipBall",
-			tutorialContinue and "Continue" or equipped and "Equipped" or has and "Equip" or "Buy",
+			tutorialContinue and "Continue" or equipped and "Equipped" or has and "Equip" or buyText,
 			4,
 			panelH - 44,
 			detailW - 8,
@@ -205,7 +296,7 @@ function Pages.Balls(p: any): any
 				p.Request("Stone", selected.id)
 			end,
 			T.Colors.Green,
-			p.Busy or (equipped and not tutorialContinue) or (not has and not afford)
+			p.Busy or (equipped and not tutorialContinue) or (not has and (not afford or not unlocked))
 		)
 	end
 	return frame("BallsInventory", {
@@ -221,7 +312,7 @@ function Pages.Balls(p: any): any
 			Name = "BallDetails",
 			Position = UDim2.fromOffset(0, header),
 			Size = UDim2.fromOffset(detailW, panelH),
-			Color = C(48, 100, 119),
+			Color = P.Trench,
 			BorderColor = CYAN,
 			Outline = 3,
 			Quiet = true,
@@ -274,7 +365,7 @@ local function PetCardImage(p: any): any
 			ScaleType = Enum.ScaleType.Fit,
 			ZIndex = 15,
 			Active = false,
-		}) or e(U.PetView, modelProps),
+		}) or e(if p.Pet and MutationCard.style(p.Pet) then MutationCard.portrait else U.PetView, modelProps),
 		Rarity = not p.PortraitOnly and e(U.Label, {
 			Text = p.Def.rarity,
 			Position = UDim2.fromOffset(0, 0),
@@ -282,10 +373,12 @@ local function PetCardImage(p: any): any
 			TextSize = p.MultilineName and 16 or 14,
 			Scaled = true,
 			MinTextSize = 9,
-			Color = T.Rarity[p.Def.rarity],
+			Color = T.Text,
 			ZIndex = 16,
 		}),
-		Name = not p.PortraitOnly and e(U.Label, {
+		Name = not p.PortraitOnly and e(PetName, {
+			Form = p.Pet and Variants.form(p.Pet),
+			StaticEffects = p.StaticEffects,
 			Text = if p.Pet then Variants.name(p.Pet) else p.Def.name,
 			Position = UDim2.new(0, 0, 1, p.MultilineName and -36 or -16),
 			Size = UDim2.new(1, 0, 0, p.MultilineName and 36 or 16),
@@ -302,6 +395,19 @@ function Pages.Pets(p: any): any
 	local confirm, setConfirm = React.useState(false)
 	local firstRow, setFirstRow = React.useState(0)
 	local byName, setByName = React.useState(false)
+	local indexing, setIndexing = React.useState(false)
+	if indexing then
+		local props = table.clone(p)
+		props.Close = function()
+			setIndexing(false)
+			setFirstRow(0)
+		end
+		return e(PetIndex, props)
+	end
+	local openIndex = button("OpenPetIndex", "Pet Index", 10, 5, 157, 40, function()
+		setConfirm(false)
+		setIndexing(true)
+	end, T.Colors.Blue)
 	local pets: any = table.clone(p.Inventory.pets)
 	local equipped = p.Inventory.equipped
 	table.sort(pets, function(a: any, b: any): boolean
@@ -312,8 +418,8 @@ function Pages.Pets(p: any): any
 		if byName and a.name ~= b.name then
 			return a.name < b.name
 		end
-		if a.boost ~= b.boost then
-			return a.boost > b.boost
+		if Progress.boost(a) ~= Progress.boost(b) then
+			return Progress.boost(a) > Progress.boost(b)
 		end
 		return a.uid < b.uid
 	end)
@@ -325,7 +431,7 @@ function Pages.Pets(p: any): any
 		end
 	end
 	local w, h = p.Width, p.Height
-	local header = p.ImmersivePets and 12 or p.Phone and 26 or 34
+	local header = p.ImmersivePets and 56 or p.Phone and 26 or 34
 	if not pet then
 		return frame("PetsInventory", {
 			Empty = recess("EmptyPetInventory", 0, header, w, h - header, {
@@ -364,7 +470,8 @@ function Pages.Pets(p: any): any
 					T.Colors.Green
 				),
 			}),
-			Count = label("0 / 60 Pets", 4, 0, w - 8, header - 4, 20),
+			Index = openIndex,
+			Count = label("0 / 60 Pets", 175, 0, w - 180, header - 4, 20),
 		}, w, h)
 	end
 	local detailW = p.ImmersivePets and 300 or p.Phone and 132 or 184
@@ -385,14 +492,15 @@ function Pages.Pets(p: any): any
 		local isEquipped = table.find(equipped, item.uid) ~= nil
 		local row = math.floor((i - 1) / cols)
 		local color = T.Rarity[item.rarity] or T.Slot
+		local style = MutationCard.style(item)
 		local def = Config.pet(item.id)
 		cards[item.uid] = e(U.Tile, {
 			Name = "Pet_" .. item.uid,
 			Position = UDim2.fromOffset(16 + (i - 1) % cols * (cardW + gap), paddingY + row * (cardH + gap)),
 			Size = UDim2.fromOffset(cardW, cardH),
-			Color = color:Lerp(T.Outline, p.ImmersivePets and 0.08 or 0.2),
-			BorderColor = color:Lerp(Color3.new(1, 1, 1), 0.5),
-			SelectionColor = CYAN,
+			Color = if style then style.base else color:Lerp(T.Outline, p.ImmersivePets and 0.08 or 0.2),
+			BorderColor = if style then style.accent else color:Lerp(Color3.new(1, 1, 1), 0.5),
+			SelectionColor = if style then T.Text else CYAN,
 			Selected = item.uid == pet.uid,
 			Quiet = true,
 			Studs = false,
@@ -404,7 +512,9 @@ function Pages.Pets(p: any): any
 				setConfirm(false)
 			end,
 			Children = {
+				Sky = MutationCard.backdrop(item),
 				Preview = def and row >= firstRow - 1 and row <= firstRow + visibleRows and e(PetCardImage, {
+					StaticEffects = p.Reduced or p.Visible == false,
 					Id = item.id,
 					Pet = item,
 					Def = def,
@@ -415,21 +525,64 @@ function Pages.Pets(p: any): any
 					Position = UDim2.fromOffset((cardW - artworkSize) / 2, 3),
 					Size = UDim2.fromOffset(artworkSize, p.ImmersivePets and cardH - 30 or artworkSize),
 				}) or nil,
-				Power = power(item.boost, cardW, cardH - 29, p.ImmersivePets and 25 or p.Phone and 17 or 22),
+				Power = power(Progress.boost(item), cardW, cardH - 29, p.ImmersivePets and 25 or p.Phone and 17 or 22),
+				Level = e("TextLabel", {
+					Name = "PetLevel",
+					ZIndex = 22,
+					BackgroundColor3 = T.Outline,
+					BackgroundTransparency = 0.13,
+					Position = UDim2.fromOffset(5, 23),
+					Size = UDim2.fromOffset(46, 21),
+					Font = Enum.Font.GothamBlack,
+					TextSize = 13,
+					TextColor3 = if item.locked then T.Gold else T.Text,
+					Text = "Lv " .. Progress.level(item),
+				}, { Round = U.corner(7) }),
+				Lock = item.locked and e("Frame", {
+					ZIndex = 23,
+					Position = UDim2.fromOffset(10, 54),
+					Size = UDim2.fromOffset(18, 14),
+					BackgroundColor3 = T.Gold,
+				}, {
+					Round = U.corner(3),
+					Edge = e("UIStroke", { Color = T.Outline, Thickness = 2 }),
+					Loop = e("Frame", {
+						ZIndex = 22,
+						Position = UDim2.fromOffset(4, -7),
+						Size = UDim2.fromOffset(10, 10),
+						BackgroundTransparency = 1,
+					}, { Round = U.corner(5), Line = e("UIStroke", { Color = T.Gold, Thickness = 3 }) }),
+					Key = e("Frame", {
+						ZIndex = 24,
+						Position = UDim2.fromOffset(7, 4),
+						Size = UDim2.fromOffset(4, 6),
+						BackgroundColor3 = T.Outline,
+					}, { Round = U.corner(2) }),
+				}) or nil,
 				Check = isEquipped and checkMark(cardW) or nil,
 			},
 		})
 	end
 	local isEquipped = table.find(equipped, pet.uid) ~= nil
-	local full = not isEquipped and #equipped >= 3
+	local before, after, removed, nextBonus = Progress.compare(p.Inventory, pet.uid)
+	local full = removed ~= nil
+	local function equip()
+		if removed then
+			p.Request("ReplacePet", pet.uid, removed)
+		else
+			p.Request("Pet", pet.uid)
+		end
+	end
 	-- Both imported models and raster portraits carry their own name/rarity.
 	local illustrated = true
 	local previewY = if illustrated then 4 else p.Phone and 28 or 48
 	local details: any = {
+		Sky = not p.ImmersivePets and MutationCard.backdrop(pet),
 
 		Name = not illustrated and label(pet.name, 6, 4, detailW - 12, p.Phone and 24 or 40, p.Phone and 18 or 26)
 			or nil,
 		Preview = e(PetCardImage, {
+			StaticEffects = p.Reduced or p.Visible == false,
 			Id = pet.id,
 			Pet = pet,
 			Def = Config.pet(pet.id),
@@ -455,19 +608,17 @@ function Pages.Pets(p: any): any
 			p.Phone and 17 or 22,
 			T.Rarity[pet.rarity]
 		) or nil,
-		Power = power(pet.boost, detailW, detailH - (p.Phone and 75 or 92), p.Phone and 21 or 29),
+		Power = power(Progress.boost(pet), detailW, detailH - (p.Phone and 75 or 92), p.Phone and 21 or 29),
 		Equip = button(
 			"EquipSelected",
-			isEquipped and "Unequip" or full and "Team Full" or "Equip",
+			isEquipped and "Unequip" or full and "Replace" or "Equip",
 			8,
 			detailH - 46,
 			detailW - 16,
 			44,
-			function()
-				p.Request("Pet", pet.uid)
-			end,
+			equip,
 			isEquipped and T.Colors.Red or T.Colors.Green,
-			p.Busy or full
+			p.Busy
 		),
 	}
 	local footerW, footerGap = Spacing.row(gridW - 16, 4, 44)
@@ -485,7 +636,7 @@ function Pages.Pets(p: any): any
 			Name = "PetDetails",
 			Position = UDim2.fromOffset(0, header),
 			Size = UDim2.fromOffset(detailW, detailH),
-			Color = C(48, 100, 119),
+			Color = P.Trench,
 			BorderColor = CYAN,
 			Outline = 3,
 			Quiet = true,
@@ -515,7 +666,11 @@ function Pages.Pets(p: any): any
 				setConfirm(true)
 			end,
 			T.Colors.Red,
-			p.Busy or isEquipped or not Config.Balance.Crafting.Yield[pet.rarity] or pet.id == "AdminDragon"
+			p.Busy
+				or pet.locked
+				or isEquipped
+				or not Config.Balance.Crafting.Yield[pet.rarity]
+				or PaidRewards.isPaid(pet.id)
 		),
 		Best = button("EquipBest", "Best", gridX + 8 + footerW + footerGap, h - 44, footerW, 44, function()
 			p.Request("EquipBest")
@@ -549,6 +704,7 @@ function Pages.Pets(p: any): any
 	}
 	if p.ImmersivePets then
 		local rarityColor = T.Rarity[pet.rarity] or T.Slot
+		local style = MutationCard.style(pet)
 		local common = pet.rarity == "Common"
 		local detailBorder = if common then T.Outline else rarityColor:Lerp(Color3.new(1, 1, 1), 0.4)
 		local available = w - 24
@@ -559,6 +715,18 @@ function Pages.Pets(p: any): any
 		local utilityX = 12 + bestW + groupGap
 		local countX = utilityX + utilityW + groupGap
 		local actionW, actionGap = Spacing.row(utilityW - 20, 3, 50)
+		local _, bonus = Progress.team(p.Inventory)
+		result.Index = openIndex
+		result.Bonus = e(Synergy, { W = w, Id = bonus, Reduced = p.Reduced })
+		local level = Progress.level(pet)
+		local xp = (pet.xp or 0) - Progress.threshold(level)
+		local goal = Progress.threshold(level + 1) - Progress.threshold(level)
+		local maxed = level == Progress.MaxLevel
+		local delta = (after / before - 1) * 100
+		local hint = if removed then "Out: " .. Progress.find(p.Inventory, removed).name else "Team Skill"
+		if bonus ~= nextBonus then
+			hint ..= if nextBonus then "  •  +" .. nextBonus else "  •  Lose " .. tostring(bonus)
+		end
 		result.Count = nil
 		result.Equipped = nil
 		result.Delete = nil
@@ -571,9 +739,9 @@ function Pages.Pets(p: any): any
 			Position = UDim2.fromOffset(12, footerY),
 			Size = UDim2.fromOffset(bestW, 70),
 			TextSize = 38,
-			Color = C(155, 255, 0),
-			TopColor = C(245, 255, 0),
-			BottomColor = C(113, 255, 0),
+			Color = P.Lime,
+			TopColor = P.Citron,
+			BottomColor = P.Leaf,
 			Disabled = p.Busy,
 			OnActivated = function()
 				p.Request("EquipBest")
@@ -591,9 +759,10 @@ function Pages.Pets(p: any): any
 					Position = UDim2.fromOffset(10, 7),
 					Size = UDim2.fromOffset(actionW, 50),
 					Disabled = p.Busy
+						or pet.locked
 						or isEquipped
 						or not Config.Balance.Crafting.Yield[pet.rarity]
-						or pet.id == "AdminDragon",
+						or PaidRewards.isPaid(pet.id),
 					OnActivated = function()
 						setConfirm(true)
 					end,
@@ -653,9 +822,9 @@ function Pages.Pets(p: any): any
 			},
 		})
 		result.Details = e(PetDetailPlane, {
-			Color = rarityColor,
-			BorderColor = detailBorder,
-			GlowColor = if common then T.Outline:Lerp(T.Text, 0.12) else rarityColor,
+			Color = if style then style.base else rarityColor,
+			BorderColor = if style then style.accent else detailBorder,
+			GlowColor = if style then style.sky elseif common then T.Outline:Lerp(T.Text, 0.12) else rarityColor,
 			X = w + 45,
 			Y = -70,
 			Width = detailW,
@@ -666,8 +835,11 @@ function Pages.Pets(p: any): any
 			Interactive = not confirm,
 			Reduced = p.Reduced,
 			Children = {
-				Name = e(U.Label, {
+				Sky = MutationCard.backdrop(pet, true),
+				Name = e(PetName, {
 					Name = "SelectedPetName",
+					Form = Variants.form(pet),
+					StaticEffects = p.Reduced or p.Visible == false,
 					Text = Variants.name(pet),
 					Position = UDim2.fromOffset(14, 14),
 					Size = UDim2.fromOffset(detailW - 28, 44),
@@ -696,6 +868,7 @@ function Pages.Pets(p: any): any
 					},
 				}),
 				Preview = e(PetCardImage, {
+					StaticEffects = p.Reduced or p.Visible == false,
 					Id = pet.id,
 					Pet = pet,
 					Def = Config.pet(pet.id),
@@ -704,17 +877,62 @@ function Pages.Pets(p: any): any
 					FitToView = true,
 					ReducedMotion = true,
 					Position = UDim2.fromOffset(10, 102),
-					Size = UDim2.fromOffset(detailW - 20, detailH - 238),
+					Size = UDim2.fromOffset(detailW - 20, detailH - 371),
 				}),
+				Level = detailLabel(
+					"Lv " .. level .. "   " .. (if maxed then "MAX" else xp .. "/" .. goal .. " XP"),
+					18,
+					detailH - 268,
+					168,
+					26,
+					18,
+					T.Text
+				),
+				Stars = level >= 10 and detailLabel(
+					string.rep("★", math.floor(level / 10)),
+					30,
+					102,
+					detailW - 60,
+					26,
+					19,
+					T.Gold
+				) or nil,
+				Bar = e("Frame", {
+					ZIndex = 15,
+					Position = UDim2.fromOffset(23, detailH - 238),
+					Size = UDim2.fromOffset(158, 11),
+					BackgroundColor3 = T.Outline,
+				}, {
+					Round = U.corner(6),
+					Fill = e(
+						"Frame",
+						{ Size = UDim2.fromScale(if maxed then 1 else xp / goal, 1), BackgroundColor3 = GREEN },
+						{ Round = U.corner(6) }
+					),
+				}),
+				Lock = button("PetLock", pet.locked and "Unlock" or "Lock", 193, detailH - 266, 85, 40, function()
+					p.Request("PetLock", pet.uid, not pet.locked)
+				end, pet.locked and T.Gold or T.Colors.Blue, p.Busy),
+				Compare = detailLabel(
+					string.format("×%.2f → ×%.2f (%+.1f%%)", before, after, delta),
+					12,
+					detailH - 163,
+					detailW - 24,
+					28,
+					21,
+					if delta < 0 then P.Red elseif delta > 0 then GREEN else T.Text
+				),
+				Hint = detailLabel(hint, 15, detailH - 136, detailW - 30, 25, 17, T.Text),
 				Power = e("Frame", {
 					Name = "SelectedPower",
-					Position = UDim2.fromOffset(38, detailH - 160),
-					Size = UDim2.fromOffset(detailW - 76, 60),
+					ZIndex = 15,
+					Position = UDim2.fromOffset(38, detailH - 219),
+					Size = UDim2.fromOffset(detailW - 76, 52),
 					BackgroundTransparency = 1,
 				}, {
-					Icon = e(U.Icon, { Kind = "Skill", Size = UDim2.fromOffset(52, 60) }),
+					Icon = e(U.Icon, { Kind = "Skill", Size = UDim2.fromOffset(48, 52) }),
 					Value = e(U.Label, {
-						Text = "×" .. Config.formatBoost(pet.boost),
+						Text = "×" .. Config.formatBoost(Progress.boost(pet)),
 						Position = UDim2.fromOffset(59, 0),
 						Size = UDim2.new(1, -59, 1, 0),
 						TextSize = 52,
@@ -725,15 +943,13 @@ function Pages.Pets(p: any): any
 				}),
 				Equip = e(Controls.Button, {
 					Name = "EquipSelected",
-					Text = isEquipped and "Unequip" or full and "Team Full" or "Equip",
+					Text = isEquipped and "Unequip" or full and "Replace" or "Equip",
 					Position = UDim2.fromOffset(22, detailH - 91),
 					Size = UDim2.fromOffset(detailW - 44, 58),
-					Color = isEquipped and C(255, 34, 89) or T.Colors.Green,
+					Color = isEquipped and P.Red or T.Colors.Green,
 					TextSize = 42,
-					Disabled = p.Busy or full,
-					OnActivated = function()
-						p.Request("Pet", pet.uid)
-					end,
+					Disabled = p.Busy,
+					OnActivated = equip,
 				}),
 			},
 		})

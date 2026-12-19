@@ -1,17 +1,104 @@
 {
-  "blend": {
-    "meshes": 39,
-    "triangles": 916,
-    "materials": 7
+  "city": {
+    "nativeParts": 154,
+    "nativeColliders": 5,
+    "blend": {
+      "meshes": 151,
+      "triangles": 3044,
+      "dimensions": [
+        16.0,
+        12.0,
+        8.64891
+      ],
+      "materials": 24
+    },
+    "glb": {
+      "meshes": 151,
+      "triangles": 3044,
+      "dimensions": [
+        16.0,
+        12.0,
+        8.64891
+      ],
+      "materials": 24
+    },
+    "fbx": {
+      "meshes": 151,
+      "triangles": 3044,
+      "dimensions": [
+        16.0,
+        12.0,
+        8.64891
+      ],
+      "materials": 24
+    }
   },
-  "glb": {
-    "meshes": 39,
-    "triangles": 916,
-    "materials": 6
+  "ocean": {
+    "nativeParts": 160,
+    "nativeColliders": 5,
+    "blend": {
+      "meshes": 157,
+      "triangles": 5484,
+      "dimensions": [
+        16.0,
+        12.0,
+        8.12542
+      ],
+      "materials": 19
+    },
+    "glb": {
+      "meshes": 157,
+      "triangles": 5484,
+      "dimensions": [
+        16.0,
+        12.0,
+        8.12542
+      ],
+      "materials": 19
+    },
+    "fbx": {
+      "meshes": 157,
+      "triangles": 5484,
+      "dimensions": [
+        16.0,
+        12.0,
+        8.12542
+      ],
+      "materials": 19
+    }
   },
-  "fbx": {
-    "meshes": 39,
-    "triangles": 916,
-    "materials": 6
+  "orbital": {
+    "nativeParts": 135,
+    "nativeColliders": 5,
+    "blend": {
+      "meshes": 132,
+      "triangles": 3140,
+      "dimensions": [
+        16.0,
+        12.0,
+        8.44
+      ],
+      "materials": 19
+    },
+    "glb": {
+      "meshes": 132,
+      "triangles": 3140,
+      "dimensions": [
+        16.0,
+        12.0,
+        8.44
+      ],
+      "materials": 19
+    },
+    "fbx": {
+      "meshes": 132,
+      "triangles": 3140,
+      "dimensions": [
+        16.0,
+        12.0,
+        8.44
+      ],
+      "materials": 19
+    }
   }
 }

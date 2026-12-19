@@ -31,7 +31,8 @@ type FormatStep = {
 
 local Economy = {}
 
-Economy.MaxLevel = 80
+local FIRST_REBIRTH_LEVEL = 80
+local REBIRTH_LEVEL_STEP = 10
 Economy.RebirthBaseSkill = 50000
 Economy.RebirthSkillGrowth = 1.6
 Economy.LevelCurveExponent = 2
@@ -59,18 +60,31 @@ function Economy.rebirthRequirement(rebirths: number?): number
 	)
 end
 
+function Economy.rebirthLevel(rebirths: number?): number
+	local completed = math.max(0, math.floor(rebirths or 0))
+	-- Keep every level distinct even for old profiles with extremely large counts.
+	local maxSteps = math.floor((math.sqrt(Economy.RebirthSkillCap) + 1 - FIRST_REBIRTH_LEVEL) / REBIRTH_LEVEL_STEP)
+	return FIRST_REBIRTH_LEVEL + REBIRTH_LEVEL_STEP * math.min(completed, maxSteps)
+end
+
+local function levelThreshold(level: number, maxLevel: number, skillGoal: number): number
+	return math.ceil(skillGoal * ((level - 1) / (maxLevel - 1)) ^ Economy.LevelCurveExponent)
+end
+
 function Economy.threshold(level: number, rebirths: number?): number
-	local step = math.clamp(math.floor(level), 1, Economy.MaxLevel)
-	local goal = Economy.rebirthRequirement(rebirths)
-	return math.ceil(goal * ((step - 1) / (Economy.MaxLevel - 1)) ^ Economy.LevelCurveExponent)
+	local maxLevel = Economy.rebirthLevel(rebirths)
+	local step = math.clamp(math.floor(level), 1, maxLevel)
+	return levelThreshold(step, maxLevel, Economy.rebirthRequirement(rebirths))
 end
 
 function Economy.level(skill: number, rebirths: number?): number
 	-- Search integer thresholds so the server and HUD agree at every boundary.
-	local low, high = 1, Economy.MaxLevel
+	local maxLevel = Economy.rebirthLevel(rebirths)
+	local skillGoal = Economy.rebirthRequirement(rebirths)
+	local low, high = 1, maxLevel
 	while low < high do
 		local middle = math.floor((low + high + 1) / 2)
-		if math.max(0, skill) >= Economy.threshold(middle, rebirths) then
+		if math.max(0, skill) >= levelThreshold(middle, maxLevel, skillGoal) then
 			low = middle
 		else
 			high = middle - 1
@@ -81,7 +95,8 @@ end
 
 function Economy.rebirthProgress(skill: number, rebirths: number?): (number, number, number)
 	local level = Economy.level(skill, rebirths)
-	return level, Economy.MaxLevel, (level - 1) / (Economy.MaxLevel - 1)
+	local requiredLevel = Economy.rebirthLevel(rebirths)
+	return level, requiredLevel, (level - 1) / (requiredLevel - 1)
 end
 
 -- Pure part of the shot distance: the scene only supplies the route limit.

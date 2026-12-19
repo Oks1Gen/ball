@@ -1,0 +1,122 @@
+[
+  {
+    "slot": 1,
+    "name": "Buoy Ball",
+    "triangles": 1776,
+    "mesh_parts": 13,
+    "max_diameter": 1.458,
+    "dimensions": [
+      1.4191,
+      1.4191,
+      1.4352
+    ]
+  },
+  {
+    "slot": 2,
+    "name": "Puffer Ball",
+    "triangles": 4256,
+    "mesh_parts": 36,
+    "max_diameter": 1.458,
+    "dimensions": [
+      1.3709,
+      1.4017,
+      1.3643
+    ]
+  },
+  {
+    "slot": 3,
+    "name": "Shark Gum",
+    "triangles": 5264,
+    "mesh_parts": 47,
+    "max_diameter": 1.458,
+    "dimensions": [
+      1.4139,
+      1.4439,
+      1.43
+    ]
+  },
+  {
+    "slot": 4,
+    "name": "Crab Ball",
+    "triangles": 2144,
+    "mesh_parts": 17,
+    "max_diameter": 1.458,
+    "dimensions": [
+      1.3201,
+      1.3536,
+      1.344
+    ]
+  },
+  {
+    "slot": 5,
+    "name": "Shell Spiral",
+    "triangles": 8528,
+    "mesh_parts": 35,
+    "max_diameter": 1.458,
+    "dimensions": [
+      1.4364,
+      1.4319,
+      1.4413
+    ]
+  },
+  {
+    "slot": 6,
+    "name": "Bathyscope",
+    "triangles": 2792,
+    "mesh_parts": 18,
+    "max_diameter": 1.458,
+    "dimensions": [
+      1.4423,
+      1.4294,
+      1.4423
+    ]
+  },
+  {
+    "slot": 7,
+    "name": "Reef Disco",
+    "triangles": 2816,
+    "mesh_parts": 79,
+    "max_diameter": 1.458,
+    "dimensions": [
+      1.4395,
+      1.4395,
+      1.4305
+    ]
+  },
+  {
+    "slot": 8,
+    "name": "Jelly Core",
+    "triangles": 5952,
+    "mesh_parts": 18,
+    "max_diameter": 1.458,
+    "dimensions": [
+      1.4275,
+      1.4275,
+      1.4565
+    ]
+  },
+  {
+    "slot": 9,
+    "name": "Kraken Grip",
+    "triangles": 6444,
+    "mesh_parts": 38,
+    "max_diameter": 1.458,
+    "dimensions": [
+      1.3727,
+      1.3623,
+      1.3975
+    ]
+  },
+  {
+    "slot": 10,
+    "name": "Tide Crown",
+    "triangles": 6468,
+    "mesh_parts": 15,
+    "max_diameter": 1.458,
+    "dimensions": [
+      1.4537,
+      1.4537,
+      1.3884
+    ]
+  }
+]

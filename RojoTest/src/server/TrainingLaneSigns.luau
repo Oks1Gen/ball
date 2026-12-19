@@ -5,6 +5,7 @@ local Goal = require(game.ReplicatedStorage.Shared.TrainingGoal)
 local UIAssets = require(game.StarterPlayer.StarterPlayerScripts.Client.UIAssets)
 local Scale = require(game.ReplicatedStorage.Shared.WorldScale)
 local Refs = require(game.ReplicatedStorage.Shared.WorldRefs)
+local PremiumOffers = require(game.ReplicatedStorage.Shared.Core.PremiumOffers)
 local Signs = {}
 local HEIGHT = 7 -- authored studs; leave room for readable status and multiplier
 
@@ -36,8 +37,20 @@ local function text(parent: Instance, name: string): TextLabel
 	return label
 end
 
+function Signs.alignOceanCrest(lane: Instance, crestTop: number)
+	local anchor = lane:FindFirstChild("GoalSignAnchor")
+	local gui = anchor and anchor:FindFirstChild("TrainingLaneSign")
+	if anchor and anchor:IsA("BasePart") and gui and gui:IsA("BillboardGui") then
+		local captionHeight = gui.Size.Y.Scale
+		anchor.Position =
+			Vector3.new(anchor.Position.X, crestTop + captionHeight * (0.5 + 0.9 / HEIGHT), anchor.Position.Z)
+	end
+end
+
 function Signs.apply(map: Instance, definitions: any?)
 	local lanes = definitions or Config.Lanes
+	local world = tonumber(map.Name:match("^World(%d+)$")) or 1
+	local prices = Config.Balance.LanePrices[world]
 	local scale = Scale.factor(map)
 	local height = HEIGHT * scale
 	local zone = Refs.training(map)
@@ -46,6 +59,7 @@ function Signs.apply(map: Instance, definitions: any?)
 	end
 	local skipping = map:FindFirstChild("SkippingWorld")
 	for index, definition in lanes do
+		local requiredRebirths = Config.Balance.laneRebirthRequirement(world, index, definition.rebirths)
 		local lane = zone:FindFirstChild("TrainingLane" .. index)
 		local strip = lane and lane:FindFirstChild("TrainingStrip")
 		if not lane or not strip or not strip:IsA("BasePart") then
@@ -91,8 +105,13 @@ function Signs.apply(map: Instance, definitions: any?)
 		end
 		-- The finished crest can be taller than the imported net (crystals,
 		-- palms, crowns). Reserve the entire caption above that visible geometry.
-		local themed = lane:FindFirstChild("BiomeReferenceVisuals")
-		if themed then
+		local themed = lane:FindFirstChild("PremiumDecoration")
+			or lane:FindFirstChild("OceanTrainingVisuals")
+			or lane:FindFirstChild("BiomeReferenceVisuals")
+		local crestTop = themed and themed:GetAttribute("ReferenceCrestTop")
+		if typeof(crestTop) == "number" then
+			goalTop = math.max(goalTop, crestTop)
+		elseif themed then
 			for _, part in themed:GetDescendants() do
 				if part:IsA("BasePart") and part.Transparency < 1 then
 					goalTop = math.max(goalTop, top(part))
@@ -172,25 +191,39 @@ function Signs.apply(map: Instance, definitions: any?)
 		requirement.Size = UDim2.fromScale(0.2, 1)
 		requirement.LayoutOrder = 2
 		requirement.TextColor3 = Color3.fromRGB(255, 239, 215)
-		requirement.Text = tostring(definition.rebirths)
+		local premium = PremiumOffers.lane(world, index)
+		if premium then
+			icon.Visible = false
+			requirement.Size = UDim2.fromScale(0.94, 1)
+			requirement.Text = premium.name
+		elseif prices then
+			icon.Visible = false
+			requirement.Size = UDim2.fromScale(1, 1)
+			requirement.Text = if index == 1 then "FREE" else Config.format(prices[index]) .. " Wins"
+		else
+			icon.Visible = true
+			requirement.Text = tostring(requiredRebirths)
+		end
 		local status = text(gui, "Status")
 		status.Position = UDim2.fromScale(0, 0.36)
 		status.Size = UDim2.fromScale(1, 0.27)
 		-- Each client replaces the starter-lane Edit preview with its own locks.
-		status.Text = if definition.rebirths == 0 then "UNLOCKED" else "LOCKED"
-		status.TextColor3 = if definition.rebirths == 0
-			then Color3.fromRGB(55, 255, 35)
-			else Color3.fromRGB(255, 44, 44)
+		status.Text = if premium then "PREMIUM" elseif requiredRebirths == 0 then "UNLOCKED" else "LOCKED"
+		status.TextColor3 = if requiredRebirths == 0 then Color3.fromRGB(55, 255, 35) else Color3.fromRGB(255, 44, 44)
 		local multiplier = text(gui, "Multiplier")
 		multiplier.Position = UDim2.fromScale(0, 0.68)
 		multiplier.Size = UDim2.fromScale(1, 0.32)
 		multiplier.TextColor3 = Color3.fromRGB(255, 239, 215)
-		multiplier.Text = tostring(definition.multiplier) .. "x SKILL"
-		gui:SetAttribute("RequiredRebirths", definition.rebirths)
+		multiplier.Text = if premium and not premium.fixedMultiplier
+			then "+25% SKILL"
+			else tostring(if premium then premium.fixedMultiplier else definition.multiplier) .. "x SKILL"
+		gui:SetAttribute("RequiredRebirths", requiredRebirths)
+		gui:SetAttribute("TrainingWorld", world)
+		gui:SetAttribute("TrainingIndex", index)
 		gui:AddTag("TrainingLaneSign")
 		lane:SetAttribute("SkillGain", nil)
 		lane:SetAttribute("TrainingMultiplier", definition.multiplier)
-		lane:SetAttribute("RequiredRebirths", definition.rebirths)
+		lane:SetAttribute("RequiredRebirths", requiredRebirths)
 	end
 end
 

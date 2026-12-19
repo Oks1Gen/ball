@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<roblox version="4">
+  <Item class="Model" referent="Root">
+    <Properties><string name="Name">PearlEggStageTemplate</string></Properties>
+    <Item class="Model" referent="PearlPedestal">
+      <Properties><string name="Name">PearlPedestal</string></Properties>
+      <Item class="MeshPart" referent="BluePlinth">
+        <Properties>
+          <string name="Name">BluePlinth</string>
+          <Vector3 name="Size"><X>7.38</X><Y>0.78</Y><Z>4.99</Z></Vector3>
+          <Vector3 name="InitialSize"><X>7.38</X><Y>0.78</Y><Z>4.99</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>0.39</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>0.203922</R><G>0.301961</G><B>0.47451</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://122566565335432</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">true</bool>
+          <bool name="CanQuery">true</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="BlueStuds">
+        <Properties>
+          <string name="Name">BlueStuds</string>
+          <Vector3 name="Size"><X>7.668</X><Y>0.3354</Y><Z>5.278</Z></Vector3>
+          <Vector3 name="InitialSize"><X>7.668</X><Y>0.3354</Y><Z>5.278</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>0.3978</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>0.301961</R><G>0.423529</G><B>0.627451</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://111276829756516</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="FrontNacre">
+        <Properties>
+          <string name="Name">FrontNacre</string>
+          <Vector3 name="Size"><X>7.818791</X><Y>2.057308</Y><Z>3.279109</Z></Vector3>
+          <Vector3 name="InitialSize"><X>7.818791</X><Y>2.057308</Y><Z>3.279109</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>2.877613</Y><Z>-0.629137</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>1</R><G>1</G><B>1</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://100125025693440</url></Content>
+          <Content name="TextureID"><url>rbxassetid://137566890806212</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="FrontRim">
+        <Properties>
+          <string name="Name">FrontRim</string>
+          <Vector3 name="Size"><X>8.128319</X><Y>2.20343</Y><Z>3.386411</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.128319</X><Y>2.20343</Y><Z>3.386411</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>2.804552</Y><Z>-0.682605</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>0.964706</R><G>0.909804</G><B>0.737255</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://80648505751886</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="FrontShell">
+        <Properties>
+          <string name="Name">FrontShell</string>
+          <Vector3 name="Size"><X>8.128319</X><Y>2.082381</Y><Z>3.37293</Z></Vector3>
+          <Vector3 name="InitialSize"><X>8.128319</X><Y>2.082381</Y><Z>3.37293</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>2.731508</Y><Z>-0.689343</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>1</R><G>1</G><B>1</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://120454485385689</url></Content>
+          <Content name="TextureID"><url>rbxassetid://135620423956033</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="GoldPlinth">
+        <Properties>
+          <string name="Name">GoldPlinth</string>
+          <Vector3 name="Size"><X>6.66</X><Y>0.54</Y><Z>4.52</Z></Vector3>
+          <Vector3 name="InitialSize"><X>6.66</X><Y>0.54</Y><Z>4.52</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>1.05</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>0.784314</R><G>0.6</G><B>0.337255</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://128907917195943</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">true</bool>
+          <bool name="CanQuery">true</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="GoldStuds">
+        <Properties>
+          <string name="Name">GoldStuds</string>
+          <Vector3 name="Size"><X>6.948</X><Y>0.2322</Y><Z>4.808</Z></Vector3>
+          <Vector3 name="InitialSize"><X>6.948</X><Y>0.2322</Y><Z>4.808</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>1.0554</Y><Z>0</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>0.960784</R><G>0.807843</G><B>0.52549</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://127322416935103</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="HingeCollarLeft">
+        <Properties>
+          <string name="Name">HingeCollarLeft</string>
+          <Vector3 name="Size"><X>0.574</X><Y>0.24</Y><Z>0.574</Z></Vector3>
+          <Vector3 name="InitialSize"><X>0.574</X><Y>0.24</Y><Z>0.574</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>-0.599997</X><Y>1.77</Y><Z>1.029997</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>0.960784</R><G>0.807843</G><B>0.52549</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://80971699583150</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="HingeCollarRight">
+        <Properties>
+          <string name="Name">HingeCollarRight</string>
+          <Vector3 name="Size"><X>0.574</X><Y>0.24</Y><Z>0.574</Z></Vector3>
+          <Vector3 name="InitialSize"><X>0.574</X><Y>0.24</Y><Z>0.574</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0.600001</X><Y>1.77</Y><Z>1.029998</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>0.960784</R><G>0.807843</G><B>0.52549</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://92952683829890</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="HingePin">
+        <Properties>
+          <string name="Name">HingePin</string>
+          <Vector3 name="Size"><X>0.47</X><Y>1.48</Y><Z>0.47</Z></Vector3>
+          <Vector3 name="InitialSize"><X>0.47</X><Y>1.48</Y><Z>0.47</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>1.77</Y><Z>1.029998</Z><R00>0</R00><R01>-1</R01><R02>0</R02><R10>1</R10><R11>0</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>0.784314</R><G>0.6</G><B>0.337255</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://98675313663373</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="RearNacre">
+        <Properties>
+          <string name="Name">RearNacre</string>
+          <Vector3 name="Size"><X>6.977853</X><Y>3.710608</Y><Z>1.796645</Z></Vector3>
+          <Vector3 name="InitialSize"><X>6.977853</X><Y>3.710608</Y><Z>1.796645</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>3.813991</Y><Z>1.878894</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>1</R><G>1</G><B>1</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://129424496267637</url></Content>
+          <Content name="TextureID"><url>rbxassetid://137566890806212</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="RearRim">
+        <Properties>
+          <string name="Name">RearRim</string>
+          <Vector3 name="Size"><X>6.994776</X><Y>3.732797</Y><Z>1.970147</Z></Vector3>
+          <Vector3 name="InitialSize"><X>6.994776</X><Y>3.732797</Y><Z>1.970147</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>3.802897</Y><Z>1.965644</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>0.964706</R><G>0.909804</G><B>0.737255</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://114896508314712</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="RearShell">
+        <Properties>
+          <string name="Name">RearShell</string>
+          <Vector3 name="Size"><X>6.994776</X><Y>3.623327</Y><Z>1.831902</Z></Vector3>
+          <Vector3 name="InitialSize"><X>6.994776</X><Y>3.623327</Y><Z>1.831902</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>3.748556</Y><Z>2.034768</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>1</R><G>1</G><B>1</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://102095106148504</url></Content>
+          <Content name="TextureID"><url>rbxassetid://135620423956033</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+      <Item class="MeshPart" referent="ShellFoot">
+        <Properties>
+          <string name="Name">ShellFoot</string>
+          <Vector3 name="Size"><X>4.44</X><Y>0.28</Y><Z>2.96</Z></Vector3>
+          <Vector3 name="InitialSize"><X>4.44</X><Y>0.28</Y><Z>2.96</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>1.46</Y><Z>0.55</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>0.960784</R><G>0.807843</G><B>0.52549</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://105725450495855</url></Content>
+          <token name="Material">272</token>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Model" referent="Visual">
+      <Properties><string name="Name">Visual</string></Properties>
+      <Item class="MeshPart" referent="PearlEgg">
+        <Properties>
+          <string name="Name">PearlEgg</string>
+          <Vector3 name="Size"><X>3.823218</X><Y>4.860001</Y><Z>3.672028</Z></Vector3>
+          <Vector3 name="InitialSize"><X>3.823218</X><Y>4.860001</Y><Z>3.672028</Z></Vector3>
+          <CoordinateFrame name="CFrame"><X>0</X><Y>5.99</Y><Z>-0.430003</Z><R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+          <Color3 name="Color"><R>1</R><G>1</G><B>1</B></Color3>
+          <Content name="MeshId"><url>rbxassetid://72121805999527</url></Content>
+          <Content name="TextureID"><url>rbxassetid://91991279340957</url></Content>
+          <token name="Material">272</token>
+          <float name="Reflectance">0.06</float>
+          <bool name="Anchored">true</bool>
+          <bool name="CanCollide">false</bool>
+          <bool name="CanQuery">false</bool>
+          <bool name="CanTouch">false</bool>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

@@ -4,7 +4,7 @@ local MaterialService = game:GetService("MaterialService")
 
 local HDStuds = {}
 HDStuds.LegacyImage = "rbxassetid://88156646156237"
-local scales = { [3.6] = "3p6", [4.8] = "4p8", [6] = "6", [6.4] = "6p4" }
+local scales = { [2.4] = "2p4", [3.6] = "3p6", [4.8] = "4p8", [6] = "6", [6.4] = "6p4" }
 
 function HDStuds.variant(base: Enum.Material, tile: number): MaterialVariant?
 	local suffix = scales[math.round(tile * 10) / 10]

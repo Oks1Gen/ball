@@ -35,14 +35,6 @@ function Art.outlinedImage(id: string): string?
 	return if portrait then portrait.image else nil
 end
 
-function Art.outlinedImageIds(): { string }
-	local ids = {}
-	for _, portrait in outlinedPortraits do
-		table.insert(ids, portrait.image)
-	end
-	return ids
-end
-
 function Art.hatchFootOffset(id: string): number?
 	local portrait = outlinedPortraits[id]
 	return if portrait then portrait.bottom / 512 - 0.5 else nil

@@ -1,4 +1,5 @@
 --!strict
+local Pets = require(game.ReplicatedStorage.Shared.Core.PetProgress)
 -- Entry point of the gameplay server.
 -- This module owns the remotes, the player states and the shared helpers and
 -- hands an explicit context to every gameplay module in the Gameplay folder.
@@ -9,6 +10,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 local Config = require(ReplicatedStorage.Shared.GameConfig)
+local BallVisuals = require(ReplicatedStorage.Shared.BallVisuals)
 local WorldRefs = require(ReplicatedStorage.Shared.WorldRefs)
 local BallPurchases = require(ReplicatedStorage.Shared.BallPurchases)
 local TrainingMotion = require(ReplicatedStorage.Shared.TrainingMotion)
@@ -17,6 +19,7 @@ local Worlds = require(ReplicatedStorage.Shared.Worlds)
 local LobbyRankings = require(script.Parent.LobbyRankings)
 local AdminService = require(script.Parent.AdminService)
 local Commerce = require(script.Parent.Gameplay.Commerce)
+local Funnels = require(script.Parent.Gameplay.Funnels)
 local FlightStreaming = require(script.Parent.FlightStreaming)
 local Profiles = require(script.Parent.Services.ProfileService)
 local ProfileData = require(ReplicatedStorage.Shared.Core.ProfileData)
@@ -38,12 +41,11 @@ local PetWorkshopStation = require(script.Parent.PetWorkshopStation)
 local Game: any = {}
 local started = false
 
-function Game.start(map, world2: Instance?)
+function Game.start(map, world2: Instance?, world3: Instance?)
 	if started then
 		return
 	end
 	started = true
-	PetWorkshopStation.install(map)
 	local remote = Net.server()
 	local action: any = assert(remote:FindFirstChild("Action")) :: RemoteEvent
 	local update: any = assert(remote:FindFirstChild("Update")) :: RemoteEvent
@@ -73,7 +75,7 @@ function Game.start(map, world2: Instance?)
 		end
 		return set
 	end
-	local arenas = { [1] = map, [2] = world2 }
+	local arenas = { [1] = map, [2] = world2, [3] = world3 }
 	local lanes = {}
 	for index, arena in arenas do
 		lanes[index] = laneSet(arena, arena.Name)
@@ -286,6 +288,7 @@ function Game.start(map, world2: Instance?)
 			return
 		end
 		local payload = Snapshot.build(snapshotContext, player, notice, forceInventory)
+		Funnels.progress(player, s)
 		update:FireClient(player, payload)
 		if payload.inventory then
 			s.sentInventoryVersion = s.inventoryVersion
@@ -318,7 +321,7 @@ function Game.start(map, world2: Instance?)
 		ProfileData.rememberPets(d)
 		local sorted: { { uid: string, boost: number } } = table.clone(d.pets)
 		table.sort(sorted, function(a, b)
-			return a.boost > b.boost
+			return Pets.boost(a) > Pets.boost(b)
 		end)
 		d.equipped = {}
 		for i = 1, math.min(3, #sorted) do
@@ -351,6 +354,11 @@ function Game.start(map, world2: Instance?)
 			publish(player, "Pet storage full (60). Delete a pet first.")
 			return
 		end
+		local requiredDistance = Config.eggRequiredDistance(id)
+		if not testing and not Config.Balance.shopUnlocked(d, requiredDistance) then
+			publish(player, "Reach " .. Config.format(requiredDistance) .. " m with a manual kick here")
+			return
+		end
 		local cost = if testing then 0 else Config.eggCost(egg, d.world)
 		if d.wins < cost * amount then
 			publish(player, "Need " .. Config.format(cost * amount) .. " Wins")
@@ -373,10 +381,18 @@ function Game.start(map, world2: Instance?)
 			root.AssemblyLinearVelocity = Vector3.zero
 			root.AssemblyAngularVelocity = Vector3.zero
 		end
+		local eggPool = Config.eggPets(id, d.world)
+		local repeatHatch = false
+		for _, pet in eggPool do
+			if d.discoveredPets[pet.id] then
+				repeatHatch = true
+				break
+			end
+		end
 		d.wins -= cost * amount
 		local hatched = {}
 		for _ = 1, amount do
-			local chosen = if s.paidRandomRestricted then Config.eggPets(id)[1] else Config.rollEggPet(id)
+			local chosen = if s.paidRandomRestricted then eggPool[1] else Config.rollEggPet(id, nil, d.world)
 			local pet = {
 				uid = HttpService:GenerateGUID(false),
 				id = chosen.id,
@@ -393,7 +409,7 @@ function Game.start(map, world2: Instance?)
 		end
 		equipBest(s)
 		Tutorial.hatched(d)
-		effect:FireClient(player, "Hatch", PetNews.mark(d.pets, hatched :: { any }))
+		effect:FireClient(player, "Hatch", PetNews.mark(d.pets, hatched :: { any }), repeatHatch)
 		publish(player)
 	end
 	local function purchaseItem(player: Player, list: any, ownedKey: string, equippedKey: string, id: string)
@@ -420,9 +436,9 @@ function Game.start(map, world2: Instance?)
 			publish(player, "Wait for your throw to finish")
 			return false
 		end
-		local level = Config.level(s.data.skill, s.data.rebirths)
-		if not skip and level < Config.MaxLevel then
-			publish(player, "Reach Level " .. Config.MaxLevel .. " to rebirth (Level " .. level .. " now)")
+		local level, requiredLevel = Config.rebirthProgress(s.data.skill, s.data.rebirths)
+		if not skip and level < requiredLevel then
+			publish(player, "Reach Level " .. requiredLevel .. " to rebirth (Level " .. level .. " now)")
 			return false
 		end
 		stopTraining(player, true)
@@ -433,6 +449,14 @@ function Game.start(map, world2: Instance?)
 		publish(player)
 		return true
 	end
+	local travelContext = {
+		states = states,
+		arenas = arenas,
+		rootFor = rootFor,
+		stopTraining = stopTraining,
+		publish = publish,
+		effect = effect,
+	}
 	local throw = Throw.build({
 		states = states,
 		effect = effect,
@@ -446,6 +470,7 @@ function Game.start(map, world2: Instance?)
 		frameFor = frameFor,
 		inKickZone = inKickZone,
 		multiplier = multiplier,
+		armReefShot = WorldTravel.reefShot(travelContext),
 	})
 	if RunService:IsStudio() then
 		Game.studioThrow = throw
@@ -457,6 +482,14 @@ function Game.start(map, world2: Instance?)
 		publish = publish,
 		rootFor = rootFor,
 		inKickZone = inKickZone,
+		preparePose = function(s: any, player: Player, root: BasePart, hum: Humanoid)
+			local direction = frameFor(player).LookVector
+			local stance, position =
+				BallVisuals.kickLaunch(root, hum, direction, arenaFor(player), s.data.world, s.data.stone)
+			lockPose(s, root, hum, stance)
+			return direction, position
+		end,
+		releasePose = releasePose,
 		throw = throw,
 	})
 	local receiptContext = {
@@ -485,18 +518,10 @@ function Game.start(map, world2: Instance?)
 		equipBest = equipBest,
 		stopTraining = stopTraining,
 		claimPending = claimPending,
-		promptPurchase = function(player: Player, key: string)
-			commerce:prompt(player, key)
+		promptPurchase = function(player: Player, key: string, source: string)
+			commerce:prompt(player, key, source)
 		end,
-		travelWorld = WorldTravel.build({
-			states = states,
-			arenas = arenas,
-			rootFor = rootFor,
-			stopTraining = stopTraining,
-			publish = publish,
-			save = save,
-			effect = effect,
-		}),
+		travelWorld = WorldTravel.build(travelContext),
 	})
 	Receipts.install(receiptContext)
 	Prompts.install({
@@ -508,12 +533,23 @@ function Game.start(map, world2: Instance?)
 		stopTraining = stopTraining,
 		arenaFor = arenaFor,
 		rootFor = rootFor,
-	}, map, world2)
-	PetWorkshopStation.connect({ states = states, rootFor = rootFor, arenaFor = arenaFor, effect = effect }, map)
+		promptPurchase = function(player: Player, key: string)
+			commerce:prompt(player, key, "Stand")
+		end,
+	}, map, world2, world3)
+	local workshop = { states = states, rootFor = rootFor, arenaFor = arenaFor, effect = effect }
+	PetWorkshopStation.connect(workshop, map)
+	if world2 then
+		PetWorkshopStation.connect(workshop, world2)
+	end
+	if world3 then
+		PetWorkshopStation.connect(workshop, world3)
+	end
 	-- The training lanes are cached once per arena: the hot loop then reads a
 	-- ready reference instead of walking the arena tree on every tick.
 	Training.run({
 		states = states,
+		arenas = arenas,
 		Config = Config,
 		effect = effect,
 		publish = publish,
@@ -573,7 +609,7 @@ function Game.start(map, world2: Instance?)
 		admin = admin,
 		FlightStreaming = FlightStreaming,
 	})
-	LobbyRankings.start(map, states, world2)
+	LobbyRankings.start(map, states, world2, world3)
 	print("StoneSkipping ready: 7 lanes, 8 biomes, pets, trails, gifts, rebirths")
 end
 

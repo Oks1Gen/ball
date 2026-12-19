@@ -4,8 +4,11 @@ local Players = game:GetService("Players")
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local Motion = require(game.ReplicatedStorage.Shared.Core.KickMotion)
 local Perfect = require(game.ReplicatedStorage.Shared.Core.PerfectKick)
+local Sequence = require(game.ReplicatedStorage.Shared.Core.KickSequence)
+local SuperKick = require(game.ReplicatedStorage.Shared.Core.SuperKick)
 local Kick = {}
-local shots = {}
+local shots: { [number]: any } = {}
+local preparation: any = nil
 local active = {}
 local rigs: { [Model]: any } = {}
 
@@ -135,8 +138,125 @@ local function pose(rig: any, p: { [string]: number }): { [string]: CFrame }
 	return poses
 end
 
-function Kick.play(userId, started, perfectCount: number?)
-	shots[userId] = { started = started, perfect = perfectCount or 0 }
+local function advance(frame: CFrame, joint: any, offset: CFrame?): CFrame
+	return frame * joint.c0 * (offset or CFrame.identity) * joint.c1:Inverse()
+end
+
+-- Solve a two-joint chain in the rig's local space. This keeps both feet on
+-- their original footprints as the pelvis drops, and the hands at the ball.
+local function reach(
+	poses: { [string]: CFrame },
+	parent: CFrame,
+	bindings: any,
+	names: { string },
+	goal: Vector3,
+	hint: Vector3
+)
+	local a, b, c = bindings[names[1]], bindings[names[2]], bindings[names[3]]
+	if not a or not b or not c then
+		return
+	end
+	local first = parent * a.c0
+	local delta = first:PointToObjectSpace(goal)
+	local upper = (a.c1:Inverse() * b.c0).Position
+	local lower = (b.c1:Inverse() * c.c0).Position
+	local u, l = upper.Magnitude, lower.Magnitude
+	if delta.Magnitude < 0.001 or math.min(u, l) < 0.002 then
+		return
+	end
+	local length = math.clamp(delta.Magnitude, math.abs(u - l) + 0.001, u + l - 0.001)
+	local axis = delta.Unit
+	local bend = first:VectorToObjectSpace(hint)
+	bend -= axis * axis:Dot(bend)
+	if bend.Magnitude < 0.001 then
+		bend = axis:Cross(if math.abs(axis.Z) > 0.9 then Vector3.xAxis else Vector3.zAxis)
+	end
+	local along = (length * length + u * u - l * l) / (2 * length)
+	local mid = axis * along + bend.Unit * math.sqrt(math.max(0, u * u - along * along))
+	local rotation = between(upper, mid)
+	local lowerJoint = advance(parent, a, rotation) * b.c0
+	poses[names[1]] = rotation
+	poses[names[2]] = between(lower, lowerJoint:PointToObjectSpace(first:PointToWorldSpace(axis * length)))
+end
+
+local limbs = {
+	{ sign = -1, leg = { "LeftHip", "LeftKnee", "LeftAnkle" }, arm = { "LeftShoulder", "LeftElbow", "LeftWrist" } },
+	{
+		sign = 1,
+		leg = { "RightHip", "RightKnee", "RightAnkle" },
+		arm = { "RightShoulder", "RightElbow", "RightWrist" },
+	},
+}
+
+local function hold(rig: any, reference: CFrame, ball: Vector3, bend: number, recoil: number?): { [string]: CFrame }
+	local b = rig.bindings
+	local origin = b.Root or b.RootJoint
+	if not rig.r15 or not origin or not b.Waist then
+		if recoil then
+			local poses = {}
+			for _, name in { "Left Shoulder", "Right Shoulder" } do
+				local joint = b[name]
+				if joint then
+					local basis = joint.c0.Rotation
+					poses[name] = basis:Inverse() * angles(75 - 17 * recoil) * basis
+				end
+			end
+			return poses
+		end
+		return { RootJoint = angles(-28 * bend), ["Right Shoulder"] = angles(-28), ["Left Shoulder"] = angles(-28) }
+	end
+	local shift = CFrame.new(0, -0.93 * bend * (rig.scale or 1), 0.16 * bend) * angles(-4 * bend)
+	local waist = angles(-52 * bend + (if recoil then -4 + 13 * recoil else 0), -9 * bend, 6 * bend)
+	local poses = { Root = shift, RootJoint = shift, Waist = waist, Neck = angles(17 * bend) }
+	local hips = advance(CFrame.identity, origin, shift)
+	local torso = advance(hips, b.Waist, waist)
+	local localBall = reference:PointToObjectSpace(ball)
+	local neutral = advance(CFrame.identity, origin)
+	for _, limb in limbs do
+		local leg, sign = limb.leg, limb.sign
+		if bend > 0.001 and b[leg[1]] and b[leg[2]] and b[leg[3]] then
+			local ankle = advance(advance(neutral, b[leg[1]]), b[leg[2]]) * b[leg[3]].c0
+			reach(poses, hips, b, leg, ankle.Position, Vector3.new(sign * 0.17, 0, -1))
+			local shin = advance(advance(hips, b[leg[1]], poses[leg[1]]), b[leg[2]], poses[leg[2]])
+			poses[leg[3]] = (shin * b[leg[3]].c0).Rotation:Inverse() * ankle.Rotation
+		end
+		local wrist = localBall + Vector3.new(sign * (0.38 + 0.08 * bend), 0.20 + 0.11 * bend, 0.16 - 0.12 * bend)
+		reach(poses, torso, b, limb.arm, wrist, Vector3.new(sign * 0.82, -0.15, 0.52))
+	end
+	return poses
+end
+
+function Kick.prepare(character: Model, phase: number, ball: Vector3, bend: number, weight: number)
+	if not preparation or preparation.character ~= character then
+		preparation = { character = character }
+	end
+	preparation.phase, preparation.ball, preparation.bend, preparation.weight = phase, ball, bend, weight
+	preparation.recoil = nil
+end
+
+function Kick.receive(character: Model, ball: Vector3, weight: number, recoil: number)
+	Kick.prepare(character, 0, ball, 0, weight)
+	preparation.recoil = recoil
+end
+
+function Kick.clearPreparation()
+	preparation = nil
+end
+
+function Kick.play(
+	userId: number,
+	started: number,
+	perfectCount: number?,
+	windup: number?,
+	fromPhase: number?,
+	rare: boolean?
+)
+	shots[userId] =
+		{ started = started, perfect = perfectCount or 0, windup = windup, from = fromPhase or 0, rare = rare }
+end
+
+function Kick.stop(userId: number)
+	shots[userId] = nil
 end
 
 local function reset(character)
@@ -159,16 +279,30 @@ RunService.PreSimulation:Connect(function()
 			continue
 		end
 		local phase
+		local manual = false
+		local rareFollow = 0
+		local prep = if preparation and preparation.character == character then preparation else nil
 		local started = character:GetAttribute("TrainingStarted")
 		if character:GetAttribute("TrainingLane") and started then
 			phase = (now - started) % Config.TrainingCycle
 		elseif shots[player.UserId] then
 			local shot = shots[player.UserId]
-			phase = Perfect.phase(now - shot.started, shot.perfect)
+			manual = shot.windup ~= nil
+			if shot.rare then
+				local release = now - shot.started - shot.windup
+				rareFollow = Sequence.ease(release / 0.085) * (1 - Sequence.ease((release - 0.32) / 0.21))
+			end
+			phase = if shot.rare
+				then SuperKick.pose(now - shot.started, shot.from)
+				elseif manual then Sequence.strikePose(now - shot.started, shot.windup, shot.from)
+				else Perfect.phase(now - shot.started, shot.perfect)
 			if phase >= Motion.Duration then
 				shots[player.UserId] = nil
 				phase = nil
 			end
+		elseif prep then
+			manual = true
+			phase = prep.phase
 		end
 		if not phase or phase < 0 or phase >= Motion.Duration then
 			reset(character)
@@ -185,8 +319,24 @@ RunService.PreSimulation:Connect(function()
 			active[character] = joints
 			rigs[character] = rigFor(character, hum)
 		end
-		local p = Motion.sample(phase, Config.KickContact)
-		local poses = pose(rigs[character], p)
+		local p = Motion.sample(phase, Config.KickContact, manual)
+		-- The side shot carries the striking leg through above the support foot.
+		p.hip += 39 * rareFollow
+		p.knee += 14 * rareFollow
+		local rig = rigs[character]
+		local poses = pose(rig, p)
+		local weight = p.weight
+		if prep and prep.weight > 0 then
+			local root = character.PrimaryPart
+			if root then
+				local carried = hold(rig, root.CFrame, prep.ball, prep.bend, prep.recoil)
+				for joint in active[character] do
+					local name = joint.Name
+					poses[name] = (poses[name] or CFrame.identity):Lerp(carried[name] or CFrame.identity, prep.weight)
+				end
+				weight = math.max(weight, prep.weight)
+			end
+		end
 		for joint, entry in active[character] do
 			if not joint.Parent then
 				continue
@@ -194,7 +344,7 @@ RunService.PreSimulation:Connect(function()
 			local offset = poses[joint.Name]
 			if offset then
 				entry.base = joint.Transform
-				entry.applied = entry.base:Lerp(offset, p.weight)
+				entry.applied = entry.base:Lerp(offset, weight)
 				joint.Transform = entry.applied
 			end
 		end

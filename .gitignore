@@ -1,13 +1,17 @@
 # Logs
 *.log
 
-# Keep current UI, ball and Ocean Depths sources; ignore other old asset copies.
+# Keep current game asset sources; ignore other old asset copies.
 /Assets/*
 !/Assets/UI/
 !/Assets/Balls/
 !/Assets/OceanDepths/
+!/Assets/OrbitalStation/
+/Assets/OrbitalStation/*
+!/Assets/OrbitalStation/Eggs/
 !/Assets/Materials/
 !/Assets/PetWorkshop/
+!/Assets/PremiumOffers/
 !/Assets/Pets/
 /Assets/Materials/*
 !/Assets/Materials/HDStuds/
@@ -51,3 +55,8 @@ __pycache__/
 /RCLONE_TEST*
 
 /.mcp.json
+
+# Private player-supplied workshop recordings and local listening preview
+/Assets/PetWorkshop/audio/*.mp3
+/output/WorkshopAudioDemo.wav
+/output/WorkshopWheelAudio.mp4

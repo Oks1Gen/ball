@@ -106,7 +106,7 @@ function Aura.create(folder: Folder, theme: string, position: Vector3, scale: nu
 	gui.Name = "AuraTextures"
 	gui.Face = Enum.NormalId.Top
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
-	gui.CanvasSize = Vector2.new(768, 768)
+	gui.CanvasSize = Vector2.new(512, 512)
 	gui.LightInfluence = 0
 	gui.Enabled = false
 	gui.Parent = plane
@@ -119,6 +119,12 @@ function Aura.create(folder: Folder, theme: string, position: Vector3, scale: nu
 			image.Name = string.format("Layer%d_%d", index, copy)
 			image.BackgroundTransparency = 1
 			image.AnchorPoint = Vector2.new(0.5, 0.5)
+			local initialAngle = (copy - 1) * 360 / (spec.copies or 1)
+			local radius = spec.radius or 0
+			local radians = math.rad(initialAngle)
+			image.Position = UDim2.fromScale(0.5 + math.cos(radians) * radius, 0.5 + math.sin(radians) * radius)
+			image.Size = UDim2.fromScale(spec.size, spec.size)
+			image.Rotation = initialAngle + 90
 			image.Image = "rbxassetid://" .. spec.asset
 			image.ImageColor3 = if copy % 2 == 0 then spec.accent or spec.color else spec.color
 			image.ZIndex = index
@@ -148,15 +154,24 @@ function Aura.create(folder: Folder, theme: string, position: Vector3, scale: nu
 					strength = 0.35 + 0.55 * breath + 0.10 * math.sin(time * 4.7)
 				end
 				local size = spec.size + spec.travel * progress
+				local sizePixels = UDim2.fromScale(size, size)
+				local transparency = 1 - spec.opacity * strength
 				local images = layers[index]
 				local radius = spec.radius or 0
 				for copy, image in images do
-					local angle = (time * spec.speed + (copy - 1) * 360 / #images) % 360
-					local radians = math.rad(angle)
-					image.Position = UDim2.fromScale(0.5 + math.cos(radians) * radius, 0.5 + math.sin(radians) * radius)
-					image.Size = UDim2.fromScale(size, size)
-					image.Rotation = angle + 90
-					image.ImageTransparency = 1 - spec.opacity * strength
+					if spec.speed ~= 0 then
+						local angle = (time * spec.speed + (copy - 1) * 360 / #images) % 360
+						if radius > 0 then
+							local radians = math.rad(angle)
+							image.Position =
+								UDim2.fromScale(0.5 + math.cos(radians) * radius, 0.5 + math.sin(radians) * radius)
+						end
+						image.Rotation = angle + 90
+					end
+					if spec.travel ~= 0 then
+						image.Size = sizePixels
+					end
+					image.ImageTransparency = transparency
 				end
 			end
 		end,

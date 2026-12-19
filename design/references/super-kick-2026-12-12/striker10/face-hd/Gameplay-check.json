@@ -1,0 +1,205 @@
+{
+  "environment": "Studio Play PC · World1 · local Throw.build context with ProfileData.fresh, rollSuperKick() = 1",
+  "server": {
+    "normal": 281,
+    "rolls": 1,
+    "cap": 1.35,
+    "launch": 6.7,
+    "contacts": 7,
+    "range": 1405,
+    "duration": 6.47,
+    "at": 13.181467056274414,
+    "released": true,
+    "home": 1.3820377324911772,
+    "starts": true,
+    "award": 175,
+    "distance": 1405,
+    "testWins": 175
+  },
+  "client": {
+    "last": 9.701566934585571,
+    "marks": [
+      "0.46 10 o - Scriptable 30.3 1.00 1.0",
+      "1.11 10 o - Scriptable 31.0 1.00 1.0",
+      "1.78 10 o - Scriptable 39.1 1.00 1.0",
+      "2.44 10 o - Scriptable 29.5 1.00 1.0",
+      "3.11 10 o - Scriptable 35.2 1.00 1.0",
+      "3.77 10 o - Scriptable 32.9 1.00 1.0",
+      "4.43 10 o - Scriptable 24.4 1.00 1.0",
+      "5.10 10 o - Scriptable 50.6 1.00 1.0",
+      "5.77 10 o - Scriptable 50.1 1.00 1.0",
+      "6.43 10 o - Scriptable 32.4 1.00 1.0",
+      "7.09 10 o - Scriptable 47.9 1.00 1.0",
+      "7.75 10 o - Scriptable 48.8 1.00 1.0",
+      "8.41 10 o - Scriptable 47.5 1.00 1.0",
+      "9.07 10 o - Scriptable 46.8 1.00 14.1",
+      "9.65 10 o - Scriptable 48.5 1.00 14.1",
+      "9.70 10 o - Scriptable 48.0 1.00 14.1",
+      "9.76 - o - Scriptable 48.0 0.00 14.1",
+      "10.42 - o - Scriptable 48.0 0.00 14.1",
+      "11.07 - o - Scriptable 48.0 0.00 14.1",
+      "11.72 - o - Scriptable 48.0 0.00 14.1",
+      "12.37 - o - Scriptable 48.9 0.00 14.1",
+      "13.02 - o - Scriptable 51.8 0.00 14.1",
+      "13.68 - o - Scriptable 62.6 0.00 14.1",
+      "14.33 - o - Scriptable 62.8 0.00 14.1",
+      "14.98 - o - Scriptable 64.0 0.00 14.1",
+      "15.65 - - hud Custom 70.0 0.00 14.1",
+      "16.32 - - hud Custom 70.0 0.00 14.1"
+    ],
+    "stages": 479,
+    "finished": true,
+    "wind": 6.7,
+    "first": 0.4038090705871582,
+    "gap": -0.06305838823318477,
+    "paused": true,
+    "restored": true,
+    "snd": [
+      "0.64 rbxassetid://9120709477 true",
+      "1.14 rbxasset://sounds/action_jump_land.mp3 true",
+      "2.53 rbxassetid://9120709477 true",
+      "3.09 rbxassetid://112485797063762 true",
+      "3.16 rbxassetid://12222005 true",
+      "4.52 rbxassetid://9120709477 true",
+      "4.80 rbxassetid://12222005 true",
+      "5.38 rbxasset://sounds/impact_explosion_03.mp3 true",
+      "6.00 rbxassetid://9120709477 true",
+      "6.43 rbxasset://sounds/volume_slider.ogg true",
+      "6.71 rbxasset://sounds/impact_explosion_03.mp3 true",
+      "6.74 rbxassetid://12222005 true",
+      "6.80 rbxassetid://9120709477 true",
+      "7.16 rbxasset://sounds/impact_explosion_03.mp3 true",
+      "7.20 rbxasset://sounds/action_jump_land.mp3 true",
+      "7.24 rbxassetid://9120709477 true",
+      "7.36 rbxassetid://9120709477 true"
+    ],
+    "count": 891,
+    "hit": 6.707447052001953,
+    "err": 0,
+    "eye": "1024, 1024",
+    "footCount": 15
+  },
+  "samples": "elapsed / Striker10 / ball / HUD / camera / FOV / head LocalTransparencyModifier / ClockTime",
+  "cases": {
+    "observer": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": false,
+      "second": false,
+      "hide": 0,
+      "cam": "Custom",
+      "gui": false
+    },
+    "lateArrival": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": false,
+      "second": false,
+      "hide": 0,
+      "cam": "Scriptable",
+      "gui": false
+    },
+    "noFX": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": false,
+      "second": false,
+      "hide": 0,
+      "cam": "Custom",
+      "gui": false
+    },
+    "earlyStop": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": false,
+      "second": false,
+      "hide": 0,
+      "cam": "Scriptable",
+      "gui": false
+    },
+    "ordinary": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": false,
+      "second": false,
+      "hide": 0,
+      "cam": "Scriptable",
+      "gui": false
+    },
+    "done": true,
+    "interrupt": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": true,
+      "second": true,
+      "hide": 1,
+      "cam": "Scriptable",
+      "gui": true
+    },
+    "toggle": {
+      "after": {
+        "cam": "Custom",
+        "hud": true,
+        "gui": false,
+        "active": false,
+        "clock": 14.1,
+        "expo": -0.18,
+        "body": 0,
+        "real": false
+      },
+      "active": true,
+      "second": false,
+      "hide": 1,
+      "cam": "Scriptable",
+      "gui": true
+    }
+  }
+}

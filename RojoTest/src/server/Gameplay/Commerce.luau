@@ -5,6 +5,7 @@ local Marketplace = game:GetService("MarketplaceService")
 local PolicyService = game:GetService("PolicyService")
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local PassRewards = require(game.ReplicatedStorage.Shared.Core.PassRewards)
+local Funnels = require(script.Parent.Funnels)
 local Commerce = {}
 Commerce.__index = Commerce
 
@@ -27,11 +28,21 @@ function Commerce.new(context: Context)
 		end
 		for key, item in Config.Products do
 			if item.kind == "GamePass" and item.id == passId then
-				state.passOwnership = state.passOwnership or {}
-				state.passOwnership[key] = true
+				-- The finished signal also fires for trials. Only a purchase is permanent.
+				local generation = state.purchaseGeneration
+				local flow = Funnels.match(state, "GamePass", passId)
+				local owned = self:owns(player, key, true, true)
+				if context.states[player] ~= state or state.purchaseGeneration ~= generation then
+					return
+				end
+				if not owned then
+					context.publish(player, "Permanent ownership not confirmed. Rejoin to check again.")
+					return
+				end
 				if PassRewards.apply(state.data, key) then
 					context.save(player, false)
 				end
+				Funnels.granted(player, state, flow)
 				context.publish(player, item.name .. " unlocked!")
 				break
 			end
@@ -40,7 +51,7 @@ function Commerce.new(context: Context)
 	return self
 end
 
-function Commerce.owns(self: any, player: Player, key: string, refresh: boolean?): boolean?
+function Commerce.owns(self: any, player: Player, key: string, refresh: boolean?, afterPurchase: boolean?): boolean?
 	local state = self.context.states[player]
 	local item = Config.Products[key]
 	if not state or not item or item.kind ~= "GamePass" then
@@ -50,18 +61,23 @@ function Commerce.owns(self: any, player: Player, key: string, refresh: boolean?
 	if state.passOwnership[key] == true or (state.passOwnership[key] ~= nil and not refresh) then
 		return state.passOwnership[key]
 	end
+	local generation = state.purchaseGeneration
 	for attempt = 1, 3 do
 		local ok, owned = pcall(function()
-			return Marketplace:UserOwnsGamePassAsync(player.UserId, item.id)
+			return Marketplace:GetPassOwnershipAsync(player, item.id).Owned
 		end)
-		if self.context.states[player] ~= state or player.Parent ~= Players then
+		if
+			self.context.states[player] ~= state
+			or player.Parent ~= Players
+			or state.purchaseGeneration ~= generation
+		then
 			return nil
 		end
 		-- A completed prompt can arrive while the ownership request yields.
 		if state.passOwnership[key] == true then
 			return true
 		end
-		if ok then
+		if ok and type(owned) == "boolean" and (owned or not afterPurchase or attempt == 3) then
 			state.passOwnership[key] = owned
 			return owned
 		end
@@ -105,7 +121,7 @@ function Commerce.restore(self: any, player: Player)
 		end
 	end
 	for key, item in Config.Products do
-		if item.kind == "GamePass" then
+		if item.kind == "GamePass" and item.id > 0 then
 			local owned = self:owns(player, key)
 			if self.context.states[player] ~= state or state.purchaseGeneration ~= generation then
 				return
@@ -118,11 +134,15 @@ function Commerce.restore(self: any, player: Player)
 	end
 end
 
-function Commerce.prompt(self: any, player: Player, key: string)
+function Commerce.prompt(self: any, player: Player, key: string, source: string)
 	local context = self.context
 	local state = context.states[player]
 	local item = Config.Products[key]
-	if not state or not item or item.id <= 0 then
+	if not state or not item then
+		return
+	end
+	if item.id <= 0 then
+		context.publish(player, "This offer is currently off sale.")
 		return
 	end
 	local now = os.clock()
@@ -137,7 +157,11 @@ function Commerce.prompt(self: any, player: Player, key: string)
 			return
 		end
 		local owned = self:owns(player, key, true)
-		if context.states[player] ~= state or state.purchaseGeneration ~= generation then
+		if
+			context.states[player] ~= state
+			or state.purchaseGeneration ~= generation
+			or state.purchaseRequestAt ~= now
+		then
 			return
 		end
 		if owned == nil then
@@ -150,7 +174,8 @@ function Commerce.prompt(self: any, player: Player, key: string)
 			return
 		end
 	end
-	context.effect:FireClient(player, "PurchasePrompt", key)
+	local token = Funnels.request(player, state, key, item, source)
+	context.effect:FireClient(player, "PurchasePrompt", { key = key, token = token })
 end
 
 return Commerce

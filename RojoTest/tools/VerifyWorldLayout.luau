@@ -56,9 +56,13 @@ function Verify.run(): any
 	local paired = Refs.world(2) ~= nil
 	for _, world in workspace.Map:GetChildren() do
 		local ocean = world.Name == "World2" and world:GetAttribute("OceanDepthsPreview") == true
+		local orbital = world.Name == "World3" and world:GetAttribute("OrbitalStation") == true
 		assert(
-			world:GetAttribute("WorldLayoutReady")
-				and (ocean or (world.Name == "World1" and world:GetAttribute("WorldLayoutVersion") == 1)),
+			(orbital and world.Lobby:GetAttribute("OrbitalLobby"))
+				or (
+					world:GetAttribute("WorldLayoutReady")
+					and (ocean or (world.Name == "World1" and world:GetAttribute("WorldLayoutVersion") == 1))
+				),
 			"Layout not ready"
 		)
 		for _, node in world:GetChildren() do
@@ -88,6 +92,15 @@ function Verify.run(): any
 			fields += 1
 		end
 		if ocean and running then
+			local barrier =
+				assert(Refs.boundaries(world):FindFirstChild("EntranceBarrier"), "Missing Ocean kick barrier")
+			local floor = Refs.kickZoneFloor(world)
+			local offset = floor.CFrame:ToObjectSpace(barrier.CFrame)
+			assert(barrier.Anchored and barrier.CanCollide and not barrier.CanTouch and barrier.Transparency == 1)
+			assert(barrier:GetAttribute("PartRole") == "Collision")
+			assert(math.abs(offset.Z + (floor.Size.Z + barrier.Size.Z) / 2) < 0.01, "Barrier off the kick line")
+			assert(math.abs(offset.X) + floor.Size.X / 2 <= barrier.Size.X / 2, "Kick line not fully covered")
+			assert(offset.Y - barrier.Size.Y / 2 <= 0 and offset.Y + barrier.Size.Y / 2 >= 12, "Kick barrier too low")
 			for i = 1, 7 do
 				local boundary = assert(Refs.boundaries(world):FindFirstChild("Boundary" .. i))
 				local wall = boundary.Wall

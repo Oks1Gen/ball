@@ -10,7 +10,7 @@
 
 - [balance.md](balance.md): текущие коэффициенты, мячи +X, тайминг, яйца, Secret, осколки и задания; расположение настроек.
 
-- [monetization.md](monetization.md): 4 Game Pass, 8 Developer Products, ID и цены, выдача, полный Dev Reset и порядок включения продаж.
+- [monetization.md](monetization.md): 7 Game Pass, 11 Developer Products, ID, цены, выдача, Dev Reset, воронки обучения и покупок, порядок включения продаж.
 
 - [ocean-eggs.md](ocean-eggs.md): морские яйца, порядок редкости, импорт Blender, подписи, левитация, обводка и VFX.
 
@@ -18,12 +18,14 @@
 
 - [ocean-atmosphere.md](ocean-atmosphere.md): ближние стаи, звуковая атмосфера, световые блики, течение, события и дальние рифы Ocean Depths.
 
-- [dev-navigation.md](dev-navigation.md): переход между мирами и свободный полёт с noclip в Dev Panel.
+- [dev-navigation.md](dev-navigation.md): выбор суперудара для проверки, переход между мирами и свободный полёт с noclip в Dev Panel.
 
 - [ocean-wildlife.md](ocean-wildlife.md): ригованные обитатели Ocean Depths, живые стаи, безопасные маршруты и восстановление ассетов.
 
 - [ocean-depths-location-plan.md](ocean-depths-location-plan.md): утверждённые эскизы, построенное Studio-превью всех восьми локаций Ocean Depths и инструкции для продолжения из нового чата.
 - [ocean-depths.md](ocean-depths.md): фактическая сцена Ocean Depths, модули, ассеты и проверки.
+
+- [orbital-station.md](orbital-station.md): третий мир, восемь цветных полей, вход из Pearl Grotto и клиентское космическое окружение.
 
 - [lobby-composition.md](lobby-composition.md): лобби без свободного декора, центр Hub по оси стенда мячей, сохранность станций и маршруты.
 

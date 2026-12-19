@@ -10,6 +10,7 @@ local Snapshot = {}
 export type Inventory = {
 	pets: { any },
 	equipped: { string },
+	variants: any?,
 }
 
 local inventory: Inventory = { pets = {}, equipped = {} }
@@ -36,6 +37,7 @@ function Snapshot.apply(payload: any): any
 	local incoming = payload.inventory
 	if type(incoming) == "table" then
 		adopt(incoming.pets, incoming.equipped)
+		inventory.variants = incoming.variants or {}
 	end
 	payload.inventory = inventory
 	current = payload

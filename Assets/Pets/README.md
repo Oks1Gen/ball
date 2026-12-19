@@ -20,6 +20,10 @@ image storage. Exact ImageGen prompts and provenance are retained beside sheets.
 | World2 | Abyss | [Five pets v2](World2/concepts-v2/abyss-egg-five-pets-v2.png) | Saturated palette; draft for user corrections. |
 | World2 | Jelly | [Five pets v2](World2/concepts-v2/jelly-egg-five-pets-v2.png) | Saturated jelly palette; draft for user corrections. |
 
+[Ocean Depths turnarounds](World2/turnarounds-v1/README.md) cover these 25
+concepts plus five proposed Reef pets, with front, side and back views and an
+audit of the 25 Football City models.
+
 ## Shared brief for future 3D models
 
 - Five pets per egg. Species follow the egg's theme, with no football requirement.

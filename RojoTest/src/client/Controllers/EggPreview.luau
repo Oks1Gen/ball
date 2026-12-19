@@ -2,10 +2,13 @@
 -- The nearby egg's interactive billboard follows the visible shell in 3D.
 local React = require(game.ReplicatedStorage.Packages.React)
 local ReactRoblox = require(game.ReplicatedStorage.Packages.ReactRoblox)
+local PetArt = require(script.Parent.Parent.Modules.PetCardArt)
 local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local Motion = require(game.ReplicatedStorage.Shared.UiMotion)
 local MotionConfig = require(game.ReplicatedStorage.Shared.UiMotionConfig)
 local WorldRefs = require(game.ReplicatedStorage.Shared.WorldRefs)
+local Offers = require(game.ReplicatedStorage.Shared.Core.PremiumOffers)
+local Marketplace = require(script.Parent.Parent.Modules.MarketplaceCatalog)
 local U = require(script.Parent.Parent.CollectorUI.Components)
 local EggPanel = require(script.Parent.Parent.CollectorUI.EggStandPanel)
 local GuiInsets = require(script.Parent.Parent.Modules.GuiInsets)
@@ -21,7 +24,7 @@ export type Context = {
 	-- A window, a throw, a hatch or the map intro hides the panel.
 	blocked: () -> boolean,
 	hatch: (string, number) -> (),
-	buyAdmin: () -> (),
+	buyEgg: (string) -> (),
 	playSound: ((string, number?, number?) -> ())?,
 	hudBounds: (() -> (Vector2, Vector2))?,
 }
@@ -117,6 +120,21 @@ function Preview.mount(context: Context): Handle
 	gui.ResetOnSpawn = false
 	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	gui.Parent = context.parent
+	-- The guaranteed cards use live 3D ViewportFrames. Render those in a
+	-- ScreenGui and project the same world anchor and safe-area limits.
+	local premiumGui = Instance.new("ScreenGui")
+	premiumGui.Name = "PremiumEggPreview"
+	GuiInsets.prepare(premiumGui)
+	premiumGui.DisplayOrder = 21
+	premiumGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	premiumGui.ResetOnSpawn = false
+	premiumGui.Enabled = false
+	premiumGui.Parent = context.parent
+	local projected = Instance.new("Frame")
+	projected.Name = "ProjectedEgg"
+	projected.BackgroundTransparency = 1
+	projected.AnchorPoint = CENTER
+	projected.Parent = premiumGui
 	local group = Instance.new("CanvasGroup")
 	group.Name = "EggPreviewWindow"
 	group.AnchorPoint = CENTER
@@ -178,12 +196,28 @@ function Preview.mount(context: Context): Handle
 				sign = if sign and sign:IsA("BillboardGui") then sign else nil,
 			})
 		end
-		local ocean = arena.Name == "World2"
-		for _, egg in Config.eggsForWorld(if ocean then 2 else 1) do
+		local world = if arena.Name == "World2" then 2 elseif arena.Name == "World3" then 3 else 1
+		for _, egg in Config.eggsForWorld(world) do
 			add(egg.id)
 		end
-		if ocean then
+		if world == 2 then
 			add(ADMIN)
+		end
+		-- Bundles use the shared panel anchored to their purchase point.
+		local shop = WorldRefs.eggs(arena)
+		for key, offer in Offers.Eggs do
+			local stand = offer.world == world and shop and shop:FindFirstChild(offer.stand)
+			if stand then
+				local part = stand:FindFirstChild("PremiumPurchaseAnchor", true)
+				local sign = stand:FindFirstChild("PremiumEggSign", true)
+				if part and part:IsA("BasePart") then
+					table.insert(stations, {
+						id = key,
+						part = part,
+						sign = if sign and sign:IsA("BillboardGui") then sign else nil,
+					})
+				end
+			end
 		end
 	end
 
@@ -210,6 +244,7 @@ function Preview.mount(context: Context): Handle
 				World = snapshot and snapshot.data.world or 1,
 				PaidRandomRestricted = snapshot and snapshot.paidRandomRestricted ~= false,
 				PurchasePolicyReady = snapshot and snapshot.purchasePolicyReady == true,
+				Data = snapshot and snapshot.data,
 				Pets = #pets,
 				Input = inputKind(),
 				Reduced = reduced(),
@@ -219,11 +254,14 @@ function Preview.mount(context: Context): Handle
 					end
 					context.hatch(id, count)
 				end,
-				BuyAdmin = function()
+				BuyEgg = function(key: string)
+					if not open or not shown or shown.id ~= key then
+						return
+					end
 					if context.playSound then
 						context.playSound("rbxasset://sounds/volume_slider.ogg", 0.16, 1.35)
 					end
-					context.buyAdmin()
+					context.buyEgg(key)
 				end,
 			}),
 		}))
@@ -231,9 +269,15 @@ function Preview.mount(context: Context): Handle
 
 	-- The key caps follow the device the player is using.
 	local inputChanged = Input:GetPropertyChangedSignal("PreferredInput"):Connect(render)
+	local priceChanged = Marketplace.changed:Connect(function(key)
+		if shown and shown.id == key then
+			render()
+		end
+	end)
 
 	local function clear()
 		gui.Enabled = false
+		premiumGui.Enabled = false
 		gui.Adornee = nil :: any -- Roblox accepts nil to detach the billboard.
 		if shown and shown.sign then
 			shown.sign.Enabled = signWasEnabled
@@ -247,10 +291,33 @@ function Preview.mount(context: Context): Handle
 
 	local function show(station: Station)
 		shown = station
+		local paid = station.id == ADMIN or Offers.Eggs[station.id] ~= nil
+		if paid then
+			local entry = Marketplace.get(station.id)
+			if not entry or (not entry.loading and os.clock() - entry.loadedAt > 60) then
+				task.spawn(Marketplace.load, station.id)
+			end
+		end
 		local attachment = attach(station)
 		anchor = attachment
-		gui.Adornee = attachment
-		gui.Enabled = true
+		local needsViewport = paid
+		local snapshot = context.snapshot()
+		if not paid and snapshot then
+			for _, pet in Config.eggPets(station.id, snapshot.data.world) do
+				if not PetArt.outlinedImage(pet.id) then
+					needsViewport = true
+					break
+				end
+			end
+		end
+		if needsViewport then
+			group.Parent = projected
+			premiumGui.Enabled = true
+		else
+			group.Parent = gui
+			gui.Adornee = attachment
+			gui.Enabled = true
+		end
 		signWasEnabled = station.sign ~= nil and station.sign.Enabled
 		if station.sign then
 			station.sign.Enabled = false
@@ -324,8 +391,11 @@ function Preview.mount(context: Context): Handle
 
 	local function screenPoint(): Vector2?
 		local camera = workspace.CurrentCamera
-		if not open or not gui.Enabled or not group.Visible or not camera or not anchor then
+		if not open or not group.Visible or not camera or not anchor then
 			return nil
+		end
+		if premiumGui.Enabled then
+			return projected.AbsolutePosition + projected.AbsoluteSize * CENTER
 		end
 		local position = anchor.WorldPosition
 		if (camera.CFrame.Position - position).Magnitude > gui.MaxDistance then
@@ -347,7 +417,10 @@ function Preview.mount(context: Context): Handle
 		local worldPosition = anchor.WorldPosition
 		local point, visible = camera:WorldToScreenPoint(worldPosition)
 		local lo, hi = availableArea(camera.ViewportSize, context.hudBounds)
-		group.Visible = visible and hi.X > lo.X and hi.Y > lo.Y
+		group.Visible = visible
+			and hi.X > lo.X
+			and hi.Y > lo.Y
+			and (camera.CFrame.Position - worldPosition).Magnitude <= gui.MaxDistance
 		if not group.Visible then
 			return
 		end
@@ -374,9 +447,15 @@ function Preview.mount(context: Context): Handle
 		)
 		local x = math.clamp(point.X, lo.X + BEFORE_CENTER.X * scale, hi.X - AFTER_CENTER.X * scale)
 		local y = math.clamp(point.Y, lo.Y + BEFORE_CENTER.Y * scale, hi.Y - AFTER_CENTER.Y * scale)
-		local studScale = scale / pixelsPerStud
-		gui.Size = UDim2.fromScale(CANVAS.X * studScale, CANVAS.Y * studScale)
-		gui.StudsOffset = Vector3.new((x - point.X) / pixelsPerStud, (point.Y - y) / pixelsPerStud, 0)
+		if premiumGui.Enabled then
+			local origin = premiumGui.AbsolutePosition
+			projected.Position = UDim2.fromOffset(x - origin.X, y - origin.Y)
+			projected.Size = UDim2.fromOffset(CANVAS.X * scale, CANVAS.Y * scale)
+		else
+			local studScale = scale / pixelsPerStud
+			gui.Size = UDim2.fromScale(CANVAS.X * studScale, CANVAS.Y * studScale)
+			gui.StudsOffset = Vector3.new((x - point.X) / pixelsPerStud, (point.Y - y) / pixelsPerStud, 0)
+		end
 		fit.Scale = scale
 	end
 
@@ -405,10 +484,12 @@ function Preview.mount(context: Context): Handle
 		end,
 		destroy = function()
 			inputChanged:Disconnect()
+			priceChanged:Disconnect()
 			animation.destroy()
 			clear()
 			root:unmount()
 			gui:Destroy()
+			premiumGui:Destroy()
 		end,
 	}
 end

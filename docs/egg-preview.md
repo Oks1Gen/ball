@@ -6,14 +6,21 @@ closer. Other windows, hatching, flight and the map intro block the catalogue.
 The active egg's world sign is replaced temporarily, then restored.
 
 `Controllers/EggPreview.luau` owns proximity and lifecycle;
-`CollectorUI/EggStandPanel.luau` owns the React view. A single interactive
+`CollectorUI/EggStandPanel.luau` owns the React view. For regular eggs with a full set of portrait images an interactive
 `BillboardGui` in PlayerGui follows a local attachment at the visible egg's
 centre, including its levitation. Its size in studs scales with camera
 distance. The round **E** is centred on the egg, **Hatch 1** sits to its left,
 and **Hatch 3** sits below. The catalogue is separate on the far left. The
 centre button and Hatch 1 both use the existing single-hatch command. Solar
-Crown uses the same action at Football City's fifth stand. Ocean Depths' Jelly
-Egg uses the guaranteed Admin Egg purchase action. Normal is omitted.
+Crown uses the same action at Football City's fifth stand. Normal is omitted.
+
+Gilded Sun Vault, Moonwake Pearl, Eclipse and the Jelly stand (AdminEgg)
+project the same panel into a ScreenGui so the ViewportFrame portraits render.
+Each guaranteed pet is shown in colour at 100%. The centre button, E and
+**Buy Egg** select the same product. There is no triple purchase. The client
+refreshes the Marketplace quote on approach if missing or older than 60 seconds.
+Only Studio shows a configured base price while off sale. The purchase control
+still says **Off Sale** and stays disabled until a live Robux quote is available.
 
 The billboard reduces its scale around E to fit the safe screen rectangle
 between the navigation, offers and progress HUD. The layout reserves room for
@@ -29,9 +36,10 @@ last partial row; only real pets are displayed. Percentages come from current
 server-configured weights; each action shows its complete price. Restricted
 random rewards still show the guaranteed pet at 100%.
 
-Unknown pets show their exact portrait/model tinted pure black, without names
-or boosts. Known pets use the full-colour portrait. Both image and 3D fallback
-obey discovery. `ProfileData.discoveredPets` persists obtained kinds independently
+Stands and the Eggs menu use `EggPetCard` for full-colour portraits, rarity
+gradients and outlined odds, including pets not yet discovered. Pools with
+3D portraits use the projected ScreenGui at stands. The Found counter uses
+discovery history. `ProfileData.discoveredPets` persists obtained kinds independently
 of inventory copies. Older saves infer discoveries from valid current pets;
 already deleted pets cannot be inferred retroactively. All acquisition paths
 call `equipBest`, which records the current kinds before publishing. Recycling

@@ -5,40 +5,67 @@ local Visuals = {}
 Visuals.FollowerBodyWidth = 2.8 * 1.8 / 2.14
 
 -- MeshSize is engine-owned and cannot be hydrated by Rojo's property writes.
--- Apply a natively loaded mesh before these templates replicate to clients.
+-- Hydrate a few templates at a time without making the map wait for the assets.
 function Visuals.prepare()
 	local run = game:GetService("RunService")
 	assert(not run:IsRunning() or run:IsServer(), "Prepare pet meshes on the server")
+	local assets = game:GetService("AssetService")
 	local templates = script.Parent:WaitForChild("PetTemplates")
-	for _, model in templates:GetChildren() do
-		for _, p in model:GetDescendants() do
-			if p:IsA("MeshPart") and p.MeshSize.Magnitude == 0 then
-				local loaded = game:GetService("AssetService"):CreateMeshPartAsync(Content.fromUri(p.MeshId))
-				local size, cf = p.Size, p.CFrame
-				local texture = p.TextureID
-				p:ApplyMesh(loaded)
-				p.Size = size
-				p.CFrame = cf
-				p.TextureID = texture
+	local models = templates:GetChildren()
+	local nextIndex, remaining = 1, #models
+	templates:SetAttribute("Ready", remaining == 0)
+	local function prepareModel(model: Instance)
+		for _, part in model:GetDescendants() do
+			if part:IsA("MeshPart") and part.MeshSize.Magnitude == 0 then
+				local loaded = assets:CreateMeshPartAsync(Content.fromUri(part.MeshId))
+				local size, frame, texture = part.Size, part.CFrame, part.TextureID
+				local applied, failure = pcall(part.ApplyMesh, part, loaded)
 				loaded:Destroy()
-				assert(p.MeshSize.Magnitude > 0, "Pet mesh failed to load: " .. model.Name)
+				assert(applied, failure)
+				part.Size, part.CFrame, part.TextureID = size, frame, texture
+				assert(part.MeshSize.Magnitude > 0, "Pet mesh has no dimensions")
 			end
 		end
 	end
-	templates:SetAttribute("Ready", true)
+	for _ = 1, math.min(3, remaining) do
+		task.defer(function()
+			while nextIndex <= #models do
+				local model = models[nextIndex]
+				nextIndex += 1
+				local ok, failure = pcall(function()
+					prepareModel(model)
+					return true
+				end)
+				model:SetAttribute("MeshReady", ok)
+				if not ok then
+					warn("[PetVisuals] " .. model.Name .. ": " .. tostring(failure))
+				end
+				remaining -= 1
+			end
+			if remaining == 0 then
+				templates:SetAttribute("Ready", true)
+			end
+		end)
+	end
 end
 
-function Visuals.create(id, diameter)
+function Visuals.template(id: string): Model?
 	local templates = script.Parent:FindFirstChild("PetTemplates")
 	local template = templates and templates:FindFirstChild(id)
-	if not template then
+	return if template and template:IsA("Model") then template else nil
+end
+
+function Visuals.create(id: string, diameter: number?): Model?
+	local template = Visuals.template(id)
+	if not template or template:GetAttribute("MeshReady") ~= true then
 		return nil
 	end
 	local model = template:Clone()
 	model.Name = "Pet_" .. id
 	model:SetAttribute("PetId", id)
 	local cf, size = model:GetBoundingBox()
-	model.WorldPivot = cf
+	-- Center without inheriting a mesh part's import rotation.
+	model.WorldPivot = CFrame.new(cf.Position)
 	model:ScaleTo(model:GetScale() * (diameter or 2.8) / math.max(size.X, size.Y, size.Z))
 	model:PivotTo(CFrame.identity)
 	for _, p in model:GetDescendants() do
@@ -52,10 +79,9 @@ function Visuals.create(id, diameter)
 	return model
 end
 
-function Visuals.follower(id)
-	local templates = script.Parent:FindFirstChild("PetTemplates")
-	local template = templates and templates:FindFirstChild(id)
-	if not template then
+function Visuals.follower(id: string): Model?
+	local template = Visuals.template(id)
+	if not template or template:GetAttribute("MeshReady") ~= true then
 		return nil
 	end
 	local _, size = template:GetBoundingBox()
@@ -90,48 +116,11 @@ function Visuals.preview(parent, id, x, y, width, height): ViewportFrame?
 	return viewport
 end
 
--- Native material/color variants retain eyes and texture detail. No mesh duplication.
-function Visuals.applyVariant(model: Model, pet: any)
+function Visuals.applyVariant(model: Model, pet: any, portrait: boolean?)
 	if not pet then
 		return
 	end
-	local colors = {
-		Golden = Color3.fromRGB(255, 204, 40),
-		Diamond = Color3.fromRGB(100, 225, 255),
-		Rainbow = Color3.fromRGB(227, 126, 255),
-	}
-	local color = colors[pet.form]
-	if color then
-		for _, part in model:GetDescendants() do
-			if part:IsA("BasePart") and not string.find(string.lower(part.Name), "eye") then
-				part.Color = part.Color:Lerp(color, 0.75)
-				part.Material = if pet.form == "Diamond" then Enum.Material.Glass else Enum.Material.Metal
-				part.Reflectance = 0.15
-			elseif part:IsA("SurfaceAppearance") then
-				part.Color = color
-			end
-		end
-	end
-	local mutationColors = {
-		Wind = Color3.fromRGB(140, 255, 220),
-		Frost = Color3.fromRGB(150, 240, 255),
-		Flame = Color3.fromRGB(255, 130, 40),
-		Storm = Color3.fromRGB(175, 120, 255),
-		Cosmic = Color3.fromRGB(255, 220, 90),
-	}
-	if mutationColors[pet.mutation] then
-		local highlight = Instance.new("Highlight")
-		highlight.Name = "MutationOutline"
-		highlight.FillTransparency = 0.92
-		highlight.OutlineTransparency = 0.15
-		highlight.FillColor = mutationColors[pet.mutation]
-		highlight.OutlineColor = mutationColors[pet.mutation]
-		highlight.DepthMode = Enum.HighlightDepthMode.Occluded
-		highlight.Parent = model
-	end
-	if color and game:GetService("RunService"):IsClient() then
-		require(script.Parent.PetVariantMeshes).apply(model, pet.form)
-	end
+	require(script.Parent.PetVariantMeshes).apply(model, pet, portrait == true)
 	model:SetAttribute("VariantKey", tostring(pet.form) .. ":" .. tostring(pet.mutation))
 end
 return Visuals

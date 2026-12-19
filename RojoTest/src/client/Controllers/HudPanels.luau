@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- Legacy modal panels: Settings, Rebirth, Inventory and Gifts.
 -- Desktop windows share the HUD board. Phone content keeps readable pixel
 -- sizes and scrolls vertically inside the same window chrome.
@@ -14,13 +15,46 @@ local MotionConfig = require(game.ReplicatedStorage.Shared.UiMotionConfig)
 local GuiInsets = require(script.Parent.Parent.Modules.GuiInsets)
 local ReturnRewardPanels = require(script.Parent.ReturnRewardPanels)
 local PetWorkshop = require(script.Parent.PetWorkshop)
+local NotificationSounds = require(game.ReplicatedStorage.Shared.NotificationSounds)
 local ProgressionRewards = require(script.Parent.ProgressionRewards)
 local UpdateLogView = require(script.Parent.UpdateLogView)
 local WorldsView = require(script.Parent.WorldsView)
 
 local Panels = {}
-local C = Color3.fromRGB
-local yellow = C(255, 225, 66)
+
+-- Separate voices let each note finish even when two frames run close together.
+local function workshopMiss(modal: Frame, volume: () -> number)
+	local voices: { Sound } = {}
+	for index, speed in { 1.12, 0.89, 0.667 } do
+		local tone = Instance.new("Sound")
+		tone.Name = "PetCraftMiss" .. index
+		tone.SoundId = NotificationSounds.Info.id
+		tone.PlaybackSpeed = speed
+		tone.Parent = modal
+		voices[index] = tone
+	end
+	local sequence = 0
+	return function()
+		sequence += 1
+		local current = sequence
+		local function note(tone: Sound, level: number)
+			if current ~= sequence or not tone.Parent or not tone.IsLoaded then
+				return
+			end
+			tone.Volume = level * volume()
+			if tone.Volume > 0 then
+				tone.TimePosition = 0
+				tone:Play()
+			end
+		end
+		if volume() > 0 then
+			note(voices[1], 0.19)
+			task.delay(0.12, note, voices[2], 0.16)
+			task.delay(0.27, note, voices[3], 0.13)
+		end
+	end
+end
+local yellow = P.Gold
 -- The legacy panels live in the HUD canvas next to the HUD itself. Their
 -- layer is fixed by ZIndex, not by the order the instances were created in:
 -- the panel is above the HUD and the settings button (1). Notifications use
@@ -93,8 +127,8 @@ function Panels.mount(context: Context): Handle
 			fit.Parent = group
 		end
 		place(group)
-		local modal = Kit.frame(group, "Modal", margin, margin, width, height, C(55, 63, 79))
-		modal.BackgroundTransparency = 0.3
+		local modal = Kit.frame(group, "Modal", margin, margin, width, height, P.Panel)
+		modal.BackgroundTransparency = 0.15
 		modal.ZIndex = LAYER_PANEL
 		Kit.stroke(modal, 2)
 		local heading = Kit.text(
@@ -128,7 +162,7 @@ function Panels.mount(context: Context): Handle
 			phone and -28 or -31,
 			closeSize,
 			closeSize,
-			C(252, 24, 68),
+			P.Red,
 			52,
 			context.closePanel
 		)
@@ -251,7 +285,7 @@ function Panels.mount(context: Context): Handle
 				{ "Upgrade Alerts", "upgradeNotices" },
 			}
 		do
-			local row = Kit.frame(list, info[2], 7, 0, width - 29, 63, C(48, 53, 67))
+			local row = Kit.frame(list, info[2], 7, 0, width - 29, 63, P.Slot)
 			row.LayoutOrder = i
 			row.BackgroundTransparency = 0.25
 			Kit.stroke(row, 2)
@@ -269,13 +303,13 @@ function Panels.mount(context: Context): Handle
 			if i <= 2 then
 				local sliderX = width - 275
 				local sliderWidth = phone and 200 or 220
-				local track = Kit.frame(row, "Track", sliderX, 25, sliderWidth, 12, C(12, 27, 30))
+				local track = Kit.frame(row, "Track", sliderX, 25, sliderWidth, 12, P.Deep)
 				Kit.stroke(track, 2)
 				local snapshotAtBuild = context.snapshot()
 				local value = snapshotAtBuild and snapshotAtBuild.data.settings[info[2]] or 100
 				-- The fill starts at the saved volume, not at 100 %: the
 				-- panel is shown long before refresh() can run again.
-				local fill = Kit.frame(track, "Fill", 0, 0, sliderWidth * value / 100, 12, C(70, 236, 0))
+				local fill = Kit.frame(track, "Fill", 0, 0, sliderWidth * value / 100, 12, P.Leaf)
 				local b = Kit.button(
 					row,
 					"Volume",
@@ -284,7 +318,7 @@ function Panels.mount(context: Context): Handle
 					10,
 					phone and 44 or 31,
 					44,
-					C(100, 238, 8),
+					P.Lime,
 					17
 				)
 				b.Active = false -- The full Slider owns input, including the knob area.
@@ -377,7 +411,7 @@ function Panels.mount(context: Context): Handle
 					end
 				end
 			else
-				local b = Kit.button(row, "Toggle", "ON", width - 153, 8, 112, 47, C(66, 231, 29), 28, function()
+				local b = Kit.button(row, "Toggle", "ON", width - 153, 8, 112, 47, P.Lime, 28, function()
 					local snapshot = context.snapshot()
 					if snapshot then
 						context.send("Setting", info[2], not snapshot.data.settings[info[2]])
@@ -388,7 +422,7 @@ function Panels.mount(context: Context): Handle
 					if caption then
 						caption.Text = v and "ON" or "OFF"
 					end
-					Kit.paint(b, v and C(61, 229, 33) or C(249, 61, 68))
+					Kit.paint(b, v and P.Lime or P.Red)
 				end
 			end
 		end
@@ -400,7 +434,7 @@ function Panels.mount(context: Context): Handle
 			0,
 			width - 29,
 			48,
-			C(22, 160, 248),
+			P.Blue,
 			22,
 			function()
 				context.send("TutorialRestart")
@@ -428,8 +462,8 @@ function Panels.mount(context: Context): Handle
 		local afterX = phone and width - sideWidth - 20 or 333
 		Kit.text(modal, "Before", "Before", 20, 43, sideWidth, 54, phone and 28 or 37)
 		Kit.text(modal, "After", "After", afterX, 43, sideWidth, 54, phone and 28 or 37)
-		local before = Kit.button(modal, "BeforeMultiplier", "", 20, 113, sideWidth, 73, C(255, 217, 36), 28)
-		local after = Kit.button(modal, "AfterMultiplier", "", afterX, 113, sideWidth, 73, C(255, 217, 36), 28)
+		local before = Kit.button(modal, "BeforeMultiplier", "", 20, 113, sideWidth, 73, P.Gold, 28)
+		local after = Kit.button(modal, "AfterMultiplier", "", afterX, 113, sideWidth, 73, P.Gold, 28)
 		Kit.icon(before, "Skill", 14, 2, phone and 44 or 65, 67)
 		Kit.icon(after, "Skill", 14, 2, phone and 44 or 65, 67)
 		local beforeCaption = Kit.captionOf(before)
@@ -443,30 +477,20 @@ function Panels.mount(context: Context): Handle
 			afterCaption.Size = UDim2.fromOffset(phone and sideWidth - 76 or 143, 67)
 		end
 		Kit.icon(modal, "Arrow", phone and (width - 44) / 2 or 271, 121, phone and 44 or 60, 59)
-		Kit.text(
-			modal,
-			"Warning",
-			"Resets your LEVEL and SKILL!",
-			15,
-			207,
-			width - 30,
-			42,
-			phone and 23 or 30,
-			C(255, 61, 74)
-		)
-		local bar = Kit.frame(modal, "LevelRequirement", 58, 248, width - 116, 57, C(226, 230, 235))
+		Kit.text(modal, "Warning", "Resets your LEVEL and SKILL!", 15, 207, width - 30, 42, phone and 23 or 30, P.Red)
+		local bar = Kit.frame(modal, "LevelRequirement", 58, 248, width - 116, 57, P.Slot)
 		Kit.corner(bar, 9)
 		Kit.stroke(bar, 3)
-		Kit.pattern(bar, C(190, 196, 204))
+		Kit.pattern(bar, P.Track)
 		local fill = Kit.frame(bar, "Progress", 0, 0, 0, 57, Color3.new(1, 1, 1))
 		fill.Size = UDim2.fromScale(0, 1)
 		Kit.corner(fill, 8)
 		local gradient = Instance.new("UIGradient")
 		gradient.Rotation = 90
-		gradient.Color = ColorSequence.new(C(0, 214, 255), C(0, 112, 255))
+		gradient.Color = ColorSequence.new(P.Cyan, P.Azure)
 		gradient.Parent = fill
-		Kit.pattern(fill, C(64, 179, 223))
-		local barCaption = Kit.text(bar, "Caption", "Level 1 / Level " .. Config.MaxLevel, 4, 2, width - 124, 53, 30)
+		Kit.pattern(fill, P.Blue)
+		local barCaption = Kit.text(bar, "Caption", "", 4, 2, width - 124, 53, 30)
 		barCaption.ZIndex = 3
 		local actionButton = Kit.button(
 			modal,
@@ -476,7 +500,7 @@ function Panels.mount(context: Context): Handle
 			328,
 			155,
 			53,
-			C(82, 232, 18),
+			P.Lime,
 			29,
 			function()
 				local snapshot = context.snapshot()
@@ -493,7 +517,7 @@ function Panels.mount(context: Context): Handle
 			328,
 			156,
 			53,
-			C(189, 128, 238),
+			P.Lilac,
 			24,
 			function()
 				context.send("Product", "SkipRebirth")
@@ -516,7 +540,7 @@ function Panels.mount(context: Context): Handle
 				if currentAfter then
 					currentAfter.Text = "×" .. (snapshot.data.rebirths + 2) .. "\nSKILL"
 				end
-				local requiredLevel = snapshot.rebirthRequiredLevel or Config.MaxLevel
+				local requiredLevel = snapshot.rebirthRequiredLevel
 				barCaption.Text = "Level " .. snapshot.level .. " / Level " .. requiredLevel
 				TweenService:Create(fill, TweenInfo.new(0.3), {
 					Size = UDim2.fromScale(math.clamp(snapshot.rebirthProgress or 0, 0, 1), 1),
@@ -524,9 +548,9 @@ function Panels.mount(context: Context): Handle
 				local ready = snapshot.rebirthReady == true
 				local actionCaption = Kit.captionOf(actionButton)
 				if actionCaption then
-					actionCaption.Text = ready and "Rebirth" or "Need Level " .. Config.MaxLevel
+					actionCaption.Text = ready and "Rebirth" or "Need Level " .. requiredLevel
 				end
-				Kit.paint(actionButton, ready and C(82, 232, 18) or C(34, 110, 18))
+				Kit.paint(actionButton, ready and P.Lime or P.Trench)
 			end
 		end
 		assert(refresh)()
@@ -550,7 +574,9 @@ function Panels.mount(context: Context): Handle
 		)
 		local scroll = scrolling(modal, 80, 380)
 		local rows: { [string]: { b: TextButton, item: any } } = {}
-		for i, item in Config.Stones do
+		local initial = context.snapshot()
+		local world = initial and initial.data.world or 1
+		for i, item in Config.stonesForWorld(world) do
 			local row = Kit.brick(scroll, item.id, 0, 0, width - 30, 92, item.color)
 			row.LayoutOrder = i
 			local portrait = Instance.new("ImageLabel")
@@ -585,7 +611,7 @@ function Panels.mount(context: Context): Handle
 				27,
 				phone and 110 or 171,
 				phone and 44 or 42,
-				C(85, 233, 19),
+				P.Lime,
 				phone and 19 or 23,
 				function()
 					context.send("Stone", item.id)
@@ -596,12 +622,17 @@ function Panels.mount(context: Context): Handle
 		refresh = function()
 			local snapshot = context.snapshot()
 			if snapshot then
-				for id, row in rows do
+				for _, item in Config.stonesForWorld(snapshot.data.world) do
+					local id = item.id
+					local row = rows[id]
 					local caption = Kit.captionOf(row.b)
 					if caption then
 						caption.Text = snapshot.data.stone == id and "Equipped"
 							or snapshot.data.stones[id] and "Equip"
-							or Config.format(row.item.cost) .. " Wins"
+							or not Config.Balance.shopUnlocked(snapshot.data, item.requiredDistance) and Config.format(
+								item.requiredDistance
+							) .. " m kick"
+							or Config.format(item.cost) .. " Wins"
 					end
 				end
 			end
@@ -654,6 +685,12 @@ function Panels.mount(context: Context): Handle
 	return {
 		open = function(name: string, argument: any?)
 			local existing = windows[name]
+			-- A station can be triggered while the previous window is fading out.
+			if name == "PetCraft" and argument and existing then
+				windows[name] = nil
+				existing.group:Destroy()
+				existing = nil
+			end
 			if existing and existing.group.Parent then
 				context.closePanel(true)
 				activeName = name
@@ -671,7 +708,7 @@ function Panels.mount(context: Context): Handle
 				openUpdateLog()
 			elseif name == "Worlds" then
 				begin(name)
-				local modal = shell("Worlds", nil, 744, 455, true)
+				local modal = shell("Worlds", nil, WorldsView.Width, WorldsView.Height, true)
 				refresh = WorldsView.mount(modal, context)
 				assert(refresh)()
 			elseif name == "Rebirth" then
@@ -681,20 +718,31 @@ function Panels.mount(context: Context): Handle
 			elseif name == "PetCraft" then
 				begin(name)
 				local modal = shell("Pet Workshop", "Pets", 900, 550, true)
+				local function volume()
+					local snapshot = context.snapshot()
+					return if snapshot then snapshot.data.settings.sound / 100 else 1
+				end
+				local miss = workshopMiss(modal, volume)
 				refresh = PetWorkshop.mount(modal, {
+					initialMode = argument,
 					snapshot = context.snapshot,
 					send = context.send,
-					feedback = function(success: boolean, outcome: string)
-						local gui = modal:FindFirstAncestorOfClass("ScreenGui")
-						local sound = Instance.new("Sound")
-						sound.Name = "PetCraftReveal"
-						sound.SoundId = if success then "rbxassetid://91735091370012" else "rbxasset://sounds/uuhhh.mp3"
-						local snapshot = context.snapshot()
-						sound.Volume = 0.3 * (if snapshot then snapshot.data.settings.sound / 100 else 1)
-						sound.Parent = gui
-						sound:Play()
-						game:GetService("Debris"):AddItem(sound, 5)
+					feedback = function(success: boolean, outcome: string, played: boolean)
 						modal:SetAttribute("CraftOutcome", outcome)
+						if played then
+							return
+						end
+						if success then
+							local sound = Instance.new("Sound")
+							sound.Name = "PetCraftReveal"
+							sound.SoundId = NotificationSounds.Success.id
+							sound.Volume = 0.3 * volume()
+							sound.Parent = modal:FindFirstAncestorOfClass("ScreenGui")
+							sound:Play()
+							game:GetService("Debris"):AddItem(sound, 5)
+						else
+							miss()
+						end
 					end,
 				})
 				assert(refresh)()

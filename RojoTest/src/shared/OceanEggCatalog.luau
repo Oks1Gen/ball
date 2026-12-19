@@ -1,5 +1,5 @@
 --!strict
-local C = Color3.fromRGB
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local Catalog = {}
 Catalog.entries = {
 	{
@@ -7,45 +7,62 @@ Catalog.entries = {
 		station = "Egg_Common",
 		seat = "Common",
 		theme = "Kelp",
+		name = "Kelp Egg",
 		rarity = "Common",
-		color = C(237, 190, 52),
+		color = P.Gold,
 	},
 	{
 		id = "Uncommon",
 		station = "Egg_Uncommon",
 		seat = "Uncommon",
 		theme = "Leviathan",
+		name = "Leviathan Egg",
 		rarity = "Uncommon",
-		color = C(42, 215, 215),
+		color = P.Lagoon,
 	},
 	{
 		id = "Rare",
 		station = "Egg_Rare",
 		seat = "Volcanic",
 		theme = "Treasure",
+		name = "Treasure Egg",
 		rarity = "Rare",
-		color = C(255, 208, 69),
+		color = P.Honey,
 	},
 	{
 		id = "Rainbow",
 		station = "Egg_Rainbow",
 		seat = "Rare",
 		theme = "Abyss",
+		name = "Abyss Egg",
 		rarity = "Epic",
-		color = C(117, 143, 255),
+		color = P.Lilac,
 	},
 	{
 		id = "AdminEgg",
 		station = "VolcanicEgg",
 		seat = "Rainbow",
 		theme = "Jelly",
+		name = "Jelly Egg",
 		rarity = "Legendary",
-		color = C(198, 143, 255),
+		color = P.Plasma,
 	},
 }
 type Entry = typeof(Catalog.entries[1])
+Catalog.pearl = {
+	id = "Pearl",
+	station = "PearlEggStand",
+	seat = "",
+	theme = "Pearl",
+	name = "Pearl Egg",
+	rarity = "Legendary",
+	color = P.Ice,
+} :: Entry
 function Catalog.find(id: string, world: number): Entry?
 	if world == 2 then
+		if id == Catalog.pearl.id then
+			return Catalog.pearl
+		end
 		for _, entry in Catalog.entries do
 			if entry.id == id then
 				return entry

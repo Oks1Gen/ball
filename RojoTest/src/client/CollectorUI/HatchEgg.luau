@@ -1,29 +1,35 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- One egg of the clicked reveal: the 3D egg winds up, jumps with a spin around
 -- its own axis and lands with a squash; every landing adds cracks, and the
 -- light behind it shows the tier revealed so far. Everything reads the stage
 -- clock, so the stage owns the only timeline.
 local React = require(game.ReplicatedStorage.Packages.React)
-local Run = game:GetService("RunService")
 local Sequence = require(game.ReplicatedStorage.Shared.Core.HatchSequence)
 local Framing = require(script.Parent.PetViewCamera)
+local Cracks = require(script.Parent.HatchCracks)
+local Shell = require(script.Parent.HatchShell)
 local e = React.createElement
 
 local C = Color3.fromRGB
 local WHITE = C(255, 255, 255)
-local INK = C(12, 13, 19)
+local INK = P.Ink
 local GLOW = "rbxasset://textures/particles/smoke_main.dds"
 
 local Egg = {}
--- Light colours in the order of HatchSequence.Tiers: white, green, purple,
--- yellow, red.
-Egg.TierColors = { C(255, 246, 214), C(70, 236, 92), C(181, 92, 255), C(255, 208, 46), C(255, 48, 72) }
-Egg.TierNames = { "COMMON", "UNCOMMON", "RARE", "LEGENDARY", "MYTHIC" }
+Egg.TierColors = {
+	P.Stone,
+	P.Lime,
+	P.Blue,
+	P.Lilac,
+	P.Amber,
+	P.Red,
+	P.Plasma,
+}
 -- A stronger tier gets a brighter light.
-local GLOW_ALPHA = { 0.55, 0.45, 0.38, 0.3, 0.24 }
-local RAY_ALPHA = { 0.82, 0.68, 0.58, 0.48, 0.4 }
-local RAYS = 12
-local CHIPS = 5
+local GLOW_ALPHA = { 0.85, 0.61, 0.50, 0.41, 0.33, 0.29, 0.26 }
+local RAY_ALPHA = { 0.94, 0.84, 0.76, 0.67, 0.52, 0.44, 0.40 }
+local RAYS = 8
 -- The bottom of every egg model lies this many egg sizes below the centre of
 -- its view: the stage stands the egg on its pedestal with it.
 Egg.Foot = 0.28
@@ -34,6 +40,10 @@ export type Track = {
 	delay: number,
 	frames: { Sequence.Frame },
 	stop: number,
+	ceremony: Sequence.Ceremony,
+	feature: boolean,
+	ocean: boolean,
+	guaranteed: boolean,
 }
 
 type Pose = {
@@ -64,7 +74,7 @@ Egg.clamp, Egg.smooth, Egg.pop = clamp, smooth, pop
 
 -- Moments of the track that follow from its clicks.
 function Egg.burst(track: Track): number?
-	return Sequence.burst(track.clicks, track.delay)
+	return Sequence.burst(track.clicks, track.delay, track.ceremony)
 end
 function Egg.rouletteStart(track: Track): number?
 	local burst = Egg.burst(track)
@@ -72,7 +82,8 @@ function Egg.rouletteStart(track: Track): number?
 end
 function Egg.fill(track: Track): number?
 	local start = Egg.rouletteStart(track)
-	return start and start + track.stop + Sequence.Hold
+	local hold = if track.ceremony == "quick" or (track.ocean and #track.frames == 1) then 0 else Sequence.Hold
+	return start and start + track.stop + hold
 end
 
 -- The light colour at `t`: a fresh upgrade blends from the old tier.
@@ -89,9 +100,16 @@ end
 local function flareAt(track: Track, t: number): number?
 	local _, changed = Sequence.tierAt(track.plan, track.clicks, t, track.delay)
 	local latest = changed
-	for _, moment in { Egg.burst(track), Egg.fill(track) } do
-		if moment and moment <= t and (latest == nil or moment > latest) then
-			latest = moment
+	local burst, fill = Egg.burst(track), Egg.fill(track)
+	if fill and t >= fill then
+		return fill
+	elseif burst and t >= burst then
+		return burst
+	elseif track.plan[Sequence.Clicks] == 1 then
+		local click = track.clicks[Sequence.Clicks]
+		local land = click and click + track.delay + Sequence.Jump
+		if land and t >= land then
+			latest = land
 		end
 	end
 	return latest
@@ -103,6 +121,19 @@ function Egg.flare(track: Track, t: number, fade: number): number
 	return if moment then 1 - smooth((t - moment) / fade) else 0
 end
 
+local SETTLE = Sequence.TapTime - Sequence.Jump
+local CLICK_LIFT = { 0.18, 0.34, 0.55, 0.30, 0.82 }
+local CLICK_TURN = { 0.16, 0.30, 0.70, 0.22 }
+
+local function idleTilt(t: number, landed: number): number
+	return math.sin(t * (2.2 + landed * 0.9)) * (3 + landed * 0.8)
+end
+
+local function landingSquash(age: number): number
+	local q = clamp(age / SETTLE)
+	return (1 - q) ^ 2 * math.cos(q * math.pi * 2.6)
+end
+
 local function computePose(track: Track, t: number): Pose
 	local clicks, delay = track.clicks, track.delay
 	local landed = Sequence.landed(clicks, t, delay)
@@ -112,13 +143,25 @@ local function computePose(track: Track, t: number): Pose
 		sy = 1,
 		spin = 0,
 		-- Idle rock that gets more restless with every crack.
-		tilt = math.sin(t * (2.2 + landed * 0.9)) * (3 + landed * 0.8),
+		tilt = idleTilt(t, landed),
 		x = 0,
 		y = 0,
 		grow = 0.88 + 0.12 * pop(t / 0.35),
 		white = 0,
 		alpha = 1,
 	}
+	if track.ceremony == "quick" then
+		local rise = clamp(t / Sequence.QuickBurst)
+		local pulse = math.sin(math.pi * rise)
+		pose.lift = 0.30 * pulse
+		pose.tilt = 9 * math.sin(rise * math.pi * 2) * pulse
+		pose.sx = 1 + 0.13 * pulse
+		pose.sy = 1 - 0.13 * pulse
+		pose.grow = 1 + 0.06 * rise
+		pose.white = rise ^ 2 * 0.62
+		pose.alpha = if rise < 1 then 1 else 0
+		return pose
+	end
 	local start, index = nil, 0
 	for k = math.min(#clicks, Sequence.Clicks), 1, -1 do
 		if clicks[k] + delay <= t then
@@ -131,186 +174,280 @@ local function computePose(track: Track, t: number): Pose
 		local direction = if index % 2 == 0 then -1 else 1
 		if u < Sequence.Windup then
 			local q = smooth(u / Sequence.Windup)
-			pose.sy, pose.sx = 1 - 0.14 * q, 1 + 0.09 * q
+			-- A buffered click can start while the previous landing is still settling.
+			local age = if index > 1 then start - clicks[index - 1] - delay - Sequence.Jump else SETTLE
+			local squash = landingSquash(age) * (1 - q)
+			pose.sy = 1 - 0.17 * squash - 0.14 * q
+			pose.sx = 1 + 0.11 * squash + 0.09 * q
+			pose.tilt = idleTilt(start, landed) * smooth(age / SETTLE) * (1 - q)
 		elseif u < Sequence.Jump then
 			local p = (u - Sequence.Windup) / (Sequence.Jump - Sequence.Windup)
-			local stretch = math.max(0, 1 - p * 2.5)
-			pose.lift = 4 * p * (1 - p)
-			pose.sy, pose.sx = 1 + 0.12 * stretch, 1 - 0.07 * stretch
-			pose.spin = smooth(p) * math.pi * 2 * direction
-			pose.tilt = math.sin(p * math.pi) * 10 * direction
-		elseif u < Sequence.Jump + 0.32 then
-			local q = (u - Sequence.Jump) / 0.32
-			local squash = (1 - q) ^ 2 * math.cos(q * math.pi * 2.6)
+			local release = smooth(p / 0.32)
+			local stretch = release * (1 - smooth(p / 0.55))
+			local impact = smooth((p - 0.68) / 0.32)
+			pose.lift = math.sin(p * math.pi) ^ 2 * CLICK_LIFT[index]
+			pose.sy = 1 - 0.14 * (1 - release) + 0.12 * stretch - 0.17 * impact
+			pose.sx = 1 + 0.09 * (1 - release) - 0.07 * stretch + 0.11 * impact
+			pose.spin = if index == Sequence.Clicks
+				then smooth(p) * math.pi * 2 * direction
+				else math.sin(p * math.pi) * CLICK_TURN[index] * direction
+			pose.tilt = math.sin(p * math.pi) * (5 + index * 2.4) * direction
+		elseif u < Sequence.Jump + SETTLE then
+			local age = u - Sequence.Jump
+			local squash = landingSquash(age)
 			pose.sy, pose.sx = 1 - 0.17 * squash, 1 + 0.11 * squash
-			pose.tilt *= q
+			pose.tilt *= smooth(age / SETTLE)
 		end
 	end
 	local finale = Sequence.finale(clicks, delay)
 	if finale and t >= finale then
 		local v = t - finale
-		local charge = clamp(v / Sequence.Charge)
-		-- The still moment before the burst: no shaking, a last breath in.
-		local still = if v >= Sequence.Charge then 0 else 1
-		pose.tilt = math.sin(v * 48) * (3 + 11 * charge ^ 1.5) * still
-		pose.x = math.sin(v * 67) * charge * 0.025 * still
-		pose.y = math.cos(v * 59) * charge * 0.015 * still
-		pose.spin = math.sin(v * 21) * 0.35 * charge * still
-		pose.grow = 1 + 0.28 * charge * charge + 0.05 * smooth((v - Sequence.Charge) / Sequence.Freeze)
-		pose.white = charge ^ 1.6
-		pose.alpha = 1 - clamp((v - Sequence.Charge - Sequence.Freeze + 0.03) / 0.08)
+		local limit = if track.ceremony == "ocean"
+			then Sequence.OceanPause
+			elseif track.ceremony == "solar" then Sequence.SolarPause
+			else Sequence.Charge
+		local clock = math.min(v, limit)
+		local charge = clamp(clock / limit)
+		local blend = smooth(v / 0.12)
+		local motion = blend * smooth((limit - v) / 0.10)
+		local wave = math.sin((clock * 1.8 + clock * clock * 0.82) * math.pi * 2)
+		pose.tilt = pose.tilt * (1 - blend) + wave * (1 + 5.5 * charge ^ 1.5) * motion
+		pose.x = wave * charge ^ 2 * 0.042 * motion
+		pose.y = -charge * 0.01
+		pose.grow = 1 + 0.09 * charge
+		pose.white = charge ^ 1.6 * 0.55
+		if track.feature then
+			local shot = Sequence.shot(v, track.ceremony)
+			local near = shot.near * (1 - shot.retreat)
+			pose.y -= 0.022 * near + 0.237 * shot.lift
+			pose.x += shot.rock
+			pose.tilt += shot.rock * 185
+			pose.spin = shot.spin
+			pose.grow += 0.17 * near - 0.12 * shot.lift
+			pose.white = math.clamp(pose.white + 0.20 * shot.near, 0, 1)
+		end
+		local burst = Egg.burst(track)
+		pose.alpha = if burst and t >= burst then 0 else 1
 	end
 	return pose
 end
 
--- Crack network in egg coordinates; the number is the landing that opens it.
-local POINTS: { [string]: Vector2 } = {
-	A = Vector2.new(0.5, 0.44),
-	B = Vector2.new(0.45, 0.5),
-	C = Vector2.new(0.53, 0.56),
-	D = Vector2.new(0.47, 0.63),
-	E = Vector2.new(0.55, 0.38),
-	F = Vector2.new(0.48, 0.32),
-	G = Vector2.new(0.54, 0.69),
-	H = Vector2.new(0.39, 0.47),
-	I = Vector2.new(0.53, 0.26),
-	J = Vector2.new(0.61, 0.52),
-	K = Vector2.new(0.36, 0.56),
-	L = Vector2.new(0.49, 0.75),
-	M = Vector2.new(0.64, 0.43),
-	N = Vector2.new(0.4, 0.63),
-	O = Vector2.new(0.61, 0.34),
-}
-local CRACKS: { { any } } = {
-	{ "A", "B", 1 },
-	{ "B", "C", 1 },
-	{ "C", "D", 2 },
-	{ "A", "E", 2 },
-	{ "E", "F", 3 },
-	{ "D", "G", 3 },
-	{ "B", "H", 3 },
-	{ "F", "I", 4 },
-	{ "C", "J", 4 },
-	{ "H", "K", 4 },
-	{ "G", "L", 5 },
-	{ "J", "M", 5 },
-	{ "K", "N", 5 },
-	{ "E", "O", 5 },
-}
-Egg.CrackCount = #CRACKS
+function Egg.releaseOffset(track: Track): Vector2
+	local burst = Egg.burst(track)
+	if not burst then
+		return Vector2.zero
+	end
+	local pose = computePose(track, burst)
+	return Vector2.new(pose.x, pose.y + (1 - pose.sy) * Egg.Foot)
+end
 
-local function EggView(p: { World: number, Id: string, Color: Color3, Drive: () -> (number, number, number) })
+type Subscribe = ((number) -> ()) -> () -> ()
+local INTACT_VIEW_SCALE = 1.12
+
+local function EggView(p: {
+	World: number,
+	Id: string,
+	Color: Color3,
+	Track: Track,
+	Single: boolean,
+	Position: any,
+	Size: number,
+	Rotation: any,
+	Opacity: any,
+	Now: () -> number,
+	Subscribe: Subscribe,
+	Drive: (number) -> Pose,
+})
 	local ref = React.useRef(nil :: ViewportFrame?)
-	local drive = React.useRef(p.Drive)
-	drive.current = p.Drive
-	React.useEffect(function()
+	local debrisRef = React.useRef(nil :: ViewportFrame?)
+	local live = React.useRef(p)
+	live.current = p
+	local applyPreview = React.useRef(nil :: ((number) -> ())?)
+	React.useLayoutEffect(function()
 		local viewport = assert(ref.current, "Egg viewport must be mounted")
+		local debris = assert(debrisRef.current, "Egg debris viewport must be mounted")
 		local refs = require(game.ReplicatedStorage.Shared.WorldRefs)
-		local _, _, source = refs.eggStation(refs.world(p.World), p.Id)
-		local model
-		if source then
-			model = source:Clone()
+		local visualId = if p.Id == "AdminEgg" and p.World ~= 2 then "SolarCrown" else p.Id
+		local _, _, source = refs.eggStation(refs.world(p.World), visualId)
+		local clone = if source then source:Clone() else nil
+		local model: Model
+		local authored: Model? = nil
+		if clone and clone:FindFirstChildWhichIsA("BasePart", true) then
+			model = clone
+			authored = source
+			local aura = model:FindFirstChild("LocalAura")
+			if aura and p.World == 3 then
+				aura:Destroy()
+			end
+			local accents = model:FindFirstChild("Accents")
+			if accents and accents:IsA("Model") then
+				local rest = accents:GetAttribute("HatchRestPivot")
+				if typeof(rest) == "CFrame" then
+					accents:PivotTo(model:GetPivot() * rest)
+				end
+			end
 		else
+			if clone then
+				clone:Destroy()
+			end
 			model = Instance.new("Model")
 			local shell = Instance.new("Part")
 			shell.Size = Vector3.new(2.2, 3, 2.2)
+			shell.Shape = Enum.PartType.Ball
 			shell.Color = p.Color
 			shell.Material = Enum.Material.SmoothPlastic
-			local mesh = Instance.new("SpecialMesh")
-			mesh.MeshType = Enum.MeshType.Sphere
-			mesh.Parent = shell
 			shell.Parent = model
 		end
-		for _, part in model:GetDescendants() do
-			if part:IsA("BasePart") then
-				part.Anchored = true
-				part.CanCollide, part.CanTouch, part.CanQuery = false, false, false
-			end
-		end
 		local cf, size = model:GetBoundingBox()
+		if model.PrimaryPart then
+			model.PrimaryPart = nil
+		end
 		model.WorldPivot = cf
 		model:PivotTo(CFrame.identity)
-		-- Parts relative to the pivot: the spin and the squash are applied
-		-- around the centre of the egg every frame.
-		local parts = {}
-		for _, part in model:GetDescendants() do
-			if part:IsA("BasePart") then
-				table.insert(parts, { part = part, offset = part.CFrame, size = part.Size })
-			end
-		end
-		local world = Instance.new("WorldModel")
-		world.Parent = viewport
-		model.Parent = world
+		model.Parent = viewport
 		local camera = Instance.new("Camera")
 		camera.FieldOfView = 34
 		camera.Parent = viewport
 		viewport.CurrentCamera = camera
-		local function fit()
-			-- Headroom for the stretch of the jump and the spin.
-			Framing.fit(camera, size * 1.22, viewport.AbsoluteSize)
+		local debrisCamera = Instance.new("Camera")
+		debrisCamera.Parent = debris
+		debris.CurrentCamera = debrisCamera
+		-- The egg viewport stays square even while the stage scales it.
+		Framing.fit(camera, size * 1.22, Vector2.one)
+		local restingCamera = camera.CFrame
+		local angleScale = math.tan(math.rad(camera.FieldOfView / 2))
+		local breakupScale = if p.Single then Shell.ViewScale else Shell.TripleViewScale
+		local illuminate = Cracks(debris, size)
+		local shell = Shell.bind(model, authored, size, p.World, p.Id, p.Track.clicks, p.Single, debris, function()
+			local apply = applyPreview.current
+			if apply then
+				apply(live.current.Now())
+			end
+		end)
+		local lastSpin, lastRatio, lastZoom = math.huge, 0, 0
+		local releasedAt: number? = nil
+		local function placeCamera(pose: Pose)
+			local spin = pose.spin
+			local ratio = INTACT_VIEW_SCALE / pose.grow
+			local zoom = (pose.sx + pose.sy) * 0.5
+			if ratio ~= lastRatio then
+				camera.FieldOfView = math.deg(2 * math.atan(angleScale * ratio))
+				lastRatio = ratio
+			end
+			if spin ~= lastSpin or zoom ~= lastZoom then
+				camera.CFrame = CFrame.Angles(0, -spin, 0)
+					* (CFrame.new(restingCamera.Position / zoom) * restingCamera.Rotation)
+				lastSpin, lastZoom = spin, zoom
+			end
 		end
-		fit()
-		local lastSpin, lastX, lastY = 0, 1, 1
-		local function apply()
-			local spin, sx, sy = drive.current()
-			if spin == lastSpin and sx == lastX and sy == lastY then
+		local function apply(t: number)
+			local current = live.current
+			local burst = Egg.burst(current.Track)
+			if burst and t >= burst then
+				if releasedAt ~= burst then
+					local pose = current.Drive(burst)
+					local zoom = (pose.sx + pose.sy) * 0.5
+					debrisCamera.FieldOfView = math.deg(2 * math.atan(angleScale * breakupScale / pose.grow))
+					debrisCamera.CFrame = CFrame.Angles(0, -pose.spin, 0)
+						* (CFrame.new(restingCamera.Position / zoom) * restingCamera.Rotation)
+					viewport.Visible = false
+					releasedAt = burst
+				end
+				local age = t - burst
+				illuminate(1, age)
+				debris.Visible = age < Shell.Duration
+				shell.draw(age, debrisCamera.CFrame, 0.055, 1)
 				return
 			end
-			lastSpin, lastX, lastY = spin, sx, sy
-			local base = CFrame.Angles(0, spin, 0)
-			local scale = Vector3.new(sx, sy, sx)
-			for _, item in parts do
-				local offset = item.offset
-				item.part.Size = item.size
-					* Vector3.new(
-						(offset.RightVector * scale).Magnitude,
-						(offset.UpVector * scale).Magnitude,
-						(offset.LookVector * scale).Magnitude
-					)
-				item.part.CFrame = base * CFrame.new(offset.Position * scale) * offset.Rotation
+			if releasedAt then
+				shell.draw(-1, debrisCamera.CFrame)
+				viewport.Visible = true
+				releasedAt = nil
+			end
+			local pose = current.Drive(t)
+			placeCamera(pose)
+			local track = current.Track
+			local stage = 0
+			for _, click in track.clicks do
+				stage += smooth((t - click - track.delay - Sequence.Jump) / 0.1)
+			end
+			if track.ceremony == "quick" then
+				stage = Sequence.Clicks * smooth((t - 0.05) / Sequence.QuickBurst)
+			end
+			local broken = stage > 0 and shell.ready()
+			viewport.Visible = not broken
+			debris.Visible = broken
+			illuminate(stage / Sequence.Clicks, -1)
+			if broken then
+				debrisCamera.FieldOfView = math.deg(2 * math.atan(angleScale * breakupScale / pose.grow))
+				debrisCamera.CFrame = camera.CFrame
+				shell.draw(-1, camera.CFrame, 0.055 * stage / Sequence.Clicks, stage / Sequence.Clicks)
+			else
+				shell.draw(-1, camera.CFrame)
 			end
 		end
-		apply()
-		local connections = {
-			viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit),
-			Run.RenderStepped:Connect(apply),
-		}
+		applyPreview.current = apply
+		local disconnect = p.Subscribe(apply)
 		return function()
-			for _, connection in connections do
-				connection:Disconnect()
-			end
-			world:Destroy()
+			applyPreview.current = nil
+			disconnect()
+			shell.destroy()
+			model:Destroy()
 			camera:Destroy()
+			debrisCamera:Destroy()
 		end
-	end, { p.Id, tostring(p.World) })
-	return e("ViewportFrame", {
-		ref = ref,
-		Name = "HatchingEgg",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Ambient = Color3.fromRGB(215, 215, 235),
-		LightColor = Color3.new(1, 1, 1),
-		LightDirection = Vector3.new(-1, -1, -1),
-		ZIndex = 16,
-		Active = false,
+	end, { p.Id, p.World, p.Single, p.Track.clicks } :: { any })
+	React.useLayoutEffect(function()
+		local apply = applyPreview.current
+		if apply then
+			apply(p.Now())
+		end
+	end)
+	local function view(name: string, scale: number, viewportRef: any, visible: boolean, opacity: any)
+		local edge = p.Size * scale
+		return e("ViewportFrame", {
+			ref = viewportRef,
+			Name = name,
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Visible = visible,
+			Position = p.Position,
+			Size = UDim2.fromOffset(edge, edge),
+			Rotation = p.Rotation,
+			BackgroundTransparency = 1,
+			ImageTransparency = opacity,
+			Ambient = Color3.fromRGB(215, 215, 235),
+			LightColor = Color3.new(1, 1, 1),
+			LightDirection = Vector3.new(-1, -1, -1),
+			ZIndex = 14,
+			Active = false,
+		})
+	end
+	local breakupScale = if p.Single then Shell.ViewScale else Shell.TripleViewScale
+	return e(React.Fragment, nil, {
+		Intact = view("HatchingEgg", INTACT_VIEW_SCALE, ref, true, 0),
+		Debris = view("HatchDebrisView", breakupScale, debrisRef, false, p.Opacity),
 	})
 end
 
 type Props = {
 	At: ((number) -> any) -> any,
 	Now: () -> number,
+	Subscribe: Subscribe,
 	Track: Track,
 	Center: Vector2,
 	Size: number,
 	EggId: string,
 	World: number,
+	Single: boolean,
 	ShellColor: Color3,
+	JellyCracks: boolean,
 }
 
 function Egg.View(p: Props)
 	local at, track, size = p.At, p.Track, p.Size
 	local cx, cy = p.Center.X, p.Center.Y
 	local ground = cy + size * Egg.Foot
+	local aquatic = p.JellyCracks
 	local cacheT, cache = -math.huge, nil :: Pose?
 	local function pose(t: number): Pose
 		if t ~= cacheT or cache == nil then
@@ -327,6 +464,28 @@ function Egg.View(p: Props)
 	local function intro(t: number): number
 		return smooth(t / 0.3)
 	end
+	local function auraAnchor(t: number): UDim2
+		local q = pose(t)
+		return UDim2.fromOffset(cx + q.x * size, cy + q.y * size)
+	end
+	local tintTime, tint = -math.huge, WHITE
+	local function auraColor(t: number): Color3
+		if t == tintTime then
+			return tint
+		end
+		tintTime, tint = t, Egg.lightColor(track, t)
+		if track.ocean and track.feature then
+			local start = Sequence.finale(track.clicks, track.delay)
+			if start and t > start then
+				local age = t - start
+				local current = smooth((age - Sequence.OceanLift) / 0.74)
+					* (1 - smooth((age - Sequence.OceanBurst - 0.20) / 0.64))
+				local water = P.Lilac:Lerp(P.Cyan, current * 0.82)
+				tint = tint:Lerp(water, smooth(age / 0.26))
+			end
+		end
+		return tint
+	end
 	local children = {}
 
 	-- Light behind the egg.
@@ -334,11 +493,9 @@ function Egg.View(p: Props)
 		Name = "HatchTierGlow",
 		BackgroundTransparency = 1,
 		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromOffset(cx, cy),
+		Position = at(auraAnchor),
 		Image = GLOW,
-		ImageColor3 = at(function(t)
-			return Egg.lightColor(track, t)
-		end),
+		ImageColor3 = at(auraColor),
 		Size = at(function(t)
 			local s = size * 1.55 * (1 + 0.35 * flare(t) + 0.05 * math.sin(t * 3))
 			return UDim2.fromOffset(s, s)
@@ -362,11 +519,9 @@ function Egg.View(p: Props)
 			),
 			Size = UDim2.fromOffset(size * (if k % 3 == 0 then 0.075 else 0.048), length),
 			Rotation = k * 360 / RAYS,
-			BackgroundColor3 = at(function(t)
-				return Egg.lightColor(track, t)
-			end),
+			BackgroundColor3 = at(auraColor),
 			BackgroundTransparency = at(function(t)
-				return 1 - (1 - RAY_ALPHA[tier(t)] + 0.25 * flare(t)) * intro(t)
+				return 1 - (1 - RAY_ALPHA[tier(t)] + 0.25 * flare(t)) * intro(t) * (if aquatic then 0.54 else 1)
 			end),
 			BorderSizePixel = 0,
 			ZIndex = 10,
@@ -385,10 +540,18 @@ function Egg.View(p: Props)
 		Name = "HatchTierRays",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
-		Position = UDim2.fromOffset(cx, cy),
+		Position = at(auraAnchor),
 		Size = UDim2.fromOffset(span, span),
 		Rotation = at(function(t)
-			return t * 16 + pose(t).white * 40
+			local finale = Sequence.finale(track.clicks, track.delay)
+			if finale and track.feature then
+				local pause = if track.ocean then Sequence.OceanPause else Sequence.SolarPause
+				local age = math.max(0, t - finale)
+				local shot = Sequence.shot(age, track.ceremony)
+				return (math.min(t, finale) + math.min(age, pause) + math.max(0, age - pause) * 0.13) * 16
+					+ shot.spin * 2.4
+			end
+			return t * 16
 		end),
 		ZIndex = 10,
 	}, rays)
@@ -440,9 +603,13 @@ function Egg.View(p: Props)
 		end),
 		ZIndex = 12,
 	})
+	local landingT, landingAge, landingCount = -math.huge, math.huge, 0
 	local function sinceLanding(t: number): (number, number)
-		local count, latest = Sequence.landed(track.clicks, t, track.delay)
-		return if latest then t - latest else math.huge, count
+		if t ~= landingT then
+			local count, latest = Sequence.landed(track.clicks, t, track.delay)
+			landingT, landingAge, landingCount = t, if latest then t - latest else math.huge, count
+		end
+		return landingAge, landingCount
 	end
 	children.Dust = e("Frame", {
 		Name = "HatchLandingDust",
@@ -465,46 +632,45 @@ function Egg.View(p: Props)
 			end),
 		}),
 	})
-	for k = 1, CHIPS do
-		local chipSize = size * (0.035 + (k % 3) * 0.01)
-		children["Chip" .. k] = e("Frame", {
-			Name = "HatchShellChip",
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Size = UDim2.fromOffset(chipSize, chipSize * (if k % 2 == 0 then 1.4 else 0.9)),
-			Position = at(function(t)
-				local age, count = sinceLanding(t)
-				local q = clamp(age / 0.5)
-				local angle = -math.pi / 2 + (k - (CHIPS + 1) / 2) * 0.6 + count * 0.37
-				local distance = size * (0.12 + q * 0.38)
-				return UDim2.fromOffset(
-					cx + math.cos(angle) * distance,
-					cy - size * 0.05 + math.sin(angle) * distance * 0.8 + q * q * size * 0.45
-				)
-			end),
-			Rotation = at(function(t)
-				return k * 47 + math.min(sinceLanding(t), 1) * (if k % 2 == 0 then 420 else -360)
-			end),
-			BackgroundColor3 = p.ShellColor:Lerp(WHITE, 0.35),
-			BackgroundTransparency = at(function(t)
-				local age = sinceLanding(t)
-				return if age > 0.5 then 1 else clamp((age - 0.25) / 0.25)
-			end),
-			BorderSizePixel = 0,
-			ZIndex = 22,
-		}, { Corner = e("UICorner", { CornerRadius = UDim.new(0.25, 0) }) })
+	local function artPose(t: number): (Pose, number)
+		local burst = Egg.burst(track)
+		if burst and t >= burst then
+			return pose(burst), t - burst
+		end
+		return pose(t), -1
 	end
+	local function artPosition(q: Pose): UDim2
+		return UDim2.fromOffset(
+			math.round(cx + q.x * size),
+			math.round(cy + (q.y - q.lift * 0.3 + (1 - q.sy) * Egg.Foot) * size)
+		)
+	end
+	children.Art = e(EggView, {
+		Id = p.EggId,
+		World = p.World,
+		Color = p.ShellColor,
+		Track = track,
+		Single = p.Single,
+		Drive = pose,
+		Now = p.Now,
+		Subscribe = p.Subscribe,
+		Size = size,
+		Position = at(function(t)
+			local q = artPose(t)
+			return artPosition(q)
+		end),
+		Rotation = at(function(t)
+			local q = artPose(t)
+			return q.tilt
+		end),
+		Opacity = at(function(t)
+			local _, age = artPose(t)
+			return smooth((age - 0.50) / (Shell.Duration - 0.50))
+		end),
+	})
 
-	-- The egg: 3D view, cracks of the landings and the white charge glow.
+	-- The charge follows the shell. Cracks are gaps between its 3D cells.
 	local eggChildren: { [string]: any } = {
-		Art = e(EggView, {
-			Id = p.EggId,
-			World = p.World,
-			Color = p.ShellColor,
-			Drive = function()
-				local q = pose(p.Now())
-				return q.spin, q.sx, q.sy
-			end,
-		}),
 		WhiteGlow = e("ImageLabel", {
 			Name = "HatchChargeGlow",
 			BackgroundTransparency = 1,
@@ -514,71 +680,21 @@ function Egg.View(p: Props)
 			Image = GLOW,
 			ImageColor3 = WHITE,
 			ImageTransparency = at(function(t)
-				return 1 - pose(t).white * 0.95
+				local q = pose(t)
+				return 1 - q.white * q.alpha * 0.95
 			end),
 			ZIndex = 21,
 		}),
 	}
-	local crackGlow = math.max(4, size * 0.026)
-	local crackCore = math.max(2, size * 0.009)
-	for k, crack in CRACKS do
-		local a: Vector2 = POINTS[crack[1]] :: Vector2
-		local b: Vector2 = POINTS[crack[2]] :: Vector2
-		local stage: number = crack[3]
-		local function facing(t: number): number
-			return math.cos(pose(t).spin)
-		end
-		local function shown(t: number): number
-			local landing = track.clicks[stage]
-			if landing == nil then
-				return 0
-			end
-			return smooth((t - landing - track.delay - Sequence.Jump) / 0.08) * clamp((facing(t) - 0.2) / 0.5)
-		end
-		for layer = 1, 2 do
-			eggChildren["Crack" .. k .. "Layer" .. layer] = e("Frame", {
-				Name = if layer == 1 then "CrackGlow" else "CrackCore",
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				-- A spin squeezes the cracks of the front face like the egg.
-				Position = at(function(t)
-					local squeeze = facing(t)
-					return UDim2.fromScale(0.5 + ((a.X + b.X) / 2 - 0.5) * squeeze, (a.Y + b.Y) / 2)
-				end),
-				Size = at(function(t)
-					local dx = (b.X - a.X) * facing(t)
-					local dy = b.Y - a.Y
-					return UDim2.new(math.sqrt(dx * dx + dy * dy), 0, 0, if layer == 1 then crackGlow else crackCore)
-				end),
-				Rotation = at(function(t)
-					return math.deg(math.atan2(b.Y - a.Y, (b.X - a.X) * facing(t)))
-				end),
-				BackgroundColor3 = if layer == 1
-					then at(function(t)
-						return Egg.lightColor(track, t):Lerp(WHITE, 0.2 + pose(t).white * 0.8)
-					end)
-					else C(255, 252, 230),
-				BackgroundTransparency = at(function(t)
-					return 1 - shown(t) * (if layer == 1 then 0.6 + pose(t).white * 0.4 else 0.95)
-				end),
-				BorderSizePixel = 0,
-				ZIndex = if layer == 1 then 19 else 20,
-			})
-		end
-	end
-	children.Egg = e("CanvasGroup", {
+	children.Egg = e("Frame", {
 		Name = "HatchEggStage",
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		BackgroundTransparency = 1,
-		GroupTransparency = at(function(t)
-			return 1 - pose(t).alpha
+		Visible = at(function(t)
+			return pose(t).alpha > 0
 		end),
 		Position = at(function(t)
-			local q = pose(t)
-			-- The squash keeps the bottom of the egg on the ground.
-			return UDim2.fromOffset(
-				math.round(cx + q.x * size),
-				math.round(cy + (q.y - q.lift * 0.3 + (1 - q.sy) * Egg.Foot) * size)
-			)
+			return artPosition(pose(t))
 		end),
 		Size = at(function(t)
 			local s = size * pose(t).grow
@@ -608,7 +724,8 @@ function Egg.View(p: Props)
 	local function popupAge(t: number): number
 		local _, changed = Sequence.tierAt(track.plan, track.clicks, t, track.delay)
 		local burst = Egg.burst(track)
-		if changed == nil or (burst and t >= burst) then
+		local finale = Sequence.finale(track.clicks, track.delay)
+		if changed == nil or (burst and t >= burst) or (finale and t >= finale + 0.16) then
 			return math.huge
 		end
 		return t - changed
@@ -625,7 +742,7 @@ function Egg.View(p: Props)
 		end),
 		Size = UDim2.fromOffset(size * 1.8, size * 0.24),
 		Text = at(function(t)
-			return Egg.TierNames[tier(t)] .. "!"
+			return string.upper(Sequence.Tiers[tier(t)]) .. "!"
 		end),
 		Font = Enum.Font.GothamBlack,
 		TextSize = math.floor(math.max(20, size * 0.15)),

@@ -3,7 +3,6 @@
 local Config = require(script.Parent.GameConfig)
 local Motion = require(script.Parent.TrainingMotion)
 local Goal = {}
-local BALL_RADIUS = Config.BallDiameter / 2
 -- Root-to-toe reach of the right foot in the kick stance, so the ball rests just ahead of the toe.
 local TOE_REACH = 1.25
 
@@ -31,14 +30,14 @@ function Goal.net(lane: Instance): BasePart?
 	return nil
 end
 
-function Goal.shot(lane: Instance, rootPosition: Vector3, seed: number, cycle: number): Shot?
+function Goal.shot(lane: Instance, rootPosition: Vector3, seed: number, cycle: number, world: number?): Shot?
 	local net = Goal.net(lane)
 	if not net then
 		return nil
 	end
 	local shotSeed = (math.floor(seed) + math.floor(cycle) * 104729) % 2147483647
 	local random = Random.new(shotSeed)
-	local ballRadius = BALL_RADIUS
+	local ballRadius = Config.ballDiameter(world) / 2
 	local margin = ballRadius + 0.18
 	local width = math.max(0, net.Size.X / 2 - margin)
 	local height = math.max(0, net.Size.Y / 2 - margin)
@@ -67,14 +66,14 @@ function Goal.shot(lane: Instance, rootPosition: Vector3, seed: number, cycle: n
 	return { start = start, finish = finish, seed = shotSeed }
 end
 
-function Goal.contact(net: BasePart, start: Vector3, finish: Vector3, lane: number): Contact?
+function Goal.contact(net: BasePart, start: Vector3, finish: Vector3, lane: number, world: number?): Contact?
 	local from = net.CFrame:PointToObjectSpace(start)
 	local delta = net.CFrame:VectorToObjectSpace(finish - start)
 	if math.abs(delta.Z) < 0.001 then
 		return nil
 	end
 	local sign = if delta.Z > 0 then 1 else -1
-	local ballRadius = BALL_RADIUS
+	local ballRadius = Config.ballDiameter(world) / 2
 	local front = -sign * (net.Size.Z / 2 + ballRadius)
 	local distance = (front - from.Z) * sign
 	local travel = math.abs(delta.Z)

@@ -12,6 +12,14 @@ function Motion.hitTime(laneIndex: number, hit: number): number
 	return Config.KickContact + Motion.FlightTime * hit / Motion.hitCount(laneIndex)
 end
 
+function Motion.contactInterval(laneIndex: number, hit: number, cycle: number): number
+	local previous = if hit > 1
+		then Motion.hitTime(laneIndex, hit - 1)
+		elseif cycle > 0 then Motion.hitTime(laneIndex, Motion.hitCount(laneIndex)) - Config.TrainingCycle
+		else 0
+	return Motion.hitTime(laneIndex, hit) - previous
+end
+
 function Motion.position(start: Vector3, finish: Vector3, phase: number, laneIndex: number): Vector3
 	local alpha = math.clamp((phase - Config.KickContact) / Motion.FlightTime, 0, 1)
 	local hops = Motion.hitCount(laneIndex)

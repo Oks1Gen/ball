@@ -1,0 +1,6137 @@
+{
+  "ClassName": "Model",
+  "Children": [
+    {
+      "ClassName": "Part",
+      "Properties": {
+        "Name": "Foundation",
+        "Anchored": true,
+        "CanCollide": true,
+        "CanTouch": false,
+        "CanQuery": true,
+        "CastShadow": true,
+        "Size": [
+          16,
+          0.7,
+          12
+        ],
+        "Color": [
+          0.2,
+          0.4235294117647059,
+          0.5647058823529412
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CFrame": [
+          0,
+          0.35,
+          0,
+          1.0,
+          -0.0,
+          0,
+          0.0,
+          1.0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "ClassName": "Part",
+      "Properties": {
+        "Name": "FoundationTrim",
+        "Anchored": true,
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": true,
+        "Size": [
+          15.6,
+          0.2,
+          11.6
+        ],
+        "Color": [
+          0.792156862745098,
+          0.7058823529411765,
+          0.49019607843137253
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CFrame": [
+          0,
+          0.8,
+          0,
+          1.0,
+          -0.0,
+          0,
+          0.0,
+          1.0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "ClassName": "Part",
+      "Properties": {
+        "Name": "CenterSpine",
+        "Anchored": true,
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": false,
+        "Size": [
+          0.45,
+          6.6,
+          4.7
+        ],
+        "Color": [
+          0.2,
+          0.4235294117647059,
+          0.5647058823529412
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CFrame": [
+          0,
+          4.25,
+          -2,
+          1.0,
+          -0.0,
+          0,
+          0.0,
+          1.0,
+          0,
+          0,
+          0,
+          1
+        ],
+        "Transparency": 1
+      }
+    },
+    {
+      "ClassName": "Part",
+      "Properties": {
+        "Name": "FormsStripe",
+        "Anchored": true,
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": true,
+        "Size": [
+          3.7,
+          0.028,
+          0.14
+        ],
+        "Color": [
+          1.0,
+          0.9450980392156862,
+          0.7176470588235294
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CFrame": [
+          -3.65,
+          0.918,
+          5.5,
+          1.0,
+          -0.0,
+          0,
+          0.0,
+          1.0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "ClassName": "Part",
+      "Properties": {
+        "Name": "MutationsStripe",
+        "Anchored": true,
+        "CanCollide": false,
+        "CanTouch": false,
+        "CanQuery": false,
+        "CastShadow": true,
+        "Size": [
+          3.7,
+          0.028,
+          0.14
+        ],
+        "Color": [
+          0.37254901960784315,
+          0.8941176470588236,
+          0.9490196078431372
+        ],
+        "Material": "SmoothPlastic",
+        "TopSurface": "Smooth",
+        "BottomSurface": "Smooth",
+        "CFrame": [
+          3.65,
+          0.918,
+          5.5,
+          1.0,
+          -0.0,
+          0,
+          0.0,
+          1.0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "ClassName": "Model",
+      "Name": "FormChamber",
+      "Children": [
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "CabinetCollision",
+            "Anchored": true,
+            "CanCollide": true,
+            "CanTouch": false,
+            "CanQuery": true,
+            "CastShadow": false,
+            "Size": [
+              6.3,
+              7.2,
+              4.5
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.5,
+              -2,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "Transparency": 1
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Pedestal",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              6.24,
+              1.34,
+              4.48
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              1.57,
+              -1.93,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PedestalTrim",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              5.94,
+              0.18,
+              4.38
+            ],
+            "Color": [
+              0.792156862745098,
+              0.7058823529411765,
+              0.49019607843137253
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              2.24,
+              -1.9,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "FootPlate",
+            "Anchored": true,
+            "CanCollide": true,
+            "CanTouch": false,
+            "CanQuery": true,
+            "CastShadow": true,
+            "Size": [
+              0.3,
+              5.2,
+              4.2
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              1.05,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PadRim",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.12,
+              4.72,
+              3.86
+            ],
+            "Color": [
+              0.792156862745098,
+              0.7058823529411765,
+              0.49019607843137253
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              1.23,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "StepLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.05,
+              4.34,
+              3.5
+            ],
+            "Color": [
+              1.0,
+              0.9450980392156862,
+              0.7176470588235294
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              1.31,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Nameplate",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              4.21,
+              0.64,
+              0.54
+            ],
+            "Color": [
+              0.0784313725490196,
+              0.09411764705882353,
+              0.19215686274509805
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              1.83,
+              0.67,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearBracket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.39,
+              2.71,
+              0.35
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -4.53,
+              3.5,
+              -3.98,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearBracket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.39,
+              2.71,
+              0.35
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.77,
+              3.5,
+              -3.98,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearAccessPanel",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.68,
+              2.17,
+              0.24
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.65,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearExhaust",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.24,
+              1.56,
+              0.12
+            ],
+            "Color": [
+              0.0784313725490196,
+              0.09411764705882353,
+              0.19215686274509805
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.7,
+              -4.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.23,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.5200000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              4.8100000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              5.1000000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearStatus",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.76,
+              0.12,
+              0.1
+            ],
+            "Color": [
+              1.0,
+              0.9450980392156862,
+              0.7176470588235294
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.65,
+              5.57,
+              -4.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Indicator",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.18,
+              0.24,
+              0.12
+            ],
+            "Color": [
+              1.0,
+              0.9450980392156862,
+              0.7176470588235294
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -6.140000000000001,
+              1.83,
+              0.64,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.109999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.359999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.609999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Indicator",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.18,
+              0.24,
+              0.12
+            ],
+            "Color": [
+              1.0,
+              0.9450980392156862,
+              0.7176470588235294
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.1599999999999997,
+              1.83,
+              0.64,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.19,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.94,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.69,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PearlSeat",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.75,
+              4.8,
+              4.38
+            ],
+            "Color": [
+              0.11372549019607843,
+              0.5333333333333333,
+              0.6196078431372549
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              2.67,
+              -1.02,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PearlLip",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.34,
+              5.36,
+              4.64
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              3.08,
+              -0.99,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "MotherOfPearl",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.13,
+              3.37,
+              2.87
+            ],
+            "Color": [
+              1.0,
+              0.9450980392156862,
+              0.7176470588235294
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              -3.65,
+              3.29,
+              -0.74,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PearlMantle",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              5.65,
+              4.1,
+              0.97
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Ball",
+            "CFrame": [
+              -3.65,
+              5.22,
+              -3.43,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellRib",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.96,
+              0.64,
+              0.75
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.0463266160285851,
+              4.346516642088703,
+              -2.6730170325948635,
+              -0.32556815,
+              -0.94551858,
+              0,
+              0.94551858,
+              -0.32556815,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellFlute",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.57,
+              2.86,
+              0.62
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.9858873069452023,
+              4.193454475410321,
+              -2.84,
+              0.32556815,
+              0.94551858,
+              0,
+              -0.94551858,
+              0.32556815,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellInlay",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.15,
+              2.3,
+              0.11
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.9858873069452023,
+              4.193454475410321,
+              -2.48,
+              0.32556815,
+              0.94551858,
+              0,
+              -0.94551858,
+              0.32556815,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellRib",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.96,
+              0.64,
+              0.75
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.0823620066869868,
+              5.384854009058833,
+              -2.802853060881463,
+              -0.60181502,
+              -0.79863551,
+              0,
+              0.79863551,
+              -0.60181502,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellFlute",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.57,
+              2.86,
+              0.62
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.2444015023167645,
+              4.900646459269243,
+              -2.84,
+              0.60181502,
+              0.79863551,
+              0,
+              -0.79863551,
+              0.60181502,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellInlay",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.15,
+              2.3,
+              0.11
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.2444015023167645,
+              4.900646459269243,
+              -2.48,
+              0.60181502,
+              0.79863551,
+              0,
+              -0.79863551,
+              0.60181502,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellRib",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.96,
+              0.64,
+              0.75
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.5977527373079545,
+              6.380912837555606,
+              -2.9050014608158263,
+              -0.81915204,
+              -0.57357644,
+              0,
+              0.57357644,
+              -0.81915204,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellFlute",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.57,
+              2.86,
+              0.62
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.640505472022159,
+              5.457029233379819,
+              -2.84,
+              0.81915204,
+              0.57357644,
+              0,
+              -0.57357644,
+              0.81915204,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellInlay",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.15,
+              2.3,
+              0.11
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.640505472022159,
+              5.457029233379819,
+              -2.48,
+              0.81915204,
+              0.57357644,
+              0,
+              -0.57357644,
+              0.81915204,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellRib",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.96,
+              0.64,
+              0.75
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -2.536932458164678,
+              7.0906798837617675,
+              -2.9694632353026265,
+              -0.95630476,
+              -0.2923717,
+              0,
+              0.2923717,
+              -0.95630476,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellFlute",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.57,
+              2.86,
+              0.62
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.135425799687983,
+              5.80814017526537,
+              -2.84,
+              0.95630476,
+              0.2923717,
+              0,
+              -0.2923717,
+              0.95630476,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellInlay",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.15,
+              2.3,
+              0.11
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.135425799687983,
+              5.80814017526537,
+              -2.48,
+              0.95630476,
+              0.2923717,
+              0,
+              -0.2923717,
+              0.95630476,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellRib",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.96,
+              0.64,
+              0.75
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.7177108979729847,
+              7.32915474685657,
+              -2.989928416723504,
+              -0.9998477,
+              0.01745241,
+              0,
+              -0.01745241,
+              -0.9998477,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellFlute",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.57,
+              2.86,
+              0.62
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.680716235329619,
+              5.919610099600362,
+              -2.84,
+              0.9998477,
+              -0.01745241,
+              0,
+              0.01745241,
+              0.9998477,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellInlay",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.15,
+              2.3,
+              0.11
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -3.680716235329619,
+              5.919610099600362,
+              -2.48,
+              0.9998477,
+              -0.01745241,
+              0,
+              0.01745241,
+              0.9998477,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellRib",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.96,
+              0.64,
+              0.75
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -4.883582953247241,
+              7.032585031336103,
+              -2.964393730531679,
+              -0.94551858,
+              0.32556815,
+              0,
+              -0.32556815,
+              -0.94551858,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellFlute",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.57,
+              2.86,
+              0.62
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -4.222999951844596,
+              5.780527553534251,
+              -2.84,
+              0.94551858,
+              -0.32556815,
+              0,
+              0.32556815,
+              0.94551858,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellInlay",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.15,
+              2.3,
+              0.11
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -4.222999951844596,
+              5.780527553534251,
+              -2.48,
+              0.94551858,
+              -0.32556815,
+              0,
+              0.32556815,
+              0.94551858,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellRib",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.96,
+              0.64,
+              0.75
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.782664717274523,
+              6.2801416693117105,
+              -2.8953586897222277,
+              -0.79863551,
+              0.60181502,
+              0,
+              -0.60181502,
+              -0.79863551,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellFlute",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.57,
+              2.86,
+              0.62
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -4.709194440747605,
+              5.404506905721069,
+              -2.84,
+              0.79863551,
+              -0.60181502,
+              0,
+              0.60181502,
+              0.79863551,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellInlay",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.15,
+              2.3,
+              0.11
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -4.709194440747605,
+              5.404506905721069,
+              -2.48,
+              0.79863551,
+              -0.60181502,
+              0,
+              0.60181502,
+              0.79863551,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellRib",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.96,
+              0.64,
+              0.75
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -6.244969356234906,
+              5.267017104658878,
+              -2.7895809250849917,
+              -0.57357644,
+              0.81915204,
+              0,
+              -0.81915204,
+              -0.57357644,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellFlute",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.57,
+              2.86,
+              0.62
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.091707597948625,
+              4.828355677058678,
+              -2.84,
+              0.57357644,
+              -0.81915204,
+              0,
+              0.81915204,
+              0.57357644,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellInlay",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.15,
+              2.3,
+              0.11
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -5.091707597948625,
+              4.828355677058678,
+              -2.48,
+              0.57357644,
+              -0.81915204,
+              0,
+              0.81915204,
+              0.57357644,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "ShellHinge",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.35,
+              1.3,
+              1.4
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Ball",
+            "CFrame": [
+              -3.65,
+              3.14,
+              -2.52,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "CoralBranch",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.45,
+              1.45,
+              0.6
+            ],
+            "Color": [
+              0.8941176470588236,
+              0.5058823529411764,
+              0.4
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -6.17,
+              3.84,
+              -0.83,
+              0.92718385,
+              0.37460659,
+              0,
+              -0.37460659,
+              0.92718385,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "CoralTip",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.52,
+              0.26,
+              0.53
+            ],
+            "Color": [
+              0.8941176470588236,
+              0.5058823529411764,
+              0.4
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -6.43,
+              4.15,
+              -0.88,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PearlBubble",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.25,
+              0.25,
+              0.25
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Ball",
+            "CFrame": [
+              -4.97,
+              6.48,
+              0.09,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "CoralBranch",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.45,
+              1.45,
+              0.6
+            ],
+            "Color": [
+              0.8941176470588236,
+              0.5058823529411764,
+              0.4
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -1.13,
+              3.84,
+              -0.83,
+              0.92718385,
+              -0.37460659,
+              0,
+              0.37460659,
+              0.92718385,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "CoralTip",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.52,
+              0.26,
+              0.53
+            ],
+            "Color": [
+              0.8941176470588236,
+              0.5058823529411764,
+              0.4
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              -0.8700000000000001,
+              4.15,
+              -0.88,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PearlBubble",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.25,
+              0.25,
+              0.25
+            ],
+            "Color": [
+              0.8784313725490196,
+              0.9411764705882353,
+              0.8941176470588236
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Ball",
+            "CFrame": [
+              -2.33,
+              5.58,
+              0.09,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Model",
+          "Name": "Showpiece",
+          "Children": [
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "CatBody",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  1.66,
+                  1.35,
+                  1.3
+                ],
+                "Color": [
+                  1.0,
+                  0.7647058823529411,
+                  0.20784313725490197
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.65,
+                  5.05,
+                  -0.43,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "FaceInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  1.11,
+                  0.62,
+                  0.08
+                ],
+                "Color": [
+                  1.0,
+                  0.9450980392156862,
+                  0.7176470588235294
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.65,
+                  4.88,
+                  0.24000000000000005,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Ear",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.5,
+                  0.65,
+                  0.49
+                ],
+                "Color": [
+                  1.0,
+                  0.7647058823529411,
+                  0.20784313725490197
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -4.24,
+                  5.84,
+                  -0.45,
+                  0.95105652,
+                  -0.30901699,
+                  0,
+                  0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EarInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.19,
+                  0.29,
+                  0.05
+                ],
+                "Color": [
+                  0.8941176470588236,
+                  0.5058823529411764,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -4.25,
+                  5.91,
+                  -0.19,
+                  0.95105652,
+                  -0.30901699,
+                  0,
+                  0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Eye",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.22,
+                  0.29,
+                  0.07
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -4.04,
+                  5.17,
+                  0.25500000000000006,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EyeGlint",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.063,
+                  0.065,
+                  0.015
+                ],
+                "Color": [
+                  0.9686274509803922,
+                  0.9372549019607843,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -4.08,
+                  5.22,
+                  0.294,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Ear",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.5,
+                  0.65,
+                  0.49
+                ],
+                "Color": [
+                  1.0,
+                  0.7647058823529411,
+                  0.20784313725490197
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.06,
+                  5.84,
+                  -0.45,
+                  0.95105652,
+                  0.30901699,
+                  0,
+                  -0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EarInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.19,
+                  0.29,
+                  0.05
+                ],
+                "Color": [
+                  0.8941176470588236,
+                  0.5058823529411764,
+                  0.4
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.05,
+                  5.91,
+                  -0.19,
+                  0.95105652,
+                  0.30901699,
+                  0,
+                  -0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Eye",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.22,
+                  0.29,
+                  0.07
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.26,
+                  5.17,
+                  0.25500000000000006,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EyeGlint",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.063,
+                  0.065,
+                  0.015
+                ],
+                "Color": [
+                  0.9686274509803922,
+                  0.9372549019607843,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.3,
+                  5.22,
+                  0.294,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Nose",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.14,
+                  0.1,
+                  0.045
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  -3.65,
+                  4.91,
+                  0.299,
+                  0.70710678,
+                  -0.70710678,
+                  0,
+                  0.70710678,
+                  0.70710678,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "ClassName": "Model",
+      "Name": "MutationChamber",
+      "Children": [
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "CabinetCollision",
+            "Anchored": true,
+            "CanCollide": true,
+            "CanTouch": false,
+            "CanQuery": true,
+            "CastShadow": false,
+            "Size": [
+              6.3,
+              7.2,
+              4.5
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.5,
+              -2,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "Transparency": 1
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Pedestal",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              6.24,
+              1.34,
+              4.48
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              1.57,
+              -1.93,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PedestalTrim",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              5.94,
+              0.18,
+              4.38
+            ],
+            "Color": [
+              0.11372549019607843,
+              0.5333333333333333,
+              0.6196078431372549
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              2.24,
+              -1.9,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "FootPlate",
+            "Anchored": true,
+            "CanCollide": true,
+            "CanTouch": false,
+            "CanQuery": true,
+            "CastShadow": true,
+            "Size": [
+              0.3,
+              5.2,
+              4.2
+            ],
+            "Color": [
+              0.10196078431372549,
+              0.1411764705882353,
+              0.23921568627450981
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              1.05,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PadRim",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.12,
+              4.72,
+              3.86
+            ],
+            "Color": [
+              0.11372549019607843,
+              0.5333333333333333,
+              0.6196078431372549
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              1.23,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "StepLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.05,
+              4.34,
+              3.5
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              1.31,
+              3.4,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Nameplate",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              4.21,
+              0.64,
+              0.54
+            ],
+            "Color": [
+              0.0784313725490196,
+              0.09411764705882353,
+              0.19215686274509805
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              1.83,
+              0.67,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearBracket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.39,
+              2.71,
+              0.35
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              2.77,
+              3.5,
+              -3.98,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearBracket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.39,
+              2.71,
+              0.35
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              4.53,
+              3.5,
+              -3.98,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearAccessPanel",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.68,
+              2.17,
+              0.24
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.65,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearExhaust",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              2.24,
+              1.56,
+              0.12
+            ],
+            "Color": [
+              0.0784313725490196,
+              0.09411764705882353,
+              0.19215686274509805
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.7,
+              -4.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.23,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.5200000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              4.8100000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearLouver",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.84,
+              0.1,
+              0.12
+            ],
+            "Color": [
+              0.6745098039215687,
+              0.792156862745098,
+              0.8941176470588236
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              5.1000000000000005,
+              -4.37,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearStatus",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.76,
+              0.12,
+              0.1
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.65,
+              5.57,
+              -4.28,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Indicator",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.18,
+              0.24,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.1599999999999997,
+              1.83,
+              0.64,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              2.19,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.94,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.69,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "Indicator",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.18,
+              0.24,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              6.140000000000001,
+              1.83,
+              0.64,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.109999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.359999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "RearVent",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.14,
+              0.48,
+              0.1
+            ],
+            "Color": [
+              0.25098039215686274,
+              0.33725490196078434,
+              0.4549019607843137
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.609999999999999,
+              2.68,
+              -4.13,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureTank",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              4.95,
+              4.98,
+              3.92
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Ball",
+            "CFrame": [
+              3.65,
+              5.19,
+              -2.03,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "WetDeck",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.3,
+              3.91,
+              2.88
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              3.16,
+              -0.56,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "WetDeckLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.1,
+              2.9,
+              2.23
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              3.65,
+              3.34,
+              -0.56,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.910266433516419,
+              6.035636565539898,
+              0.23,
+              -0.25881905,
+              -0.96592583,
+              0,
+              0.96592583,
+              -0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.77503681783595,
+              5.999401899225545,
+              0.76,
+              -0.25881905,
+              -0.96592583,
+              0,
+              0.96592583,
+              -0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.813673850887513,
+              6.009754661029646,
+              0.89,
+              -0.25881905,
+              -0.96592583,
+              0,
+              0.96592583,
+              -0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.304629867976521,
+              7.0846298679765205,
+              0.23,
+              -0.70710678,
+              -0.70710678,
+              0,
+              0.70710678,
+              -0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.2056349186104045,
+              6.985634918610405,
+              0.76,
+              -0.70710678,
+              -0.70710678,
+              0,
+              0.70710678,
+              -0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.2339191898578665,
+              7.013919189857866,
+              0.89,
+              -0.70710678,
+              -0.70710678,
+              0,
+              0.70710678,
+              -0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              4.255636565539898,
+              7.6902664335164195,
+              0.23,
+              -0.96592583,
+              -0.25881905,
+              0,
+              0.25881905,
+              -0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              4.219401899225545,
+              7.55503681783595,
+              0.76,
+              -0.96592583,
+              -0.25881905,
+              0,
+              0.25881905,
+              -0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              4.229754661029647,
+              7.593673850887512,
+              0.89,
+              -0.96592583,
+              -0.25881905,
+              0,
+              0.25881905,
+              -0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.0443634344601014,
+              7.6902664335164195,
+              0.23,
+              -0.96592583,
+              0.25881905,
+              0,
+              -0.25881905,
+              -0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.080598100774454,
+              7.55503681783595,
+              0.76,
+              -0.96592583,
+              0.25881905,
+              0,
+              -0.25881905,
+              -0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.070245338970353,
+              7.593673850887512,
+              0.89,
+              -0.96592583,
+              0.25881905,
+              0,
+              -0.25881905,
+              -0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.995370132023479,
+              7.0846298679765205,
+              0.23,
+              -0.70710678,
+              0.70710678,
+              0,
+              -0.70710678,
+              -0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              2.0943650813895953,
+              6.985634918610405,
+              0.76,
+              -0.70710678,
+              0.70710678,
+              0,
+              -0.70710678,
+              -0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              2.0660808101421333,
+              7.013919189857866,
+              0.89,
+              -0.70710678,
+              0.70710678,
+              0,
+              -0.70710678,
+              -0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.3897335664835806,
+              6.035636565539899,
+              0.23,
+              -0.25881905,
+              0.96592583,
+              0,
+              -0.96592583,
+              -0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.5249631821640497,
+              5.999401899225546,
+              0.76,
+              -0.25881905,
+              0.96592583,
+              0,
+              -0.96592583,
+              -0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.4863261491124868,
+              6.009754661029647,
+              0.89,
+              -0.25881905,
+              0.96592583,
+              0,
+              -0.96592583,
+              -0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.3897335664835802,
+              4.824363434460101,
+              0.23,
+              0.25881905,
+              0.96592583,
+              0,
+              -0.96592583,
+              0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.5249631821640492,
+              4.860598100774454,
+              0.76,
+              0.25881905,
+              0.96592583,
+              0,
+              -0.96592583,
+              0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.4863261491124868,
+              4.850245338970353,
+              0.89,
+              0.25881905,
+              0.96592583,
+              0,
+              -0.96592583,
+              0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.9953701320234785,
+              3.775370132023479,
+              0.23,
+              0.70710678,
+              0.70710678,
+              0,
+              -0.70710678,
+              0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              2.094365081389595,
+              3.874365081389595,
+              0.76,
+              0.70710678,
+              0.70710678,
+              0,
+              -0.70710678,
+              0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              2.066080810142133,
+              3.8460808101421335,
+              0.89,
+              0.70710678,
+              0.70710678,
+              0,
+              -0.70710678,
+              0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.044363434460102,
+              3.16973356648358,
+              0.23,
+              0.96592583,
+              0.25881905,
+              0,
+              -0.25881905,
+              0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.0805981007744547,
+              3.304963182164049,
+              0.76,
+              0.96592583,
+              0.25881905,
+              0,
+              -0.25881905,
+              0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              3.070245338970354,
+              3.2663261491124866,
+              0.89,
+              0.96592583,
+              0.25881905,
+              0,
+              -0.25881905,
+              0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              4.2556365655398976,
+              3.16973356648358,
+              0.23,
+              0.96592583,
+              -0.25881905,
+              0,
+              0.25881905,
+              0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              4.219401899225545,
+              3.304963182164049,
+              0.76,
+              0.96592583,
+              -0.25881905,
+              0,
+              0.25881905,
+              0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              4.229754661029645,
+              3.266326149112486,
+              0.89,
+              0.96592583,
+              -0.25881905,
+              0,
+              0.25881905,
+              0.96592583,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.304629867976521,
+              3.775370132023478,
+              0.23,
+              0.70710678,
+              -0.70710678,
+              0,
+              0.70710678,
+              0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.2056349186104045,
+              3.8743650813895947,
+              0.76,
+              0.70710678,
+              -0.70710678,
+              0,
+              0.70710678,
+              0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.2339191898578665,
+              3.8460808101421327,
+              0.89,
+              0.70710678,
+              -0.70710678,
+              0,
+              0.70710678,
+              0.70710678,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BronzePorthole",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.31,
+              0.55,
+              1.02
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.910266433516419,
+              4.824363434460102,
+              0.23,
+              0.25881905,
+              -0.96592583,
+              0,
+              0.96592583,
+              0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureGasket",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              1.16,
+              0.21,
+              0.19
+            ],
+            "Color": [
+              0.08627450980392157,
+              0.20784313725490197,
+              0.3058823529411765
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.77503681783595,
+              4.860598100774454,
+              0.76,
+              0.25881905,
+              -0.96592583,
+              0,
+              0.96592583,
+              0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PortholeLight",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.84,
+              0.075,
+              0.12
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.813673850887513,
+              4.850245338970353,
+              0.89,
+              0.25881905,
+              -0.96592583,
+              0,
+              0.96592583,
+              0.25881905,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "AirTank",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              3.68,
+              1.14,
+              1.38
+            ],
+            "Color": [
+              0.792156862745098,
+              0.7058823529411765,
+              0.49019607843137253
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              1.1,
+              4.06,
+              -1.96,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "TankCollar",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.26,
+              1.24,
+              1.46
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              1.1,
+              4.28,
+              -1.96,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "TankValve",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.38,
+              0.61,
+              0.68
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              1.1,
+              5.96,
+              -1.96,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BathysphereFoot",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.82,
+              1.14,
+              2.72
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              1.8299999999999998,
+              2.81,
+              -2.08,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "AirTank",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              3.68,
+              1.14,
+              1.38
+            ],
+            "Color": [
+              0.792156862745098,
+              0.7058823529411765,
+              0.49019607843137253
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              6.199999999999999,
+              4.06,
+              -1.96,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "TankCollar",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.26,
+              1.24,
+              1.46
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              6.199999999999999,
+              4.28,
+              -1.96,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "TankValve",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.38,
+              0.61,
+              0.68
+            ],
+            "Color": [
+              0.5176470588235295,
+              0.2823529411764706,
+              0.15294117647058825
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Cylinder",
+            "CFrame": [
+              6.199999999999999,
+              5.96,
+              -1.96,
+              0.0,
+              -1.0,
+              0,
+              1.0,
+              0.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "BathysphereFoot",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": true,
+            "Size": [
+              0.82,
+              1.14,
+              2.72
+            ],
+            "Color": [
+              0.2,
+              0.4235294117647059,
+              0.5647058823529412
+            ],
+            "Material": "SmoothPlastic",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "CFrame": [
+              5.47,
+              2.81,
+              -2.08,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureBubble",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.4,
+              0.4,
+              0.4
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Ball",
+            "CFrame": [
+              4.68,
+              5.72,
+              0.41,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureBubble",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.26,
+              0.26,
+              0.26
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Ball",
+            "CFrame": [
+              4.92,
+              6.12,
+              0.41,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Part",
+          "Properties": {
+            "Name": "PressureBubble",
+            "Anchored": true,
+            "CanCollide": false,
+            "CanTouch": false,
+            "CanQuery": false,
+            "CastShadow": false,
+            "Size": [
+              0.15,
+              0.15,
+              0.15
+            ],
+            "Color": [
+              0.37254901960784315,
+              0.8941176470588236,
+              0.9490196078431372
+            ],
+            "Material": "Neon",
+            "TopSurface": "Smooth",
+            "BottomSurface": "Smooth",
+            "Shape": "Ball",
+            "CFrame": [
+              5.16,
+              6.52,
+              0.41,
+              1.0,
+              -0.0,
+              0,
+              0.0,
+              1.0,
+              0,
+              0,
+              0,
+              1
+            ]
+          }
+        },
+        {
+          "ClassName": "Model",
+          "Name": "Showpiece",
+          "Children": [
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "CatBody",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  1.66,
+                  1.35,
+                  1.3
+                ],
+                "Color": [
+                  0.11372549019607843,
+                  0.5333333333333333,
+                  0.6196078431372549
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.65,
+                  5.05,
+                  -0.43,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "FaceInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  1.11,
+                  0.62,
+                  0.08
+                ],
+                "Color": [
+                  0.8784313725490196,
+                  0.9411764705882353,
+                  0.8941176470588236
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.65,
+                  4.88,
+                  0.24000000000000005,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Ear",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.5,
+                  0.65,
+                  0.49
+                ],
+                "Color": [
+                  0.11372549019607843,
+                  0.5333333333333333,
+                  0.6196078431372549
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.06,
+                  5.84,
+                  -0.45,
+                  0.95105652,
+                  -0.30901699,
+                  0,
+                  0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EarInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.19,
+                  0.29,
+                  0.05
+                ],
+                "Color": [
+                  0.43529411764705883,
+                  0.9803921568627451,
+                  0.9137254901960784
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.05,
+                  5.91,
+                  -0.19,
+                  0.95105652,
+                  -0.30901699,
+                  0,
+                  0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Eye",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.22,
+                  0.29,
+                  0.07
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.26,
+                  5.17,
+                  0.25500000000000006,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EyeGlint",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.063,
+                  0.065,
+                  0.015
+                ],
+                "Color": [
+                  0.9686274509803922,
+                  0.9372549019607843,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.2199999999999998,
+                  5.22,
+                  0.294,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Ear",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.5,
+                  0.65,
+                  0.49
+                ],
+                "Color": [
+                  0.11372549019607843,
+                  0.5333333333333333,
+                  0.6196078431372549
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  4.24,
+                  5.84,
+                  -0.45,
+                  0.95105652,
+                  0.30901699,
+                  0,
+                  -0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EarInset",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.19,
+                  0.29,
+                  0.05
+                ],
+                "Color": [
+                  0.43529411764705883,
+                  0.9803921568627451,
+                  0.9137254901960784
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  4.25,
+                  5.91,
+                  -0.19,
+                  0.95105652,
+                  0.30901699,
+                  0,
+                  -0.30901699,
+                  0.95105652,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Eye",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.22,
+                  0.29,
+                  0.07
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  4.04,
+                  5.17,
+                  0.25500000000000006,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "EyeGlint",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.063,
+                  0.065,
+                  0.015
+                ],
+                "Color": [
+                  0.9686274509803922,
+                  0.9372549019607843,
+                  1.0
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  4.0,
+                  5.22,
+                  0.294,
+                  1.0,
+                  -0.0,
+                  0,
+                  0.0,
+                  1.0,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            },
+            {
+              "ClassName": "Part",
+              "Properties": {
+                "Name": "Nose",
+                "Anchored": true,
+                "CanCollide": false,
+                "CanTouch": false,
+                "CanQuery": false,
+                "CastShadow": true,
+                "Size": [
+                  0.14,
+                  0.1,
+                  0.045
+                ],
+                "Color": [
+                  0.0784313725490196,
+                  0.09411764705882353,
+                  0.19215686274509805
+                ],
+                "Material": "SmoothPlastic",
+                "TopSurface": "Smooth",
+                "BottomSurface": "Smooth",
+                "CFrame": [
+                  3.65,
+                  4.91,
+                  0.299,
+                  0.70710678,
+                  -0.70710678,
+                  0,
+                  0.70710678,
+                  0.70710678,
+                  0,
+                  0,
+                  0,
+                  1
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

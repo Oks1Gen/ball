@@ -37,6 +37,23 @@ return {
 		assert(Rewards.claim(data, definition, "duplicate") == nil)
 		assert(#data.pets == 1 and data.perks.AdminEgg)
 	end,
+	["the paid bonus survives a full inventory and reload after delivering the dragon"] = function()
+		local medusa = { id = "OceanRoyalMedusa", name = "Royal Medusa", rarity = "Mythic", boost = 8 }
+		local newCatalog = { stones = {}, trails = {}, pets = { AdminDragon = definition, OceanRoyalMedusa = medusa } }
+		local data = Data.fresh()
+		for i = 1, 59 do
+			table.insert(data.pets, { uid = tostring(i), id = definition.id, boost = 25 })
+		end
+		Rewards.reserve(data, true)
+		assert(Rewards.claim(data, definition, "paid"))
+		assert(not Rewards.claimBonus(data, medusa, "bonus"))
+		data = Data.normalize(data, newCatalog)
+		assert(Rewards.hasPending(data) and not data.perks.AdminEggPending)
+		table.remove(data.pets, 1)
+		assert(Rewards.claimBonus(data, medusa, "bonus").id == medusa.id)
+		assert(#data.pets == 60 and not Rewards.hasPending(data))
+		assert(not Rewards.claimBonus(data, medusa, "retry"))
+	end,
 	["profile diagnostics mask current and legacy keys and embedded user ids"] = function()
 		local message =
 			Log.redact("Player_123456789 / u_123456789 / user 123456789 / retry 42", nil, "Player_123456789")

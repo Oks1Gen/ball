@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- Reusable Studio UI artwork: the existing studs image, real text and gradients.
 local React = require(game.ReplicatedStorage.Packages.React)
 local Motion = require(game.ReplicatedStorage.Shared.UiMotion)
@@ -7,14 +8,14 @@ local MarketplaceCatalog = require(script.Parent.Parent.Modules.MarketplaceCatal
 local e = React.createElement
 local Bubble = {}
 local C = Color3.fromRGB
-local INK = C(0, 0, 0)
+local INK = P.Ink
 local WHITE = C(255, 255, 255)
 local palettes = {
-	{ C(99, 240, 255), C(15, 135, 255) },
-	{ C(255, 140, 239), C(178, 49, 255) },
-	{ C(226, 255, 92), C(42, 205, 98) },
-	{ C(255, 222, 93), C(255, 103, 63) },
-	{ C(193, 169, 255), C(89, 74, 243) },
+	{ P.Cyan, P.Azure },
+	{ P.Plasma, P.Violet },
+	{ P.Citron, P.Leaf },
+	{ P.Honey, P.Coral },
+	{ P.Paving, P.Indigo },
 }
 
 function Bubble.caption(definition: any): string
@@ -22,7 +23,7 @@ function Bubble.caption(definition: any): string
 end
 
 function Bubble.color(definition: any): Color3
-	return if definition.product then C(255, 126, 233) else palettes[definition.color][1]
+	return if definition.product then P.Rose else palettes[definition.color][1]
 end
 
 local function round()
@@ -52,12 +53,12 @@ function Bubble.face(p: any)
 			Color = p.definition:map(function(def: any)
 				if def.product then
 					return ColorSequence.new({
-						ColorSequenceKeypoint.new(0, C(255, 99, 139)),
-						ColorSequenceKeypoint.new(0.2, C(255, 212, 76)),
-						ColorSequenceKeypoint.new(0.4, C(136, 245, 104)),
-						ColorSequenceKeypoint.new(0.6, C(68, 218, 255)),
-						ColorSequenceKeypoint.new(0.8, C(149, 112, 255)),
-						ColorSequenceKeypoint.new(1, C(255, 104, 219)),
+						ColorSequenceKeypoint.new(0, P.Red),
+						ColorSequenceKeypoint.new(0.2, P.Gold),
+						ColorSequenceKeypoint.new(0.4, P.Lime),
+						ColorSequenceKeypoint.new(0.6, P.Cyan),
+						ColorSequenceKeypoint.new(0.8, P.Lilac),
+						ColorSequenceKeypoint.new(1, P.Pink),
 					})
 				end
 				local colors = palettes[def.color]

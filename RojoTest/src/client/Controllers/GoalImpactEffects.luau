@@ -15,6 +15,7 @@ type Cache = { net: BasePart?, retryAt: number }
 export type Context = {
 	folder: Folder,
 	enabled: () -> boolean,
+	laneHit: ((number, Vector3) -> ())?,
 }
 
 function Effects.mount(context: Context)
@@ -162,7 +163,8 @@ function Effects.mount(context: Context)
 			index: number,
 			started: number,
 			seed: number?,
-			boosted: boolean?
+			boosted: boolean?,
+			world: number?
 		)
 			if not alive then
 				return
@@ -180,7 +182,7 @@ function Effects.mount(context: Context)
 			if not net then
 				return
 			end
-			local contact = Goal.contact(net, start, finish, index)
+			local contact = Goal.contact(net, start, finish, index, world)
 			if not contact then
 				return
 			end
@@ -191,6 +193,9 @@ function Effects.mount(context: Context)
 				-- Do not replay an old goal after a stalled frame, late snapshot or streaming.
 				if phase - contact.phase < 0.2 then
 					burst(contact, seed, boosted)
+					if world == 1 and context.enabled() and context.laneHit then
+						context.laneHit(index, contact.position)
+					end
 				end
 			end
 		end,

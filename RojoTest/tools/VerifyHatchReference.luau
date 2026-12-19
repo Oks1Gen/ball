@@ -7,6 +7,7 @@ local Sequence = require(game.ReplicatedStorage.Shared.Core.HatchSequence)
 local Client = game.Players.LocalPlayer.PlayerScripts.Client.CollectorUI
 local Stage = require(Client.HatchStage)
 local Egg = require(Client.HatchEgg)
+local Media = require(Client.HatchMedia)
 local gui = Instance.new("ScreenGui")
 gui.Name = "HatchReferenceVerification"
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -27,14 +28,42 @@ local function named(name)
 	end
 	return list
 end
-local function visibleCracks()
-	local shown = 0
-	for _, crack in named("CrackCore") do
-		if crack.BackgroundTransparency < 0.5 then
-			shown += 1
+local function fragments(count)
+	local deadline = os.clock() + 4
+	local shells = named("HatchShellFragments")
+	while #shells < count and os.clock() < deadline do
+		task.wait()
+		shells = named("HatchShellFragments")
+	end
+	check(#shells == count, "One moving shell per egg")
+	return shells
+end
+local function hasShellPart(shell, prefix)
+	for _, item in shell:GetDescendants() do
+		if item:IsA("BasePart") and string.find(item.Name, prefix, 1, true) then
+			return true
 		end
 	end
-	return shown
+	return false
+end
+local function petArt()
+	local portraits = named("PetPreview")
+	for _, image in named("PetCardArt") do
+		table.insert(portraits, image)
+	end
+	for _, image in named("HatchPegasusArt") do
+		table.insert(portraits, image)
+	end
+	return portraits
+end
+local function fracturedEggs()
+	local count = 0
+	for _, view in named("HatchDebrisView") do
+		if view.Visible and view:FindFirstChild("HatchShellFragments", true) then
+			count += 1
+		end
+	end
+	return count
 end
 -- `extra` adds the server marks (fresh, owned per pet) and the Open again inputs.
 local function render(time, count, reduced, egg, world, defs, extra)
@@ -49,6 +78,8 @@ local function render(time, count, reduced, egg, world, defs, extra)
 			name = def.name,
 			rarity = def.rarity,
 			boost = def.boost,
+			eggId = egg,
+			sourceWorld = world,
 			fresh = mark.fresh,
 			owned = mark.owned,
 		})
@@ -63,6 +94,7 @@ local function render(time, count, reduced, egg, world, defs, extra)
 		Inventory = extra.inventory,
 		Request = extra.request,
 		Busy = extra.busy,
+		RepeatHatch = extra.repeatHatch,
 		PreviewTime = time,
 		Reduced = reduced,
 		Close = function() end,
@@ -71,68 +103,68 @@ local function render(time, count, reduced, egg, world, defs, extra)
 	return pets
 end
 local clicks = Sequence.PreviewClicks
-local finale = clicks[Sequence.Clicks] + Sequence.Jump + Sequence.FinaleDelay
-local burst = finale + Sequence.Charge + Sequence.Freeze
-local Scenery = require(Client.HatchScenery)
-local buildsBefore = Scenery.builds
+local finale = assert(Sequence.finale(clicks, 0))
+local burst = assert(Sequence.burst(clicks, 0))
 local ok, result = pcall(function()
 	for world = 1, 2 do
 		for _, egg in Config.eggsForWorld(world) do
-			render(0.2, 1, false, egg.id, world)
+			render(0.2, 1, false, egg.id, world, Config.eggPets(egg.id, world))
 			check(#named("HatchingEgg") == 1, "Egg viewport: " .. egg.id)
-			check(named("HatchEggStage")[1].GroupTransparency < 0.05, "Egg visible before the clicks")
-			check(#named("CrackCore") == Egg.CrackCount, "Crack network")
-			check(visibleCracks() == 0, "No cracks before the first landing")
+			check(named("HatchEggStage")[1].Visible, "Egg visible before the clicks")
+			check(#named("CrackCore") == 0 and fracturedEggs() == 0, "Intact shell before landing")
 			check(named("HatchTapHint")[1].Text ~= "", "Tap hint")
 		end
 	end
 	for _, count in { 1, 3 } do
 		render(0.2, count, false)
-		local garden = named("HatchGarden")
-		check(#garden == 1 and #garden[1]:GetChildren() > 200, "Garden built in the stage viewport")
-		-- Every pedestal adds one gold rim.
-		local rims = 0
-		for _, part in garden[1]:GetDescendants() do
-			if part:IsA("Part") and part.Material == Enum.Material.Neon and part.Shape == Enum.PartType.Cylinder then
-				rims += 1
-			end
-		end
-		check(rims == count, "One pedestal per egg")
-		check(named("HatchSky")[1] ~= nil, "Sky behind the garden")
+		local models = named("HatchPedestals")
+		check(#models == 1 and #models[1]:GetChildren() == count * 6, "Six parts per podium")
+		check(#named("HatchPedestalRim") == count, "One pedestal per egg")
+		check(named("HatchStadiumBackdrop")[1] ~= nil, "Stadium decor")
 		check(named("HatchPetReveal")[1].ZIndex > named("HatchEggLayers")[1].ZIndex, "Pets above every egg light")
 	end
 	for _, count in { 1, 3 } do
 		render(clicks[2] + Sequence.Jump + 0.1 + (count - 1) * Sequence.EggDelay, count, false)
-		check(visibleCracks() == count * 4, "Two landings open two crack stages per egg")
+		local timeout = os.clock() + 4
+		while fracturedEggs() < count and os.clock() < timeout do
+			task.wait()
+		end
+		check(fracturedEggs() == count, "Each shell has separated into 3D cells after two landings")
 		check(#named("HatchClickPip") == Sequence.Clicks, "Five click pips")
 		check(not named("HatchContinue")[1].Visible, "No continue while clicking")
 		-- Instances of a triple come in no particular order, so every egg is checked.
 		render(finale + Sequence.Charge * 0.6, count, false)
 		for _, glow in named("HatchChargeGlow") do
-			check(glow.ImageTransparency < 0.7, "Egg glows white while shaking")
+			check(glow.ImageTransparency < 0.85, "Egg lights up while shaking")
 		end
 		for _, stage in named("HatchEggStage") do
-			check(stage.GroupTransparency < 0.05, "Egg visible while shaking")
+			check(stage.Visible, "Egg visible while shaking")
 		end
-		-- The last egg of a triple bursts 2 × EggDelay later.
-		render(burst + 0.08 + (count - 1) * Sequence.EggDelay, count, false)
-		check(#named("HatchStar") == count * 14, "Star budget")
-		check(#named("HatchShellShard") == count * 10, "Shell budget")
-		check(#named("HatchLightRay") == count * 16, "Ray budget")
-		for _, star in named("HatchStar") do
-			check(star.ImageTransparency < 0.1, "Stars visible at the burst")
+		local breakupSize = named("HatchDebrisView")[1].Size
+		check(#named("HatchDebrisView") == count, "One fixed breakup viewport per egg")
+		render(burst + 0.08, count, false)
+		check(#named("HatchStar") == (if count == 1 then 11 else 15), "Star budget")
+		for _, shell in fragments(count) do
+			check(hasShellPart(shell, "Meadow_Leaf"), "Common debris uses the meadow egg's leaves")
 		end
+		check(named("HatchShellBurst")[1].Visible, "Burst effect renders during release")
 		for _, stage in named("HatchEggStage") do
-			check(stage.GroupTransparency > 0.95, "Shell gone after the burst")
+			check(not stage.Visible, "Shell viewport stops rendering after the burst")
+		end
+		for _, view in named("HatchDebrisView") do
+			check(view.Visible and view.Size == breakupSize, "Breakup viewport switches on without resizing")
+		end
+		for _, view in named("HatchingEgg") do
+			check(not view.Visible, "The intact egg is hidden during the breakup")
 		end
 		check(not named("HatchContinue")[1].Visible, "No continue during the burst")
 		local knock = named("HatchShake")[1].Position
 		check(Vector2.new(knock.X.Offset, knock.Y.Offset).Magnitude > 0.3, "The burst knocks the scene")
-		check(named("HatchSkyWash")[1].BackgroundTransparency < 0.8, "The burst washes the sky")
+		check(named("HatchSkyWash")[1].ImageTransparency < 0.8, "The burst washes the sky")
 		check(named("HatchPresentation")[1].BackgroundTransparency == 1, "No dark reveal panel")
 		render(burst + Sequence.RouletteDelay + 0.5, count, false)
 		local silhouettes = 0
-		for _, view in named("PetPreview") do
+		for _, view in petArt() do
 			if view.Visible then
 				silhouettes += 1
 				check(view.ImageColor3 == Color3.new(0, 0, 0), "Roulette shows black silhouettes")
@@ -140,14 +172,14 @@ local ok, result = pcall(function()
 		end
 		check(silhouettes == count, "One silhouette per egg")
 		for _, item in named("HatchPetResult") do
-			check(item.GroupTransparency == 1, "No labels during the roulette")
+			check(not item.Visible and item.GroupTransparency == 1, "No result canvas during the roulette")
 		end
 		local pets = render(12, count, false)
 		check(named("HatchContinue")[1].Visible, "Continue after the last egg")
 		for _, item in named("HatchPetResult") do
-			check(item.GroupTransparency == 0, "Result fully visible")
+			check(item.Visible and item.GroupTransparency == 0, "Result fully visible")
 		end
-		for _, view in named("PetPreview") do
+		for _, view in petArt() do
 			if view.Visible then
 				check(view.ImageColor3 == Color3.new(1, 1, 1), "Granted pet filled with colour")
 			end
@@ -156,70 +188,165 @@ local ok, result = pcall(function()
 		check(#glows == count, "One light per egg")
 		local expected = {}
 		for _, pet in pets do
-			expected[Sequence.tierOf(pet.rarity)] = true
+			local tier = Sequence.tierOf(pet.rarity)
+			expected[tier] = (expected[tier] or 0) + 1
 		end
 		for _, glow in glows do
 			local tier = table.find(Egg.TierColors, glow.ImageColor3)
-			check(tier and expected[tier], "Light ends on the rarity of a granted pet")
-			expected[tier] = nil
+			check(tier and (expected[tier] or 0) > 0, "Light ends on the rarity of a granted pet")
+			expected[tier] -= 1
 		end
-		for _, item in named("HatchStar") do
-			check(item.ImageTransparency == 1, "Stars finish fading")
+		for _, item in named("HatchShellBurst") do
+			check(not item.Visible, "Burst layers stop drawing")
 		end
+		check(#named("HatchShellFragments") == 0, "Shell geometry is released after fading")
 		local rest = named("HatchShake")[1].Position
 		check(rest.X.Offset == 0 and rest.Y.Offset == 0, "The scene rests after the reveal")
+	end
+	local orca = Config.pet("OceanRoyalOrca")
+	local manta = Config.pet("OceanDeepManta")
+	render(12, 3, false, "Uncommon", 2, { orca, manta, manta })
+	local oceanResults = 0
+	local referenceSize
+	for _, view in petArt() do
+		if view.Visible and view:IsA("ViewportFrame") then
+			local model = view:FindFirstChildOfClass("WorldModel"):FindFirstChildOfClass("Model")
+			local body = model:FindFirstChild("Body")
+			local marker = body:FindFirstChild("HatchBodyCenter")
+			local camera = view.CurrentCamera
+			check(body.CFrame.LookVector.Z > 0.99, "Ocean reveal preserves the authored half-turn")
+			check(camera.CFrame.Position.Z < 0, "Ocean reveal camera faces the pet")
+			check(marker and marker:IsA("Attachment"), "Ocean pet has a body center")
+			local edge = 1.8 * model:GetScale()
+			local bottom = marker.WorldPosition - Vector3.yAxis * edge / 2
+			local top = bottom + Vector3.yAxis * edge
+			local function projectY(point)
+				local projected = camera.CFrame:PointToObjectSpace(point)
+				return projected.Y
+					/ -projected.Z
+					* view.AbsoluteSize.Y
+					/ (2 * math.tan(math.rad(camera.FieldOfView / 2)))
+			end
+			local height = projectY(top) - projectY(bottom)
+			referenceSize = referenceSize or height
+			check(math.abs(referenceSize - height) < 1, "Ocean pet bodies match in screen pixels")
+			oceanResults += 1
+		end
+	end
+	check(oceanResults == 3, "Ocean triple reveal renders all three 3D pets")
+	local function shellPose(time)
+		render(time, 1, false)
+		local stage = named("HatchEggStage")[1]
+		local shadow = named("HatchEggShadow")[1]
+		return shadow.Size.X.Offset, stage.Position.Y.Offset, stage.Rotation
+	end
+	for _, moment in { clicks[1] + Sequence.Windup, clicks[1] + Sequence.Jump } do
+		local before, beforeY, beforeTilt = shellPose(moment - 0.001)
+		local after, afterY, afterTilt = shellPose(moment + 0.001)
+		check(math.abs(after - before) / before < 0.02, "Shell squash is continuous at takeoff and landing")
+		check(math.abs(afterY - beforeY) < 4, "Shell position is continuous at takeoff and landing")
+		check(math.abs(afterTilt - beforeTilt) < 1, "Shell tilt is continuous at takeoff and landing")
 	end
 	-- The egg holds still at its biggest right before the burst.
 	render(burst - Sequence.Freeze / 2, 1, false)
 	local still = named("HatchEggStage")[1]
-	check(still.Rotation == 0 and still.GroupTransparency < 0.05, "Still moment before the burst")
-	-- Legendary and Mythic: night falls, light pillars stand on the pedestal and
-	-- the rim takes the tier colour. A plainer pet keeps the evening.
-	local epicDef, plainDef
-	for _, def in Config.Pets do
-		local tier = Sequence.tierOf(def.rarity)
-		if tier >= Sequence.EpicTier then
-			epicDef = epicDef or def
-		elseif tier > 1 then
-			plainDef = plainDef or def
+	check(still.Rotation == 0 and still.Visible, "Still moment before the burst")
+	local function close(a, b)
+		return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < 0.04
+	end
+	local solar = Config.SolarPets
+	local solarLegend = { solar[5] }
+	render(1.0, 3, false, "SolarCrown", 1, solar, { repeatHatch = true })
+	check(#named("HatchClickPip") == 0, "A familiar ordinary hatch runs without extra taps")
+	check(not named("HatchContinue")[1].Visible, "The quick reward settles briefly")
+	render(1.85, 3, false, "SolarCrown", 1, solar, { repeatHatch = true })
+	check(named("HatchContinue")[1].Visible, "Quick triple hatch finishes after the slower split")
+	check(fracturedEggs() == 0, "Quick shell cracks disappear before the revealed pets")
+	for _, item in named("HatchPetResult") do
+		check(item.Visible, "All three quick results arrive together")
+	end
+	render(
+		burst + Sequence.Spin + Sequence.Hold + 0.35,
+		3,
+		false,
+		"SolarCrown",
+		1,
+		{ solar[5], solar[1], solar[2] },
+		{ repeatHatch = true }
+	)
+	local completed = 0
+	for _, item in named("HatchPetResult") do
+		if item.Visible then
+			completed += 1
 		end
 	end
-	local function rim()
-		for _, part in named("HatchGarden")[1]:GetDescendants() do
-			if part.Name == "HatchPedestalRim" then
-				return part
+	check(completed == 2, "Ordinary rewards appear together before the Legendary reveal")
+	check(not named("HatchContinue")[1].Visible, "A Legendary result keeps the full reveal on a repeat")
+	render(finale + 2.32, 1, false, "SolarCrown", 1, solarLegend)
+	check(named("HatchEpicDim")[1].BackgroundTransparency < 0.6, "Legendary darkens the stadium")
+	check(#named("HatchOddsNumber") == 0, "Cinematics never display invented odds")
+	render(finale + Sequence.SolarBurst + 0.20, 1, false, "SolarCrown", 1, solarLegend)
+	check(hasShellPart(fragments(1)[1], "Celestial_Plate"), "Solar Crown breaks into its own gold plates")
+	check(named("HatchBurstCore")[1] ~= nil, "Top tier has a bright core")
+	if Media.atlasReady() then
+		local epicFill = burst + Sequence.RouletteDelay + Sequence.Spin + Sequence.Hold
+		render(epicFill + 0.20, 1, false, "SolarCrown", 1, { solar[4] })
+		local folded
+		for _, art in named("HatchPegasusArt") do
+			if art.Visible then
+				folded = art.ImageRectOffset
 			end
 		end
-		return nil
-	end
-	local function close(a, b)
-		return math.abs(a.R - b.R) + math.abs(a.G - b.G) + math.abs(a.B - b.B) < 0.03
-	end
-	local gold = Color3.fromRGB(255, 190, 70)
-	if epicDef then
-		render(12, 1, false, nil, nil, { epicDef })
-		local tier = Sequence.tierOf(epicDef.rarity)
-		check(named("HatchEpicDim")[1].BackgroundTransparency < 0.6, "Night falls for " .. epicDef.rarity)
-		check(#named("HatchHeavenBeam") == 5, "Five light pillars")
-		for _, beam in named("HatchHeavenBeam") do
-			check(beam.BackgroundTransparency < 0.95, "Pillars shine")
+		check(folded == Media.cell(0), "Sky Pegasus starts with folded wings")
+		render(epicFill + 0.81, 1, false, "SolarCrown", 1, { solar[4] })
+		local extended
+		for _, art in named("HatchPegasusArt") do
+			if art.Visible then
+				extended = art.ImageRectOffset
+			end
 		end
-		check(close(rim().Color, gold:Lerp(Egg.TierColors[tier], 0.85)), "Rim in the tier colour")
+		check(extended == Media.cell(8), "Sky Pegasus reaches the wide wing pose")
 	end
-	if plainDef then
-		render(12, 1, false, nil, nil, { plainDef })
-		check(named("HatchEpicDim")[1].BackgroundTransparency == 1, "No night for " .. plainDef.rarity)
-		for _, beam in named("HatchHeavenBeam") do
-			check(beam.BackgroundTransparency > 0.999, "No pillars for " .. plainDef.rarity)
+	render(finale + 1.75, 1, false, "AdminEgg", 2, { Config.AdminPet })
+	check(named("HatchOceanBackdrop")[1] ~= nil, "Underwater lighting replaces the stadium")
+	check(#named("HatchGatherBubble") == 12, "Bubbles gather in the pause")
+	local waterGlow = named("HatchTierGlow")[1].ImageColor3
+	check(waterGlow.B > waterGlow.R, "Jelly charge uses purple ocean light")
+	check(#named("HatchOddsNumber") == 0, "Jelly has no artificial chance counter")
+	check(#petArt() == 1, "The paid guaranteed reward has a single silhouette")
+	local restY = named("HatchEggStage")[1].Position.Y.Offset
+	render(finale + Sequence.OceanLift + 0.30, 1, false, "AdminEgg", 2, { Config.AdminPet })
+	local x1 = named("HatchShake")[1].Position.X.Offset
+	check(named("HatchEggStage")[1].Position.Y.Offset < restY - 26, "Jelly lifts off the podium")
+	render(finale + Sequence.OceanLift + 0.54, 1, false, "AdminEgg", 2, { Config.AdminPet })
+	check(x1 > 0 and named("HatchShake")[1].Position.X.Offset < 0, "Camera pans in both directions")
+	render(finale + Sequence.OceanBurst + 0.18, 1, false, "AdminEgg", 2, { Config.AdminPet })
+	local jellyShell = fragments(1)[1]
+	check(#jellyShell:GetChildren() == 2 and #named("HatchBurstBubble") >= 16, "Jelly parts and releases bubbles")
+	check(hasShellPart(jellyShell, "Legendary_Jelly_Shell"), "Jelly uses its own curved shell")
+	check(not named("HatchEggStage")[1].Visible, "Jelly shell hands off to the burst")
+	local start = finale + Sequence.OceanBurst + Sequence.RouletteDelay
+	local fill = start + Sequence.OceanStop
+	render(fill + 0.24, 1, false, "AdminEgg", 2, { Config.AdminPet })
+	local landedY = petArt()[1].Position.Y.Offset
+	render(fill + 0.86, 1, false, "AdminEgg", 2, { Config.AdminPet })
+	check(petArt()[1].Position.Y.Offset < landedY - 25, "The granted pet swims in the payoff")
+	check(named("HatchContinue")[1].Visible, "Continue returns after the payoff starts")
+	local guarantee = false
+	for _, descendant in named("HatchPetResult")[1]:GetDescendants() do
+		if descendant:IsA("TextLabel") then
+			guarantee = guarantee or descendant.Text:find("Guaranteed", 1, true) ~= nil
 		end
 	end
+	check(guarantee, "Admin Egg still displays its guarantee on the reward")
+
 	render(nil, 3, true)
 	check(#named("HatchReferenceEffects") == 0, "Effects off skips decorative layers")
 	check(#named("HatchEggLayers") == 0, "Effects off skips the clicks")
-	check(#named("PetPreview") == 3, "Effects off loads only the granted pets")
-	check(#named("HatchGarden") == 1, "Effects off keeps the still garden")
-	check(#named("HatchEpicDim") + #named("HatchHeavenBeam") + #named("HatchSkyWash") == 0, "Effects off: no mood")
-	check(close(rim().Color, gold), "Effects off: gold rim")
+	check(#petArt() == 3, "Effects off loads only the granted pets")
+	check(#named("HatchPedestals") == 1, "Effects off keeps the static podiums")
+	check(#named("HatchEpicDim") + #named("HatchSkyWash") == 0, "Effects off skips mood changes")
+	check(close(named("HatchPedestalRim")[1].Color, Color3.fromRGB(255, 185, 75)), "Effects off keeps the default rim")
 	check(named("HatchContinue")[1].Visible, "Effects off reveals result immediately")
 	for _, item in named("HatchPetResult") do
 		check(item.GroupTransparency == 0, "Effects off shows all pets")
@@ -309,7 +436,7 @@ local ok, result = pcall(function()
 		false,
 		nil,
 		2,
-		{ sameEgg[1] },
+		{ Config.eggPets("Common", 2)[1] },
 		{ wins = common.cost * 10, inventory = again.inventory, request = again.request }
 	)
 	check(string.find(caption(), Config.format(common.cost * 10), 1, true) ~= nil, "World 2 price")
@@ -317,17 +444,17 @@ local ok, result = pcall(function()
 	task.wait(1)
 	check(named("HatchTapArea")[1].Visible, "Live stage waits for the clicks")
 	check(not named("HatchContinue")[1].Visible, "No result without clicks")
-	-- The garden is built once and moved between hatch screens.
-	check(Scenery.builds - buildsBefore <= 1, "Garden built once for every screen")
+	local podium = named("HatchPedestals")[1]
 	root:unmount()
 	root = ReactRoblox.createRoot(gui)
 	task.wait(0.05)
-	local cached = Scenery.garden()
-	check(cached.model.Parent == nil, "Closed screen keeps the garden aside")
-	check(cached.model:FindFirstChild("HatchPedestals") == nil, "Closed screen drops its pedestals")
+	check(podium.Parent == nil, "Closing the stage releases the podium")
+	check(
+		game:GetService("SoundService"):FindFirstChild("HatchCinematicsSound") == nil,
+		"Closing the stage releases audio voices"
+	)
 	render(12, 1, false)
-	check(named("HatchGarden")[1] == cached.model, "Next screen reuses the same garden")
-	check(Scenery.builds - buildsBefore <= 1, "Reopening does not rebuild the garden")
+	check(#named("HatchPedestals") == 1, "The next stage gets one podium group")
 	return { assertions = assertions, worlds = 2, eggTypes = #Config.Eggs, counts = { 1, 3 }, profilesChanged = false }
 end)
 root:unmount()

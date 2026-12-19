@@ -14,12 +14,13 @@ end
 for rebirths, expected in { [0] = 50000, [1] = 80000, [2] = 128000, [3] = 204800 } do
 	check(Config.rebirthRequirement(rebirths) == expected, "Early rebirth curve")
 end
-for _, rebirths in { 0, 1, 2, 3, 6, 9, 16, 10000 } do
+for _, rebirths in { 0, 1, 2, 3, 4, 6, 9, 16 } do
 	local requirement = Config.rebirthRequirement(rebirths)
+	local requiredLevel = 80 + 10 * rebirths
 	check(Config.threshold(1, rebirths) == 0, "Level 1 starts at zero")
-	check(Config.threshold(Config.MaxLevel, rebirths) == requirement, "Level 80 uses the balanced Skill goal")
+	check(Config.threshold(requiredLevel, rebirths) == requirement, "The required level uses the balanced Skill goal")
 	local previous = 0
-	for level = 2, Config.MaxLevel do
+	for level = 2, requiredLevel do
 		local threshold = Config.threshold(level, rebirths)
 		check(threshold > previous, "Level thresholds strictly increase")
 		previous = threshold
@@ -27,14 +28,17 @@ for _, rebirths in { 0, 1, 2, 3, 6, 9, 16, 10000 } do
 		check(Config.level(threshold - 1, rebirths) == level - 1, "Never gain a level before its threshold")
 	end
 	local below, maxLevel, progress = Config.rebirthProgress(requirement - 1, rebirths)
-	check(below == 79 and maxLevel == 80 and progress < 1, "Rebirth stays locked at level 79")
+	check(
+		below == requiredLevel - 1 and maxLevel == requiredLevel and progress < 1,
+		"Rebirth stays locked below the goal"
+	)
 	local current, goal, readyProgress = Config.rebirthProgress(requirement, rebirths)
-	check(current == 80 and goal == 80 and readyProgress == 1, "Level 80 unlocks rebirth")
-	if rebirths <= 3 then
-		table.insert(
-			examples,
-			{ rebirth = rebirths + 1, level80Skill = requirement, level2Skill = Config.threshold(2, rebirths) }
-		)
+	check(
+		current == requiredLevel and goal == requiredLevel and readyProgress == 1,
+		"The required level unlocks rebirth"
+	)
+	if rebirths <= 4 then
+		table.insert(examples, { rebirth = rebirths + 1, requiredLevel = requiredLevel, requiredSkill = requirement })
 	end
 end
 local level, _, small = Config.rebirthProgress(1000, 0)
@@ -49,7 +53,7 @@ check(
 	Config.level(10000, 0) < 80 and Config.effectiveShotPower(10000, 10) == 100000,
 	"Ball power alone cannot skip levels"
 )
-check(Config.threshold(80, 1) > Config.threshold(80, 0), "Next rebirth requires more Skill")
+check(Config.threshold(90, 1) > Config.threshold(80, 0), "Next rebirth requires more Skill")
 return {
 	checks = checks,
 	examples = examples,

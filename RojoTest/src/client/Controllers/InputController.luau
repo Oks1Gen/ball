@@ -2,6 +2,7 @@
 -- HUD shortcuts. Normal walking/jumping never sends StopTraining.
 -- The module owns its connections so the controller can drop them on teardown.
 local UserInputService = game:GetService("UserInputService")
+local Offers = require(game.ReplicatedStorage.Shared.Core.PremiumOffers)
 
 local Input = {}
 
@@ -16,7 +17,7 @@ export type Context = {
 	activeEgg: () -> string,
 	eggName: (string) -> string,
 	hatch: (string, number) -> (),
-	-- The egg of the open nearest-egg panel ("AdminEgg" for the Volcanic egg).
+	buyEgg: (string) -> (),
 	previewEgg: () -> string?,
 }
 
@@ -37,12 +38,13 @@ function Input.mount(context: Context): Handle
 		local preview = if panel then nil else context.previewEgg()
 		local single = input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonY
 		local triple = input.KeyCode == Enum.KeyCode.R or input.KeyCode == Enum.KeyCode.ButtonX
-		if
-			(preview == "AdminEgg" and single)
-			or (panel == "Volcanic Inferno Egg" and input.KeyCode == Enum.KeyCode.E)
-		then
-			context.send("Product", "AdminEgg")
-		elseif preview and preview ~= "AdminEgg" and (single or triple) then
+		if preview and (preview == "AdminEgg" or Offers.Eggs[preview]) and (single or triple) then
+			if single then
+				context.buyEgg(preview)
+			end
+		elseif panel == "Volcanic Inferno Egg" and input.KeyCode == Enum.KeyCode.E then
+			context.buyEgg("AdminEgg")
+		elseif preview and (single or triple) then
 			context.hatch(preview, if triple then 3 else 1)
 		elseif input.KeyCode == Enum.KeyCode.Escape and panel then
 			context.clearHatch()

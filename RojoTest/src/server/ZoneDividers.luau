@@ -56,6 +56,25 @@ function Dividers.applyOcean(world: Instance, referenceWorld: Instance)
 	end
 	local reference = Refs.boundaries(referenceWorld)
 	local k = Scale.factor(world)
+	-- Span both banks like Football City, with the entire collider on the course side.
+	local template = reference and reference:FindFirstChild("EntranceBarrier")
+	if template and template:IsA("BasePart") and not root:FindFirstChild("EntranceBarrier") then
+		local floor = Refs.kickZoneFloor(world)
+		local referenceFloor = Refs.kickZoneFloor(referenceWorld)
+		local ratio = k / Scale.factor(referenceWorld)
+		local size = template.Size * ratio
+		local centerY = referenceFloor.CFrame:PointToObjectSpace(template.Position).Y * ratio
+		local barrier = Instance.new("Part")
+		barrier.Name = "EntranceBarrier"
+		barrier.Size = size
+		barrier.CFrame = floor.CFrame * CFrame.new(0, centerY, -(floor.Size.Z + size.Z) / 2)
+		barrier.Anchored, barrier.CanCollide = true, true
+		barrier.CanTouch, barrier.CastShadow = false, false
+		barrier.Transparency = 1
+		barrier:SetAttribute("PartRole", "Collision")
+		barrier:SetAttribute("Purpose", "Keep players on the lobby side of the Ocean Depths kick line")
+		barrier.Parent = root
+	end
 	local height = HEIGHT * k
 	for index = 1, #Config.Biomes - 1 do
 		local name = "Boundary" .. index

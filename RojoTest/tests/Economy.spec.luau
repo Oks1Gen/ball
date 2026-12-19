@@ -19,8 +19,9 @@ local COMMON_POOL = {
 return {
 	["levels and thresholds agree at every boundary"] = function()
 		for _, rebirths in { 0, 1, 2, 4, 8 } do
+			local requiredLevel = Economy.rebirthLevel(rebirths)
 			local previous = 0
-			for level = 1, Economy.MaxLevel do
+			for level = 1, requiredLevel do
 				local threshold = Economy.threshold(level, rebirths)
 				check(threshold >= previous, "Level thresholds never fall")
 				previous = threshold
@@ -31,7 +32,7 @@ return {
 			end
 			check(Economy.threshold(1, rebirths) == 0, "Level 1 starts at zero")
 			check(
-				Economy.threshold(Economy.MaxLevel, rebirths) == Economy.rebirthRequirement(rebirths),
+				Economy.threshold(requiredLevel, rebirths) == Economy.rebirthRequirement(rebirths),
 				"The last level uses the rebirth goal"
 			)
 		end
@@ -58,18 +59,26 @@ return {
 		check(Economy.rebirthRequirement(10000) == 1e15, "Huge rebirth counts stay capped")
 		check(Economy.rebirthRequirement(-5) == Economy.rebirthRequirement(0), "Negative rebirths are clamped")
 		check(Economy.rebirthRequirement(nil) == Economy.rebirthRequirement(0), "A missing count is zero")
-		check(Economy.threshold(80, 1) > Economy.threshold(80, 0), "The next rebirth needs more Skill")
+		check(Economy.threshold(90, 1) > Economy.threshold(80, 0), "The next rebirth needs more Skill")
 	end,
 	["rebirth progress spans the level range"] = function()
-		local level, maxLevel, progress = Economy.rebirthProgress(0, 0)
-		check(level == 1 and maxLevel == Economy.MaxLevel and progress == 0, "Level 1 starts empty")
-		local requirement = Economy.rebirthRequirement(0)
-		local lockedLevel, _, lockedProgress = Economy.rebirthProgress(requirement - 1, 0)
-		check(lockedLevel == Economy.MaxLevel - 1 and lockedProgress < 1, "The last level stays locked")
-		local readyLevel, readyGoal, readyProgress = Economy.rebirthProgress(requirement, 0)
-		check(readyLevel == Economy.MaxLevel and readyGoal == Economy.MaxLevel and readyProgress == 1, "Max level")
-		local resetLevel, _, resetProgress = Economy.rebirthProgress(0, 1)
-		check(resetLevel == 1 and resetProgress == 0, "A rebirth resets the level")
+		for index, expected in { 80, 90, 100, 110, 120 } do
+			local rebirths = index - 1
+			local level, goal, progress = Economy.rebirthProgress(0, rebirths)
+			check(level == 1 and goal == expected and progress == 0, "Every rebirth adds ten levels to the goal")
+			local requirement = Economy.rebirthRequirement(rebirths)
+			local lockedLevel, _, lockedProgress = Economy.rebirthProgress(requirement - 1, rebirths)
+			check(lockedLevel == expected - 1 and lockedProgress < 1, "Rebirth stays locked below the goal")
+			local readyLevel, readyGoal, readyProgress = Economy.rebirthProgress(requirement, rebirths)
+			check(
+				readyLevel == expected and readyGoal == expected and readyProgress == 1,
+				"Rebirth is ready at the goal"
+			)
+		end
+		local legacyCount = 9007199254740991
+		local goal = Economy.rebirthLevel(legacyCount)
+		check(Economy.level(0, legacyCount) == 1 and Economy.level(1, legacyCount) == 1, "Huge counts retain level 1")
+		check(Economy.level(Economy.rebirthRequirement(legacyCount), legacyCount) == goal, "Huge counts can rebirth")
 	end,
 	["large numbers are abbreviated"] = function()
 		check(Economy.format(0) == "0", "Zero")

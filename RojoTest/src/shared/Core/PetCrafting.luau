@@ -1,7 +1,9 @@
 --!strict
 local Balance = require("./Balance")
 local Data = require("./ProfileData")
+local PaidRewards = require("./PaidRewards")
 local Craft = {}
+local Pets = require("./PetProgress")
 
 function Craft.salvage(data: any, uid: string): (boolean, string)
 	for index, pet in data.pets do
@@ -9,7 +11,10 @@ function Craft.salvage(data: any, uid: string): (boolean, string)
 			continue
 		end
 		local amount = Balance.Crafting.Yield[pet.rarity]
-		if not amount or pet.id == "AdminDragon" then
+		if pet.locked then
+			return false, "Unlock this pet first"
+		end
+		if not amount or PaidRewards.isPaid(pet.id) then
 			return false, "This pet cannot be recycled"
 		end
 		if table.find(data.equipped, uid) then
@@ -44,7 +49,10 @@ function Craft.fuse(data: any, uids: { string }, revision: number, unit: number)
 		if not pet then
 			return false, "Pet not found", nil
 		end
-		if pet.id == "AdminDragon" or table.find(data.equipped, uid) then
+		if pet.locked then
+			return false, "Unlock this pet first", nil
+		end
+		if PaidRewards.isPaid(pet.id) or table.find(data.equipped, uid) then
 			return false, "Unequip pets first; paid pets are protected", nil
 		end
 		if not primary then
@@ -74,6 +82,7 @@ function Craft.fuse(data: any, uids: { string }, revision: number, unit: number)
 	if outcome ~= "Fail" then
 		result.boost = V.boost(result)
 		table.insert(data.pets, result)
+		Pets.remember(data, result)
 	end
 	return true,
 		if outcome == "Fail" then "Craft failed — selected pets were consumed" else V.name(result),
@@ -93,7 +102,7 @@ function Craft.mutate(data: any, uid: string, revision: number, unit: number): (
 			break
 		end
 	end
-	if not pet or pet.id == "AdminDragon" then
+	if not pet or pet.locked or PaidRewards.isPaid(pet.id) then
 		return false, "Pet unavailable for mutation", nil
 	end
 	if (pet.craftRevision or 0) ~= revision then
@@ -119,6 +128,7 @@ function Craft.mutate(data: any, uid: string, revision: number, unit: number): (
 	pet.variantVersion = 1
 	pet.craftRevision = revision + 1
 	pet.boost = V.boost(pet)
+	Pets.remember(data, pet)
 	return true,
 		outcome .. " mutation",
 		{ kind = "Mutation", outcome = outcome, previous = previous, pet = table.clone(pet) }

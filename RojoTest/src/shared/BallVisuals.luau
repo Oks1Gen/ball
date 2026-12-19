@@ -1,12 +1,29 @@
 --!strict
 local Shared = script.Parent
-local _Config = require(Shared.GameConfig)
+local Config = require(Shared.GameConfig)
 local Visuals = {}
+local bottomOffsets: { [Model]: number } = {}
 
-function Visuals.create(id: string, diameter: number): Model
-	local templates = Shared:WaitForChild("BallTemplates")
+local function templateFor(id: string, world: number?): Model
+	local templates = Shared:WaitForChild(if world == 2 then "OceanBallTemplates" else "BallTemplates")
 	local template = templates:FindFirstChild(id) or templates:FindFirstChild("Pebble")
 	assert(template and template:IsA("Model"), "Missing ball template")
+	return template
+end
+
+function Visuals.displayName(id: string, world: number?): string
+	if world == 2 then
+		local oceanName = templateFor(id, world):GetAttribute("OceanDisplayName")
+		if typeof(oceanName) == "string" then
+			return oceanName
+		end
+	end
+	local item = Config.find(Config.Stones, id)
+	return if item then item.name else id
+end
+
+function Visuals.create(id: string, diameter: number, world: number?): Model
+	local template = templateFor(id, world)
 	local model = template:Clone()
 	model.Name = "Ball_" .. id
 	model:SetAttribute("BallId", id)
@@ -33,11 +50,35 @@ function Visuals.create(id: string, diameter: number): Model
 	return model
 end
 
--- Changes whenever a template's fit size changes, so placed display copies know to rebuild.
-function Visuals.fitKey(id: string): string
-	local templates = Shared:WaitForChild("BallTemplates")
-	local template = templates:FindFirstChild(id) or templates:FindFirstChild("Pebble")
-	return tostring(template and template:GetAttribute("FitSize"))
+function Visuals.kickLaunch(
+	root: BasePart,
+	humanoid: Humanoid,
+	direction: Vector3,
+	arena: Instance?,
+	world: number?,
+	id: string
+): (CFrame, Vector3, number)
+	local template = templateFor(id, world)
+	local bottom = bottomOffsets[template]
+	if not bottom then
+		local model = Visuals.create(id, Config.ballDiameter(world), world)
+		local frame, size = model:GetBoundingBox()
+		bottom = model:GetPivot().Position.Y - (frame.Position.Y - size.Y / 2)
+		bottomOffsets[template] = bottom
+		model:Destroy()
+	end
+	return Config.kickLaunch(root, humanoid, direction, world, arena, bottom)
+end
+
+-- Placed display copies also rebuild when an ocean mesh changes at the same diameter.
+function Visuals.fitKey(id: string, world: number?): string
+	local template = templateFor(id, world)
+	local fit = tostring(template:GetAttribute("FitSize"))
+	if world == 2 then
+		local revision = template:GetAttribute("VisualRevision")
+		return "OceanDepths:" .. fit .. (if typeof(revision) == "string" then ":" .. revision else "")
+	end
+	return fit
 end
 
 function Visuals.visible(model: Model, visible: boolean)
@@ -48,7 +89,7 @@ function Visuals.visible(model: Model, visible: boolean)
 	end
 end
 
-function Visuals.preview(parent: Instance, id: string)
+function Visuals.preview(parent: Instance, id: string, worldIndex: number?)
 	local viewport = Instance.new("ViewportFrame")
 	viewport.Name = "BallPreview"
 	viewport.BackgroundTransparency = 1
@@ -58,7 +99,7 @@ function Visuals.preview(parent: Instance, id: string)
 	viewport.LightColor = Color3.new(1, 1, 1)
 	local world = Instance.new("WorldModel")
 	world.Parent = viewport
-	local ball = Visuals.create(id, 2.4)
+	local ball = Visuals.create(id, 2.4, worldIndex)
 	ball.Parent = world
 	local camera = Instance.new("Camera")
 	camera.CFrame = CFrame.lookAt(Vector3.new(0, 0.5, -5), Vector3.zero)

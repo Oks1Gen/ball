@@ -112,6 +112,7 @@ function Regions.apply(world: any): any
 	local course = world.FootballCourse
 	local hidden, rebuilt, details, moved = 0, 0, 0, 0
 	local bottom = math.huge
+	local batchStarted = os.clock()
 	for i, p in course:GetDescendants() do
 		if p:IsA("BasePart") then
 			if p.Name == "InnerBankEarth" then
@@ -128,8 +129,9 @@ function Regions.apply(world: any): any
 				end
 			end
 		end
-		if i % 1500 == 0 then
+		if i % 128 == 0 and os.clock() - batchStarted > 0.006 then
 			task.wait()
+			batchStarted = os.clock()
 		end
 	end
 	assert(bottom < math.huge, "Missing authored bank supports")

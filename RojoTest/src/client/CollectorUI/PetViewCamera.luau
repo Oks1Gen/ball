@@ -25,4 +25,17 @@ function Framing.fit(camera: Camera, size: Vector3, viewport: Vector2)
 	end
 	camera.CFrame = CFrame.lookAt(direction * distance, Vector3.zero)
 end
+
+function Framing.fitHatchBody(camera: Camera, center: Vector3, edge: number, viewport: Vector2)
+	if viewport.X <= 0 or viewport.Y <= 0 then
+		return
+	end
+	local direction = Vector3.new(0.20, 0.10, -1).Unit
+	local focus = center + Vector3.yAxis * (edge * 0.16)
+	-- At a square aspect this distance fits the widest ocean pet, Prism Manta.
+	-- The extra clearance during the thin roulette pose keeps the fins in frame.
+	local distance = edge * 4.8 * math.max(1, viewport.Y / viewport.X)
+	camera.CFrame = CFrame.lookAt(focus + direction * distance, focus)
+end
+
 return Framing

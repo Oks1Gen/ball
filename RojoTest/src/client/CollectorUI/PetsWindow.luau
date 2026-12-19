@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 local React = require(game.ReplicatedStorage.Packages.React)
 local Motion = require(game.ReplicatedStorage.Shared.UiMotion)
 local U = require(script.Parent.Components)
@@ -53,7 +54,7 @@ return function(p: any): any
 				Shell = e(U.Surface, {
 					Name = "InventoryShell",
 					Size = UDim2.fromOffset(p.MainWidth, p.Height),
-					Color = Color3.fromRGB(67, 84, 91),
+					Color = P.Panel,
 					Transparency = 0.3,
 					Quiet = true,
 					NoShadow = true,
@@ -81,7 +82,7 @@ return function(p: any): any
 					Name = "PetShards",
 					Position = UDim2.fromOffset(p.MainWidth - 298, -23),
 					Size = UDim2.fromOffset(190, 50),
-					Color = Color3.fromRGB(255, 195, 32),
+					Color = P.Gold,
 					ZIndex = 40,
 					Children = {
 						Icon = e(U.Icon, {

@@ -1,5 +1,6 @@
 --!strict
 local Motion = require("../src/shared/Core/KickMotion")
+local Sequence = require("../src/shared/Core/KickSequence")
 return {
 	["kick poses settle to neutral before training repeats"] = function()
 		assert(Motion.Duration < 1.2)
@@ -12,18 +13,37 @@ return {
 		assert(nearEnd.weight < 0.00001 and math.abs(nearEnd.hip) < 0.0001)
 	end,
 	["kick curves stay continuous and inside anatomical limits"] = function()
-		local prior = Motion.sample(0)
-		for i = 1, 8600 do
-			local current = Motion.sample(i / 10000)
-			assert(current.weight >= -0.00001 and current.weight <= 1.00001)
-			assert(current.knee >= -105 and current.knee <= 0.0001)
-			assert(current.hip >= -55 and current.hip <= 70)
-			for name, value in current do
-				assert(value == value and math.abs(value) < 110)
-				assert(math.abs(value - prior[name]) < 0.2, "Discontinuous joint: " .. name)
+		for _, manual in { false, true } do
+			local prior = Motion.sample(0, nil, manual)
+			local maxStep = if manual then 0.3 else 0.2
+			for i = 1, 8600 do
+				local current = Motion.sample(i / 10000, nil, manual)
+				assert(current.weight >= -0.00001 and current.weight <= 1.00001)
+				assert(current.knee >= -105 and current.knee <= 0.0001)
+				assert(current.hip >= -55 and current.hip <= 70)
+				for name, value in current do
+					assert(value == value and math.abs(value) < 110)
+					assert(math.abs(value - prior[name]) < maxStep, "Discontinuous joint: " .. name)
+				end
+				prior = current
 			end
-			prior = current
 		end
+	end,
+	["manual kick loads the support leg and leads with the pelvis before releasing the knee"] = function()
+		local power = Sequence.powerPose(1)
+		local accuracy = Sequence.accuracyPose(0.85, power)
+		local loaded = Motion.sample(accuracy, nil, true)
+		local prior = Motion.sample(power, nil, true)
+		assert(loaded.x < prior.x and loaded.y < prior.y and loaded.leftSpread > prior.leftSpread)
+		local lead = Motion.sample(0.38, nil, true)
+		assert(lead.yaw > loaded.yaw and lead.hip > loaded.hip and lead.knee < loaded.knee)
+		local hit = Motion.sample(Motion.Contact, nil, true)
+		assert(hit.knee > lead.knee + 50)
+		local trainingHit = Motion.sample(Motion.Contact)
+		for _, channel in { "x", "y", "lean" } do
+			assert(math.abs(hit[channel] - trainingHit[channel]) < 0.000001)
+		end
+		assert(hit.hip > trainingHit.hip and hit.knee > trainingHit.knee)
 	end,
 	["kick contact remains aligned while the leg follows through"] = function()
 		local hit = Motion.sample(0.42)

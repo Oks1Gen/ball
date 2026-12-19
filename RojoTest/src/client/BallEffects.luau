@@ -6,6 +6,7 @@ local Shapes = require(script.Parent.BallEffectShapes)
 local FlamePath = require(script.Parent.FlamePath)
 local TrailEffects = require(script.Parent.TrailEffects)
 local BallImpactEffects = require(script.Parent.BallImpactEffects)
+local ShotMotion = require(game.ReplicatedStorage.Shared.ShotMotion)
 local Effects = {}
 local active = 0
 local MAX_BURSTS = 24
@@ -119,8 +120,9 @@ function Effects.bounce(
 	contact: number,
 	intensity: number,
 	trailId: string,
-	pace: number?
-): (Vector3, Vector3, number)
+	pace: number?,
+	super: boolean?
+): (Vector3, Vector3, number, Color3)
 	-- Probe scenery, excluding characters and the decorative balls/effects.
 	local params = RaycastParams.new()
 	params.RespectCanCollide = true
@@ -137,12 +139,24 @@ function Effects.bounce(
 	-- A fast ball spends less time near each impact, so the impact grows instead.
 	local strength = math.clamp((1 - (contact - 1) / 8) * (0.75 + intensity * 0.4), 0.25, 1.2)
 		* (1 + 0.45 * (pace or 0))
+	local turf = if hit and hit.Instance:IsA("BasePart") then hit.Instance.Color else Color3.fromRGB(105, 158, 76)
+	local finalPerfect = super and contact == ShotMotion.BounceCount
 	local part = anchor(surface + normal * 0.12)
 	if not part then
-		return surface, normal, strength
+		return surface, normal, strength, turf
 	end
 	part:SetAttribute("TrailStyle", trailId)
-	BallImpactEffects.bounce(part, surface, normal, trailId, strength)
+	BallImpactEffects.bounce(
+		part,
+		surface,
+		normal,
+		trailId,
+		if finalPerfect then math.max(1.1, strength * 2) else strength
+	)
+	if finalPerfect then
+		local color = part.Color:Lerp(Color3.fromRGB(35, 91, 158), 0.8)
+		Shapes.ring(part, surface + normal * 0.08, normal, color, 7.1, 0.16)
+	end
 	local attachment = Instance.new("Attachment")
 	attachment.CFrame = CFrame.lookAt(Vector3.zero, normal) * CFrame.Angles(-math.pi / 2, 0, 0)
 	attachment.Parent = part
@@ -152,8 +166,10 @@ function Effects.bounce(
 		color = hit.Instance.Color:Lerp(Color3.fromRGB(224, 211, 188), 0.65)
 	end
 	part:SetAttribute("Surface", "Field")
-	Shapes.ring(part, surface + normal * 0.15, normal, color, 2.5 * strength)
-	Shapes.puffs(part, surface + normal * 0.3, normal, color, strength)
+	if not super and trailId == "None" then
+		Shapes.ring(part, surface + normal * 0.15, normal, color, 2.5 * strength)
+	end
+	Shapes.puffs(part, surface + normal * 0.3, normal, color, strength, contact ~= ShotMotion.BounceCount)
 	local cloud = emitter(attachment, "rbxasset://textures/particles/smoke_main.dds", color)
 	cloud.EmissionDirection = Enum.NormalId.Top
 	cloud.SpreadAngle = Vector2.new(75, 75)
@@ -174,7 +190,7 @@ function Effects.bounce(
 		NumberSequenceKeypoint.new(1, 3.6 * strength),
 	})
 	cloud:Emit(math.round(8 + strength * 7))
-	return surface, normal, strength
+	return surface, normal, strength, turf
 end
 
 export type FlightHandle = {

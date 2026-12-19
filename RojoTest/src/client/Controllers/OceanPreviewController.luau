@@ -17,29 +17,71 @@ function Controller:Init()
 	self.motions = {}
 	self.pulses = {}
 	self.elapsed = 0
-	self.scanAt = 0
+	self.nextScan = 0
+	self.needsFullScan = false
+	self.pendingSections = {}
+	self.indexedSections = {}
 	self.nextUpdate = 0
 	self.lighting = nil
 end
 
-local function anchorFor(world, node)
+local function anchorFor(world: Instance, node: Instance): BasePart?
 	local parent = node.Parent
 	while parent and parent ~= world do
 		local field = parent:FindFirstChild("Field")
 		if field and field:IsA("BasePart") then
 			return field
 		end
+		if parent.Parent and parent.Parent.Name == "Zones" then
+			return nil -- The field can stream in after the zone's decoration.
+		end
 		parent = parent.Parent
 	end
-	return Refs.kickZoneFloor(world) or world
+	local floor = Refs.kickZoneFloor(world)
+	return if floor and floor:IsA("BasePart") then floor else nil
 end
 
-local function frameOf(anchor: any): CFrame
-	return if anchor:IsA("BasePart") then anchor.CFrame else anchor:GetPivot()
+local function motionKind(model: Model): string?
+	local kind = model:GetAttribute("OceanMotion")
+	if type(kind) == "string" then
+		return kind
+	end
+	return if model.Name == "FishSchool" or model.Name == "MantaRay" then "School" else nil
 end
 
-function Controller:Scan(world)
-	self.wildlife:Scan(world)
+function Controller:Scan(world: Instance, sections: { [number]: boolean }?)
+	if self.world ~= world then
+		table.clear(self.indexedSections)
+		sections = nil
+	end
+	local nodes = {}
+	for index = 0, 8 do
+		if not sections or sections[index] then
+			local zone: Instance? = if index == 0 then world:FindFirstChild("Lobby") else Refs.zone(world, index)
+			local environment = zone and zone:FindFirstChild("Environment")
+			local indexed = {}
+			if environment then
+				for _, node in environment:GetDescendants() do
+					if
+						(node:IsA("Model") and (node:GetAttribute("WildlifeRoute") == true or motionKind(node) ~= nil))
+						or (node:IsA("BasePart") and node:GetAttribute("OceanPulse") ~= nil)
+					then
+						table.insert(indexed, node)
+					end
+				end
+			end
+			self.indexedSections[index] = indexed
+		end
+		local indexed = self.indexedSections[index]
+		if indexed then
+			for _, node in indexed do
+				if node:IsDescendantOf(world) then
+					table.insert(nodes, node)
+				end
+			end
+		end
+	end
+	self.wildlife:Scan(world, nodes)
 	self.atmosphere:Scan(world)
 	local existing = {}
 	if self.world == world then
@@ -50,14 +92,14 @@ function Controller:Scan(world)
 	self.world = world
 	self.motions = {}
 	self.pulses = {}
-	for _, node in world:GetDescendants() do
+	for _, node in nodes do
 		if node:IsA("Model") then
-			local kind = node:GetAttribute("OceanMotion")
-			if not kind and (node.Name == "FishSchool" or node.Name == "MantaRay") then
-				kind = "School"
-			end
+			local kind = motionKind(node)
 			if kind then
 				local anchor = anchorFor(world, node)
+				if not anchor then
+					continue
+				end
 				local previous = existing[node]
 				table.insert(
 					self.motions,
@@ -67,7 +109,7 @@ function Controller:Scan(world)
 							model = node,
 							kind = kind,
 							anchor = anchor,
-							origin = frameOf(anchor):ToObjectSpace(node:GetPivot()),
+							origin = anchor.CFrame:ToObjectSpace(node:GetPivot()),
 						}
 				)
 			end
@@ -78,6 +120,85 @@ function Controller:Scan(world)
 				light = node:FindFirstChildWhichIsA("PointLight"),
 			})
 		end
+	end
+end
+
+local function changesOceanIndex(node: Instance): boolean
+	local name = node.Name
+	if
+		name == "OceanAtmosphere"
+		or name == "OpenWater"
+		or name == "SurfaceRipples"
+		or name == "LocalSoundOrigin"
+		or name == "Field"
+		or name == "KickZoneFloor"
+	then
+		return true
+	end
+	if node:IsA("Model") then
+		return node:GetAttribute("WildlifeRoute") == true or motionKind(node) ~= nil
+	end
+	if node:IsA("BasePart") then
+		return node:GetAttribute("OceanPulse") ~= nil
+			or node:GetAttribute("AmbientKind") ~= nil
+			or (node.Parent ~= nil and node.Parent.Name == "OceanAtmosphere")
+	end
+	local parent = node.Parent
+	if node:IsA("ParticleEmitter") or (node:IsA("Texture") and name ~= "OceanCausticLight") then
+		local owner = node:FindFirstAncestorWhichIsA("BasePart")
+		return owner ~= nil and owner.Parent ~= nil and owner.Parent.Name == "OceanAtmosphere"
+	end
+	return node:IsA("PointLight") and parent ~= nil and parent:GetAttribute("OceanPulse") ~= nil
+end
+
+local function sectionIndex(world: Instance, node: Instance): number?
+	local current: Instance? = node
+	while current and current ~= world do
+		local parent = current.Parent
+		if parent == world and current.Name == "Lobby" then
+			return 0
+		end
+		if parent and parent.Name == "Zones" then
+			return tonumber(current.Name:match("^Zone(%d+)$"))
+		end
+		current = parent
+	end
+	return nil
+end
+
+function Controller:WatchWorld(world: Instance?)
+	if self.watchedWorld == world then
+		return
+	end
+	if self.added then
+		self.added:Disconnect()
+		self.removing:Disconnect()
+		self.added, self.removing = nil, nil
+	end
+	self.watchedWorld = world
+	table.clear(self.pendingSections)
+	if world then
+		local function changed(node: Instance)
+			if not self.needsFullScan and changesOceanIndex(node) then
+				local index = sectionIndex(world, node)
+				if index then
+					self.pendingSections[index] = true
+				end
+			end
+		end
+		self.added = world.DescendantAdded:Connect(changed)
+		self.removing = world.DescendantRemoving:Connect(changed)
+		self.needsFullScan = true
+		self.nextScan = 0
+	elseif self.world then
+		self.atmosphere:Destroy()
+		self.atmosphere:Init()
+		self.wildlife:Init()
+		self.world = nil
+		self.motions = {}
+		self.pulses = {}
+		table.clear(self.indexedSections)
+		self:RestoreLighting()
 	end
 end
 
@@ -147,22 +268,13 @@ function Controller:Step(dt)
 		return
 	end
 	self.nextUpdate = self.elapsed + 0.1
-	if self.elapsed >= self.scanAt then
-		self.scanAt = self.elapsed + (if self.world then 3 else 0.6)
-		local map = workspace:FindFirstChild("Map")
-		local world = map and map:FindFirstChild("World2")
-		if world and world:GetAttribute("OceanDepthsPreview") == true then
-			self:Scan(world)
-		else
-			if self.world then
-				self.atmosphere:Destroy()
-				self.atmosphere:Init()
-			end
-			self.world = nil
-			self.motions = {}
-			self.pulses = {}
-			self:RestoreLighting()
-		end
+	local available = Refs.world(2)
+	self:WatchWorld(if available and available:GetAttribute("OceanDepthsPreview") == true then available else nil)
+	if self.watchedWorld and self.elapsed >= self.nextScan and (self.needsFullScan or next(self.pendingSections)) then
+		self.nextScan = self.elapsed + 0.65
+		self:Scan(self.watchedWorld, if self.needsFullScan then nil else self.pendingSections)
+		self.needsFullScan = false
+		table.clear(self.pendingSections)
 	end
 	local world = self.world
 	if not world or not world.Parent then
@@ -188,12 +300,13 @@ function Controller:Step(dt)
 		return
 	end
 	local cameraPosition = camera.CFrame.Position
-	local active = math.abs(cameraPosition.X - first.Position.X) < 250
-	if active then
+	if math.abs(cameraPosition.X - first.Position.X) >= 250 then
+		self:RestoreLighting()
+		return
+	end
+	if not Lighting:FindFirstChild("OrbitalLight") then
 		local progress = first.Position.Z + (fieldIndex - 0.5) * first.Size.Z - cameraPosition.Z
 		self:ApplyLighting(math.clamp(math.floor(progress / first.Size.Z) + 1, 1, 8))
-	else
-		self:RestoreLighting()
 	end
 	local pearlOpen = workspace:GetServerTimeNow() < (world:GetAttribute("OceanPearlOpenedUntil") or 0)
 	for i, entry in self.motions do
@@ -201,7 +314,7 @@ function Controller:Step(dt)
 		if not m.Parent or not entry.anchor.Parent then
 			continue
 		end
-		local origin = frameOf(entry.anchor) * entry.origin
+		local origin = entry.anchor.CFrame * entry.origin
 		if (origin.Position - camera.CFrame.Position).Magnitude > 430 then
 			continue
 		end
@@ -229,7 +342,7 @@ function Controller:Step(dt)
 		m:PivotTo(origin * shift)
 	end
 	for _, entry in self.pulses do
-		if not entry.part.Parent then
+		if not entry.part.Parent or (entry.part.Position - cameraPosition).Magnitude > 430 then
 			continue
 		end
 		local a = (math.sin(self.elapsed * 2.4 - entry.phase) + 1) / 2

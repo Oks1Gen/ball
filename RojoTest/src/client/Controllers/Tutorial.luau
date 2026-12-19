@@ -1,4 +1,5 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- Live onboarding. Roblox tutorial Beam texture and a free Creator Store
 -- hand cursor; no generated artwork, recording, autoplay or synthetic input.
 local Players = game:GetService("Players")
@@ -6,11 +7,29 @@ local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Shared = game.ReplicatedStorage.Shared
 local Config: any = require(Shared.GameConfig)
+local OceanEggCatalog = require(Shared.OceanEggCatalog)
 local WorldRefs = require(Shared.WorldRefs)
 local Insets = require(script.Parent.Parent.Modules.GuiInsets)
 local Kit: any = require(script.Parent.HudKit)
 local Guide = {}
 local HAND = "rbxassetid://9071533698"
+local firstBall = Config.find(Config.stonesForWorld(1), "Smooth")
+local forestEgg = Config.find(Config.Eggs, "Common")
+local kelpEgg = assert(OceanEggCatalog.find("Common", 2))
+local kelpPets = Config.eggPets(kelpEgg.id, 2)
+local kelpCost = Config.eggCost(forestEgg, 2)
+
+local function needsOceanGuide(data: any): boolean
+	if Config.Balance.manualBest(data) >= Config.eggRequiredDistance("Rare") then
+		return false
+	end
+	for _, pet in kelpPets do
+		if data.discoveredPets and data.discoveredPets[pet.id] then
+			return false
+		end
+	end
+	return true
+end
 
 function Guide.mount(context: any)
 	local player = Players.LocalPlayer
@@ -41,12 +60,12 @@ function Guide.mount(context: any)
 		end)
 	end)
 	local arrows = require(Shared.DirectionGuide).new({ name = "TutorialChevrons", automatic = false })
-	local summary = Kit.frame(safe, "FirstKickHelp", 0, 0, 500, 184, Color3.fromRGB(39, 41, 48))
+	local summary = Kit.frame(safe, "FirstKickHelp", 0, 0, 500, 184, P.Deep)
 	summary.AnchorPoint = Vector2.new(0.5, 0.5)
 	Kit.corner(summary, 12)
 	Kit.stroke(summary, 2)
-	Kit.text(summary, "Heading", "GREAT KICK! WHAT'S NEXT?", 14, 10, 472, 32, 23, Color3.fromRGB(255, 221, 38))
-	Kit.text(
+	Kit.text(summary, "Heading", "GREAT KICK! WHAT'S NEXT?", 14, 10, 472, 32, 23, P.Gold)
+	local explanation = Kit.text(
 		summary,
 		"Explanation",
 		"Train for Skill. Kick for Wins.\nSpend Wins on balls and pets to train faster.",
@@ -57,7 +76,7 @@ function Guide.mount(context: any)
 		21
 	)
 	local summaryDismissed = false
-	Kit.button(summary, "Continue", "LET'S GO!", 145, 128, 210, 44, Color3.fromRGB(85, 233, 19), 22, function()
+	Kit.button(summary, "Continue", "LET'S GO!", 145, 128, 210, 44, P.Lime, 22, function()
 		summaryDismissed = true
 	end)
 	local lastStage: number? = nil
@@ -97,13 +116,14 @@ function Guide.mount(context: any)
 		return nil
 	end
 	local function target(arena: Instance, key: string, now: number): BasePart?
-		if key == cachedKey and cachedTarget and cachedTarget:IsDescendantOf(arena) then
+		local lookupKey = arena.Name .. ":" .. key
+		if lookupKey == cachedKey and cachedTarget and cachedTarget:IsDescendantOf(arena) then
 			return cachedTarget
 		end
-		if key == cachedKey and now < lookupAt then
+		if lookupKey == cachedKey and now < lookupAt then
 			return nil
 		end
-		cachedKey, cachedTarget, lookupAt = key, nil, now + 1
+		cachedKey, cachedTarget, lookupAt = lookupKey, nil, now + 1
 		if key == "Train" then
 			local zone = WorldRefs.training(arena)
 			local lane = zone and zone:FindFirstChild("TrainingLane1")
@@ -117,12 +137,8 @@ function Guide.mount(context: any)
 				cachedTarget = apron
 			end
 		elseif key == "Egg" then
-			local world = WorldRefs.eggs(arena)
-			local egg = world and world:FindFirstChild("Egg_Common")
-			local shell = egg and egg:FindFirstChild("EggShell")
-			if shell and shell:IsA("BasePart") then
-				cachedTarget = shell
-			end
+			local _, anchor = WorldRefs.eggStation(arena, "Common")
+			cachedTarget = anchor
 		elseif key == "Ball" then
 			local stand = WorldRefs.balls(arena)
 			if stand then
@@ -157,26 +173,27 @@ function Guide.mount(context: any)
 			end
 			local d = info.data
 			local stage = d.tutorialStage or 0
-			if lastStage == 0 and stage == 1 then
-				summaryDismissed = false
+			local ocean = d.world == 2
+			if d.world == 1 then
+				if lastStage == 1 and stage == 2 then
+					hasSeenShot = true
+				elseif lastStage and stage < lastStage then
+					summaryDismissed, hasSeenShot = false, false
+				end
+				lastStage = stage
 			end
-			if lastStage == 1 and stage >= 2 then
-				hasSeenShot = true
-			end
-			if lastStage and stage < lastStage then
-				summaryDismissed, hasSeenShot = false, false
-			end
-			lastStage = stage
 			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 			local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 			if
-				stage >= 5
-				or d.world ~= 1
+				(d.world == 1 and stage >= 5)
+				or (ocean and not needsOceanGuide(d))
+				or (d.world ~= 1 and not ocean)
 				or not root
 				or not root:IsA("BasePart")
 				or not hum
 				or hum.Health <= 0
 				or context.flying()
+				or player:GetAttribute("DevPreviewWorld") ~= nil
 				or player:GetAttribute("MapIntroActive") ~= false
 				or GuiService.MenuIsOpen
 			then
@@ -197,7 +214,15 @@ function Guide.mount(context: any)
 			local key = ""
 			local button: GuiObject? = nil
 			local pointer: Vector2? = nil
-			if stage == 0 then
+			if ocean then
+				if Config.Balance.manualBest(d) == 0 then
+					title.Text, key = "Kick once to earn your first Kelp Egg", "Kick"
+				elseif d.wins < kelpCost then
+					title.Text, key = Config.format(kelpCost - d.wins) .. " more Wins for " .. kelpEgg.name, "Kick"
+				else
+					title.Text, key = "Hatch a " .. kelpEgg.name .. " for " .. Config.format(kelpCost) .. " Wins", "Egg"
+				end
+			elseif stage == 0 then
 				if info.training then
 					title.Text = "Train on the field: " .. tostring(math.floor(d.tutorialSkill or 0)) .. " / 30 Skill"
 				else
@@ -211,31 +236,23 @@ function Guide.mount(context: any)
 				if info.canThrow and not info.training then
 					key = ""
 					button = context.throwButton
-					title.Text = "Press KICK, then time your power and accuracy"
+					title.Text = "Step onto Kick Zone or press KICK to prepare"
 				end
 				if context.timing() then
 					button = nil
 					title.Text = "Click / tap or press Space to lock each meter"
 				end
 			elseif stage == 2 then
-				local cost = Config.find(Config.Stones, "Smooth").cost
+				local cost = firstBall.cost
 				if d.wins < cost and not d.stones.Smooth then
 					key = "Kick"
-					title.Text = "Kick to earn "
-						.. Config.format(cost)
-						.. " Wins for your first better ball ("
-						.. Config.format(d.wins)
-						.. ")"
-					if info.canThrow and not info.training and not context.timing() then
-						button = context.throwButton
-						key = ""
-					end
+					title.Text = Config.format(cost - d.wins) .. " more Wins for " .. firstBall.name
 				else
 					key = "Ball"
-					local ballName = Config.find(Config.Stones, "Smooth").name
+					local ballName = firstBall.name
 					title.Text = if d.stones.Smooth
 						then "Equip " .. ballName .. " at the ball stand to continue"
-						else "Buy " .. ballName .. " for " .. Config.format(cost) .. " Wins to train faster"
+						else "Buy " .. ballName .. " for " .. Config.format(cost) .. " Wins"
 					if panel == "Inventory" then
 						key = ""
 						local selected = false
@@ -244,10 +261,7 @@ function Guide.mount(context: any)
 							local details = collector:FindFirstChild("BallDetails", true)
 							if details then
 								for _, node in details:GetDescendants() do
-									if
-										node:IsA("TextLabel")
-										and node.Text == Config.find(Config.Stones, "Smooth").name
-									then
+									if node:IsA("TextLabel") and node.Text == firstBall.name then
 										selected = true
 										break
 									end
@@ -258,28 +272,11 @@ function Guide.mount(context: any)
 					end
 				end
 			elseif stage == 3 then
-				local cost = Config.find(Config.Eggs, "Common").cost
+				local cost = Config.eggCost(forestEgg, 1)
 				if d.wins < cost then
-					key = "Kick"
-					title.Text = "Earn "
-						.. Config.format(cost)
-						.. " Wins to hatch your first pet ("
-						.. Config.format(d.wins)
-						.. ")"
-					if info.canThrow and not info.training and not context.timing() then
-						button = context.throwButton
-						key = ""
-					end
+					title.Text, key = Config.format(cost - d.wins) .. " more Wins for " .. forestEgg.name, "Kick"
 				else
-					key = "Egg"
-					title.Text = "Hatch a Common Egg for " .. Config.format(cost) .. " Wins"
-					pointer = context.eggTutorialPoint("Common")
-					if pointer then
-						key = ""
-					elseif panel == "Common Egg" then
-						key = ""
-						button = findButton({ "Hatch" }, now)
-					end
+					title.Text, key = "Hatch a " .. forestEgg.name .. " for " .. Config.format(cost) .. " Wins", "Egg"
 				end
 			elseif stage == 4 then
 				title.Text = "Open Pets and Equip Best to boost your training"
@@ -290,7 +287,33 @@ function Guide.mount(context: any)
 					now
 				)
 			end
-			if hasSeenShot and not summaryDismissed and not panel and not context.timing() then
+			if key == "Egg" then
+				pointer = context.eggTutorialPoint("Common")
+				if pointer or panel then
+					key = ""
+					if not pointer then
+						button = findButton({ "Hatch" }, now)
+					end
+				end
+			elseif key == "Kick" and info.canThrow and not info.training and not context.timing() then
+				button, key = context.throwButton, ""
+			end
+			if
+				not ocean
+				and stage == 2
+				and hasSeenShot
+				and not summaryDismissed
+				and not panel
+				and not context.timing()
+			then
+				local missing = math.max(0, firstBall.cost - d.wins)
+				explanation.Text = if d.stones.Smooth
+					then "Equip " .. firstBall.name .. " to train faster."
+					else firstBall.name .. " costs " .. Config.format(firstBall.cost) .. " Wins.\n" .. (if missing
+							> 0
+						then Config.format(missing) .. " more Wins to train faster."
+						else "Visit the ball shop to train faster.")
+				title.Visible = false
 				summary.Position = UDim2.fromScale(0.5, 0.48)
 				local scale = summary:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
 				scale.Scale = math.min(1, (size.X - 120) / 500, (size.Y - 140) / 184)
@@ -318,8 +341,7 @@ function Guide.mount(context: any)
 			if panel or key == "" or context.timing() then
 				return
 			end
-			local map = workspace:FindFirstChild("Map")
-			local arena = map and map:FindFirstChild("World1")
+			local arena = WorldRefs.world(d.world)
 			local goal = arena and target(arena, key, now)
 			if not goal then
 				return

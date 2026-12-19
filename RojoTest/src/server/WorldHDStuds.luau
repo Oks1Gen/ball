@@ -77,9 +77,11 @@ function WorldHDStuds.apply(world: Instance, subtree: Instance?): { converted: n
 	local groundTile = scale * Palette.GroundStudPitch * Palette.StudsPerTexture
 	local wallTile = scale * Palette.WallStudPitch * Palette.StudsPerTexture
 	local converted, removed, filled = 0, 0, 0
+	local batchStarted = os.clock()
 	for index, instance in root:GetDescendants() do
-		if index % 750 == 0 then
+		if index % 128 == 0 and os.clock() - batchStarted > 0.006 then
 			task.wait()
+			batchStarted = os.clock()
 		end
 		if
 			not (instance:IsA("WedgePart") or (instance:IsA("Part") and instance.Shape == Enum.PartType.Block))
@@ -88,6 +90,10 @@ function WorldHDStuds.apply(world: Instance, subtree: Instance?): { converted: n
 			continue
 		end
 		local part: BasePart = instance
+		local backing = backingTile(part, lobby, geometry, environment, ocean, groundTile, wallTile)
+		if not backing and not part:FindFirstChildWhichIsA("Texture") then
+			continue
+		end
 		local textures: { Texture } = {}
 		local hasOtherAppearance = false
 		for _, child in part:GetChildren() do
@@ -98,7 +104,6 @@ function WorldHDStuds.apply(world: Instance, subtree: Instance?): { converted: n
 			end
 		end
 		local first = textures[1]
-		local backing = backingTile(part, lobby, geometry, environment, ocean, groundTile, wallTile)
 		local tile = backing or (first and first.StudsPerTileU)
 		if not tile or hasOtherAppearance then
 			continue

@@ -1,27 +1,35 @@
 --!strict
+local P = require(game.ReplicatedStorage.Shared.Palette)
 -- World side visuals: the portal beams and the ball stands.
 -- Every value here is written per frame, so the collections are cached and the
 -- transparency and the camera state only change when they really change.
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local Config = require(game.ReplicatedStorage.Shared.GameConfig)
 local BallVisuals = require(game.ReplicatedStorage.Shared.BallVisuals)
 local WorldRefs = require(game.ReplicatedStorage.Shared.WorldRefs)
 local PathArrowMotion = require(game.ReplicatedStorage.Shared.PathArrowMotion)
+local Balance = require(game.ReplicatedStorage.Shared.Core.Balance)
+local PremiumOffers = require(game.ReplicatedStorage.Shared.Core.PremiumOffers)
+local MarketplaceCatalog = require(script.Parent.Parent.Modules.MarketplaceCatalog)
+local PremiumOfferVisuals = require(script.Parent.PremiumOfferVisuals)
 
 local World = {}
 
 export type Context = {
 	effects: () -> boolean,
-	rebirths: () -> number?,
-	ownedBalls: () -> { [string]: boolean }?,
+	progress: () -> any,
 }
 
 export type Handle = {
-	frame: () -> (),
+	frame: () -> boolean,
 	lane: (number, number) -> any,
 	destroy: () -> (),
 }
 
 function World.mount(context: Context): Handle
+	local premiumVisuals = PremiumOfferVisuals.mount(context)
 	local standPreviews: { Instance } = CollectionService:GetTagged("BallStandPreview")
 	local arrowRoots = CollectionService:GetTagged("LobbyPathArrowRoot")
 	local arrowAdded = CollectionService:GetInstanceAddedSignal("LobbyPathArrowRoot"):Connect(function(root)
@@ -36,33 +44,133 @@ function World.mount(context: Context): Handle
 	local mapCache: { [number]: any } = {}
 	local laneCache: { [string]: { instance: any, found: boolean, retryAt: number } } = {}
 	local signs: { [Instance]: { RBXScriptConnection } } = {}
-	local lastRebirths: number? = nil
-	local lastOwned: { [string]: boolean }? = nil
+	local lastProgress: any = nil
+	local shownBallPrompts: { [ProximityPrompt]: boolean } = {}
+	local focusedBall: BillboardGui? = nil
+	local outline = Instance.new("Highlight")
+	outline.Name = "BallShopFocus"
+	outline.DepthMode = Enum.HighlightDepthMode.Occluded
+	outline.FillTransparency = 1
+	outline.OutlineColor = P.Honey
+	outline.OutlineTransparency = 0.13
+	outline.Enabled = false
+	outline.Parent = workspace.CurrentCamera
+	local headers: { [BillboardGui]: boolean } = {}
+	local player = Players.LocalPlayer
+	local shown = ProximityPromptService.PromptShown:Connect(function(prompt)
+		if prompt.Name == "BallPurchasePrompt" and typeof(prompt:GetAttribute("BallId")) == "string" then
+			shownBallPrompts[prompt] = true
+		end
+	end)
+	local hidden = ProximityPromptService.PromptHidden:Connect(function(prompt)
+		shownBallPrompts[prompt] = nil
+	end)
+	local function updateHeader(header: BillboardGui)
+		header.Enabled = not focusedBall or focusedBall:GetAttribute("BallWorld") ~= header:GetAttribute("BallWorld")
+	end
+	local function addHeader(node: Instance)
+		if node:IsA("BillboardGui") then
+			headers[node] = true
+			updateHeader(node)
+		end
+	end
+	local headerAdded = CollectionService:GetInstanceAddedSignal("BallShopHeader"):Connect(addHeader)
+	local headerRemoved = CollectionService:GetInstanceRemovedSignal("BallShopHeader"):Connect(function(node)
+		if node:IsA("BillboardGui") then
+			headers[node] = nil
+		end
+	end)
+	for _, node in CollectionService:GetTagged("BallShopHeader") do
+		addHeader(node)
+	end
+	local prompts: { [ProximityPrompt]: boolean } = {}
+	local function updatePrompt(prompt: ProximityPrompt, data: any)
+		local world = prompt:GetAttribute("TrainingWorld")
+		local index = prompt:GetAttribute("TrainingIndex")
+		prompt.Enabled = data ~= nil
+			and data.world == world
+			and type(index) == "number"
+			and index == (data.worldLanes[tostring(world)] or 1) + 1
+	end
+	local function addPrompt(instance: Instance)
+		if instance:IsA("ProximityPrompt") then
+			prompts[instance] = true
+			updatePrompt(instance, context.progress())
+		end
+	end
+	local promptAdded = CollectionService:GetInstanceAddedSignal("TrainingLaneUnlock"):Connect(addPrompt)
+	local promptRemoved = CollectionService:GetInstanceRemovedSignal("TrainingLaneUnlock"):Connect(function(prompt)
+		if prompt:IsA("ProximityPrompt") then
+			prompts[prompt] = nil
+		end
+	end)
+	for _, prompt in CollectionService:GetTagged("TrainingLaneUnlock") do
+		addPrompt(prompt)
+	end
 	local function updateSign(gui: Instance)
 		local status = gui:FindFirstChild("Status")
 		if not status or not status:IsA("TextLabel") then
 			return
 		end
 		local id = gui:GetAttribute("BallId")
-		local unlocked: boolean
-		if typeof(id) == "string" then
-			local owned = context.ownedBalls()
-			if not owned then
-				return
-			end
-			unlocked = owned[id] == true
-		else
-			local rebirths = context.rebirths()
-			local required = gui:GetAttribute("RequiredRebirths")
-			if rebirths == nil or typeof(required) ~= "number" then
-				return
-			end
-			unlocked = rebirths >= required
+		local data = context.progress()
+		if not data then
+			return
 		end
-		local wanted = if unlocked then "UNLOCKED" else "LOCKED"
+		local wanted: string
+		local color: Color3
+		local ownedColor = P.Lime
+		local lockedColor = P.Red
+		if typeof(id) == "string" then
+			if gui:GetAttribute("BallWorld") ~= data.world then
+				return
+			end
+			local required = gui:GetAttribute("RequiredDistance")
+			local cost = gui:GetAttribute("Cost")
+			local price = gui:FindFirstChild("Price")
+			local showPrice = data.stones[id] ~= true
+			if price and price:IsA("TextLabel") and price.Visible ~= showPrice then
+				price.Visible = showPrice
+			end
+			if data.stone == id then
+				wanted, color = "EQUIPPED", ownedColor
+			elseif data.stones[id] then
+				wanted, color = "OWNED", ownedColor
+			elseif type(required) == "number" and not Balance.shopUnlocked(data, required) then
+				wanted, color = Config.format(required) .. " m manual kick", lockedColor
+			elseif type(cost) == "number" and data.wins < cost then
+				wanted, color = Config.format(cost - data.wins) .. " more Wins", lockedColor
+			else
+				wanted, color = "AVAILABLE", P.Cream
+			end
+		else
+			local required = gui:GetAttribute("RequiredRebirths")
+			local index = gui:GetAttribute("TrainingIndex")
+			if
+				gui:GetAttribute("TrainingWorld") ~= data.world
+				or type(required) ~= "number"
+				or type(index) ~= "number"
+			then
+				return
+			end
+			local unlocked = Balance.trainingLaneUnlocked(data, index, required)
+			local premium = PremiumOffers.lane(data.world, index)
+			if premium and not unlocked then
+				local price = MarketplaceCatalog.get(premium.key)
+				wanted = if price and price.available then tostring(price.price) .. " ROBUX" else "OFF SALE"
+				color = P.Gold
+			else
+				wanted = if unlocked then "UNLOCKED" else "LOCKED"
+				color = if unlocked then P.Lime else P.Red
+			end
+			local multiplier = gui:FindFirstChild("Multiplier")
+			if multiplier and multiplier:IsA("TextLabel") then
+				multiplier.Text = string.format("%gx SKILL", Balance.trainingLaneMultiplier(data, Config.Lanes, index))
+			end
+		end
 		if status.Text ~= wanted then
 			status.Text = wanted
-			status.TextColor3 = if unlocked then Color3.fromRGB(55, 255, 35) else Color3.fromRGB(255, 44, 44)
+			status.TextColor3 = color
 		end
 	end
 	local function addSign(gui: Instance)
@@ -154,19 +262,47 @@ function World.mount(context: Context): Handle
 
 	local function updateStands()
 		local camera = workspace.CurrentCamera
-		local depth, near = 0, math.huge
-		if camera then
-			for _, model in standPreviews do
-				if model:IsA("Model") and model:IsDescendantOf(workspace) then
-					local base = BallVisuals.displayOrigin(model)
-					if base then
-						local distance = -camera.CFrame:PointToObjectSpace(base.Position).Z
-						if distance > 1 then
-							depth = math.max(depth, distance - 1)
-							near = math.min(near, distance - 1)
-						end
-					end
+		local root = player.Character and player.Character.PrimaryPart
+		local selected: BillboardGui? = nil
+		local nearest = math.huge
+		for prompt in shownBallPrompts do
+			if not prompt:IsDescendantOf(workspace) then
+				shownBallPrompts[prompt] = nil
+				continue
+			end
+			local anchor = prompt.Parent
+			local slot = anchor and anchor.Parent
+			local labelAnchor = slot and slot:FindFirstChild("LabelAnchor")
+			local gui = labelAnchor and labelAnchor:FindFirstChildOfClass("BillboardGui")
+			if
+				root
+				and prompt.Enabled
+				and anchor
+				and anchor:IsA("BasePart")
+				and gui
+				and gui:HasTag("BallStandSign")
+			then
+				local distance = (root.Position - anchor.Position).Magnitude
+				if distance <= prompt.MaxActivationDistance and distance < nearest then
+					nearest, selected = distance, gui
 				end
+			end
+		end
+		if selected ~= focusedBall then
+			if focusedBall then
+				focusedBall.Enabled = false
+			end
+			focusedBall = selected
+			local labelAnchor = selected and selected.Parent
+			local slot = labelAnchor and labelAnchor.Parent
+			outline.Adornee = slot and slot:FindFirstChild("Ball")
+			outline.Enabled = outline.Adornee ~= nil
+			if selected then
+				updateSign(selected)
+				selected.Enabled = true
+			end
+			for header in headers do
+				updateHeader(header)
 			end
 		end
 		for _, model in standPreviews do
@@ -176,18 +312,27 @@ function World.mount(context: Context): Handle
 					local pose, bob = BallVisuals.standPose(
 						base,
 						workspace:GetServerTimeNow(),
-						0, -- A shared phase keeps the two caption tiers separated throughout the cycle.
+						0,
 						model:GetAttribute("DisplayBob") :: number?
 					)
 					model:PivotTo(pose)
 					local link = model:FindFirstChild("DisplayLabel")
-					if link and link:IsA("ObjectValue") and link.Value and link.Value:IsA("BasePart") and labelBase then
-						link.Value.Position = BallVisuals.captionPosition(
+					local labelAnchor = if link and link:IsA("ObjectValue") then link.Value else nil
+					if
+						selected
+						and labelAnchor
+						and labelAnchor == selected.Parent
+						and labelAnchor:IsA("BasePart")
+						and labelBase
+					then
+						local depth = -camera.CFrame:PointToObjectSpace(base.Position).Z
+						local gap = (model:GetAttribute("DisplayLabelGap") :: number?) or 3
+						labelAnchor.Position = BallVisuals.captionPosition(
 							model,
 							camera,
 							depth,
-							((model:GetAttribute("DisplayLabelGap") :: number?) or 3) * depth / near,
-							(model:GetAttribute("DisplayLabelHeight") :: number?) or 2.5
+							gap,
+							selected.Size.Y.Scale
 						) or (labelBase + Vector3.new(0, bob, 0))
 					end
 				end
@@ -197,13 +342,15 @@ function World.mount(context: Context): Handle
 
 	return {
 		frame = function()
-			local rebirths = context.rebirths()
-			local owned = context.ownedBalls()
-			if rebirths ~= lastRebirths or owned ~= lastOwned then
-				lastRebirths = rebirths
-				lastOwned = owned
+			premiumVisuals.frame(os.clock())
+			local data = context.progress()
+			if data ~= lastProgress then
+				lastProgress = data
 				for gui in signs do
 					updateSign(gui)
+				end
+				for prompt in prompts do
+					updatePrompt(prompt, data)
 				end
 			end
 			updateStands()
@@ -212,9 +359,23 @@ function World.mount(context: Context): Handle
 					PathArrowMotion.update(root, workspace:GetServerTimeNow())
 				end
 			end
+			return focusedBall ~= nil
 		end,
 		lane = trainingLane,
 		destroy = function()
+			premiumVisuals.destroy()
+			outline:Destroy()
+			shown:Disconnect()
+			hidden:Disconnect()
+			headerAdded:Disconnect()
+			headerRemoved:Disconnect()
+			if focusedBall then
+				focusedBall.Enabled = false
+				focusedBall = nil
+			end
+			for header in headers do
+				updateHeader(header)
+			end
 			arrowAdded:Disconnect()
 			arrowRemoved:Disconnect()
 			standAdded:Disconnect()
@@ -223,6 +384,8 @@ function World.mount(context: Context): Handle
 			signRemoved:Disconnect()
 			ballSignAdded:Disconnect()
 			ballSignRemoved:Disconnect()
+			promptAdded:Disconnect()
+			promptRemoved:Disconnect()
 			for gui in signs do
 				removeSign(gui)
 			end

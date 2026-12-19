@@ -1,0 +1,296 @@
+{
+  "probe.glb": {
+    "size_error": 2.384185791015625e-07,
+    "objects": 1,
+    "triangles": 12340,
+    "materials": [
+      "Probe · cobalt ceramic",
+      "Probe · cobalt vents",
+      "Probe · ion mint",
+      "Probe · lens glass",
+      "Probe · pearl alloy",
+      "Probe · recessed metal"
+    ],
+    "bounds": [
+      [
+        -1.8878090381622314,
+        -1.965816855430603,
+        0.2703547775745392
+      ],
+      [
+        1.8878090381622314,
+        1.9692546129226685,
+        4.6496453285217285
+      ]
+    ]
+  },
+  "probe.fbx": {
+    "size_error": 4.76837158203125e-07,
+    "objects": 1,
+    "triangles": 12340,
+    "materials": [
+      "Probe · cobalt ceramic",
+      "Probe · cobalt vents",
+      "Probe · ion mint",
+      "Probe · lens glass",
+      "Probe · pearl alloy",
+      "Probe · recessed metal"
+    ],
+    "bounds": [
+      [
+        -1.8878090381622314,
+        -1.9658163785934448,
+        0.2703547775745392
+      ],
+      [
+        1.8878090381622314,
+        1.9692550897598267,
+        4.6496453285217285
+      ]
+    ]
+  },
+  "comet.glb": {
+    "size_error": 4.76837158203125e-07,
+    "objects": 1,
+    "triangles": 11216,
+    "materials": [
+      "Comet · cut frost",
+      "Comet · cyan stress fractures",
+      "Comet · glacier blue",
+      "Comet · meteorite",
+      "Comet · white ice edges"
+    ],
+    "bounds": [
+      [
+        -1.5546302795410156,
+        -1.6466155052185059,
+        0.2703547775745392
+      ],
+      [
+        2.430000066757202,
+        1.8600000143051147,
+        5.059999942779541
+      ]
+    ]
+  },
+  "comet.fbx": {
+    "size_error": 5.960464477539062e-07,
+    "objects": 1,
+    "triangles": 11216,
+    "materials": [
+      "Comet · cut frost",
+      "Comet · cyan stress fractures",
+      "Comet · glacier blue",
+      "Comet · meteorite",
+      "Comet · white ice edges"
+    ],
+    "bounds": [
+      [
+        -1.5546302795410156,
+        -1.6466152667999268,
+        0.2703547775745392
+      ],
+      [
+        2.430000066757202,
+        1.8600006103515625,
+        5.059999942779541
+      ]
+    ]
+  },
+  "saturn.glb": {
+    "size_error": 2.384185791015625e-07,
+    "objects": 2,
+    "triangles": 10340,
+    "materials": [
+      "Saturn · champagne fire",
+      "Saturn · champagne stone",
+      "Saturn · ring division",
+      "Saturn · silvery sand",
+      "Saturn · spun gold"
+    ],
+    "bounds": [
+      [
+        -2.685570240020752,
+        -2.5154292583465576,
+        0.2703547775745392
+      ],
+      [
+        2.6811113357543945,
+        2.506696939468384,
+        4.6496453285217285
+      ]
+    ]
+  },
+  "saturn.fbx": {
+    "size_error": 4.76837158203125e-07,
+    "objects": 2,
+    "triangles": 10340,
+    "materials": [
+      "Saturn · champagne fire",
+      "Saturn · champagne stone",
+      "Saturn · ring division",
+      "Saturn · silvery sand",
+      "Saturn · spun gold"
+    ],
+    "bounds": [
+      [
+        -2.685570240020752,
+        -2.5154290199279785,
+        0.2703547775745392
+      ],
+      [
+        2.6811113357543945,
+        2.506697416305542,
+        4.6496453285217285
+      ]
+    ]
+  },
+  "jovian-storm.glb": {
+    "size_error": 1.1920928955078125e-07,
+    "objects": 1,
+    "triangles": 12074,
+    "materials": [
+      "Jovian Storm · copper cloud",
+      "Jovian Storm · cream cloud",
+      "Jovian Storm · cyclones",
+      "Jovian Storm · deep atmosphere",
+      "Jovian Storm · high cloud",
+      "Jovian Storm · storm eye"
+    ],
+    "bounds": [
+      [
+        -1.6052765846252441,
+        -1.6404482126235962,
+        0.2703547775745392
+      ],
+      [
+        1.5877875089645386,
+        1.6404482126235962,
+        4.6496453285217285
+      ]
+    ]
+  },
+  "jovian-storm.fbx": {
+    "size_error": 3.5762786865234375e-07,
+    "objects": 1,
+    "triangles": 12074,
+    "materials": [
+      "Jovian Storm · copper cloud",
+      "Jovian Storm · cream cloud",
+      "Jovian Storm · cyclones",
+      "Jovian Storm · deep atmosphere",
+      "Jovian Storm · high cloud",
+      "Jovian Storm · storm eye"
+    ],
+    "bounds": [
+      [
+        -1.6052765846252441,
+        -1.6404478549957275,
+        0.2703547775745392
+      ],
+      [
+        1.5877875089645386,
+        1.6404485702514648,
+        4.6496453285217285
+      ]
+    ]
+  },
+  "helios.glb": {
+    "size_error": 2.384185791015625e-07,
+    "objects": 2,
+    "triangles": 15176,
+    "materials": [
+      "Helios · blue-black channels",
+      "Helios · graphite iridium",
+      "Helios · honey plasma",
+      "Helios · plasma edge",
+      "Helios · scorched bronze"
+    ],
+    "bounds": [
+      [
+        -1.8373191356658936,
+        -1.8621211051940918,
+        0.1549999713897705
+      ],
+      [
+        1.8458445072174072,
+        1.8621211051940918,
+        4.764999866485596
+      ]
+    ]
+  },
+  "helios.fbx": {
+    "size_error": 3.5762786865234375e-07,
+    "objects": 2,
+    "triangles": 15176,
+    "materials": [
+      "Helios · blue-black channels",
+      "Helios · graphite iridium",
+      "Helios · honey plasma",
+      "Helios · plasma edge",
+      "Helios · scorched bronze"
+    ],
+    "bounds": [
+      [
+        -1.8373191356658936,
+        -1.8621207475662231,
+        0.15499995648860931
+      ],
+      [
+        1.8458445072174072,
+        1.8621214628219604,
+        4.764999866485596
+      ]
+    ]
+  },
+  "eclipse.glb": {
+    "size_error": 3.5762786865234375e-07,
+    "objects": 2,
+    "triangles": 9994,
+    "materials": [
+      "Eclipse · deep seam",
+      "Eclipse · dim constellation",
+      "Eclipse · hidden star",
+      "Eclipse · lavender inlay",
+      "Eclipse · shadow enamel",
+      "Eclipse · twilight alloy"
+    ],
+    "bounds": [
+      [
+        -1.4926265478134155,
+        -1.7454414367675781,
+        0.2703547775745392
+      ],
+      [
+        1.6796646118164062,
+        1.5831575393676758,
+        4.677753448486328
+      ]
+    ]
+  },
+  "eclipse.fbx": {
+    "size_error": 4.76837158203125e-07,
+    "objects": 2,
+    "triangles": 9994,
+    "materials": [
+      "Eclipse · deep seam",
+      "Eclipse · dim constellation",
+      "Eclipse · hidden star",
+      "Eclipse · lavender inlay",
+      "Eclipse · shadow enamel",
+      "Eclipse · twilight alloy"
+    ],
+    "bounds": [
+      [
+        -1.4926265478134155,
+        -1.74544095993042,
+        0.2703547775745392
+      ],
+      [
+        1.6796646118164062,
+        1.5831578969955444,
+        4.677753448486328
+      ]
+    ]
+  }
+}
